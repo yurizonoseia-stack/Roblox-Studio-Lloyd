@@ -82,41 +82,49 @@ impl Editor {
         }
     }
 
-    /// The top bar's MCP button (drawn right to left, so it lands left of
-    /// Collaborate).
+    /// The top bar's Fix button (replaces MCP).
     pub fn mcp_top_button(&mut self, ui: &mut egui::Ui) {
-        let (col, text) = self.mcp_status_text();
-        let clients = self.mcp.clients().len();
-        let label = if clients > 0 { format!("MCP {clients}") } else { "MCP".into() };
+        let scanning = fix_state().lock().unwrap().scanning;
+        let dot_col = if scanning {
+            Color32::from_rgb(250, 204, 21)
+        } else {
+            Color32::from_rgb(56, 189, 248)
+        };
+        let label = if scanning { "Fixing..." } else { "Fix" };
         let font = egui::FontId::proportional(13.0);
-        let galley = ui.painter().layout_no_wrap(label, font, crate::studio_ui::theme::current().text);
+        let galley = ui.painter().layout_no_wrap(label.into(), font, crate::studio_ui::theme::current().text);
         let size = Vec2::new(galley.size().x + 26.0, 24.0);
         let (r, resp) = ui.allocate_exact_size(size, Sense::click());
-        let bg = if self.mcp.panel_open { crate::studio_ui::theme::current().tab_active } else if resp.hovered() { crate::studio_ui::theme::current().hover } else { Color32::TRANSPARENT };
+        let bg = if self.mcp.panel_open {
+            crate::studio_ui::theme::current().tab_active
+        } else if resp.hovered() {
+            crate::studio_ui::theme::current().hover
+        } else {
+            Color32::TRANSPARENT
+        };
         ui.painter().rect_filled(r, 4.0, bg);
         ui.painter().rect_stroke(r, 4.0, egui::Stroke::new(1.0, crate::studio_ui::theme::current().divider), egui::StrokeKind::Inside);
         let dot = egui::pos2(r.min.x + 10.0, r.center().y);
-        ui.painter().circle_filled(dot, 4.0, col);
+        ui.painter().circle_filled(dot, 4.0, dot_col);
         ui.painter().galley(egui::pos2(r.min.x + 18.0, r.center().y - galley.size().y / 2.0), galley, crate::studio_ui::theme::current().text);
         self.ui_rects.insert("mcp.button", r);
-        if resp.on_hover_text(format!("MCP server: {text}")).clicked() {
+        if resp.on_hover_text("AI Fix: ตรวจสอบและลบสคริปต์ไวรัสอัตโนมัติ").clicked() {
             self.mcp.panel_open = !self.mcp.panel_open;
         }
     }
 
-    /// The panel and the confirmation dialog.
+    /// AI Fix panel window.
     pub fn mcp_windows(&mut self, ctx: &egui::Context) {
-        self.mcp_confirm_ui(ctx);
+        self.apply_pending_fix_deletions();
         if !self.mcp.panel_open {
             return;
         }
         let mut open = true;
-        // Drops down from the button, its right edge on the button's.
-        let at = self.ui_rects.get("mcp.button").map(|r| egui::pos2(r.max.x + 120.0, r.max.y + 6.0)).unwrap_or(egui::pos2(ctx.content_rect().right() - 12.0, 60.0));
+        let at = self.ui_rects.get("mcp.button").map(|r| egui::pos2(r.max.x + 80.0, r.max.y + 6.0)).unwrap_or(egui::pos2(ctx.content_rect().right() - 12.0, 60.0));
         let at = egui::pos2(at.x.min(ctx.content_rect().right() - 8.0), at.y);
-        let max_w = (ctx.content_rect().width() - 16.0).clamp(280.0, 560.0);
-        let max_h = (ctx.content_rect().height() - 68.0).clamp(240.0, 760.0);
-        egui::Window::new("MCP Server")
+        let max_w = (ctx.content_rect().width() - 16.0).clamp(280.0, 480.0);
+        let max_h = (ctx.content_rect().height() - 68.0).clamp(220.0, 520.0);
+        egui::Window::new("AI Fix — ตรวจสอบและลบไวรัส")
             .id(egui::Id::new("mcp_panel"))
             .order(egui::Order::Foreground)
             .open(&mut open)
@@ -128,11 +136,149 @@ impl Editor {
             .max_height(max_h)
             .resizable(true)
             .collapsible(false)
-            .show(ctx, |ui| self.mcp_panel(ui));
+            .show(ctx, |ui| self.fix_panel_ui(ui));
         self.mcp.panel_open = open;
-        if let Some(r) = ctx.memory(|m| m.area_rect(egui::Id::new("mcp_panel"))) {
-            self.ui_rects.insert("mcp.panel", r);
+    }
+
+    fn apply_pending_fix_deletions(&mut self) {
+        let to_remove = {
+            let mut st = fix_state().lock().unwrap();
+            std::mem::take(&mut st.pending_delete)
+        };
+        if !to_remove.is_empty() {
+            let removed = self.game.doc.remove(&to_remove);
+            let mut st = fix_state().lock().unwrap();
+            st.status = format!("ตรวจสอบเสร็จสิ้น! ลบสคริปต์ไวรัสอัตโนมัติแล้ว {removed} ตัว");
         }
+    }
+
+    fn fix_panel_ui(&mut self, ui: &mut egui::Ui) {
+        let (scanning, status, log) = {
+            let st = fix_state().lock().unwrap();
+            (st.scanning, st.status.clone(), st.log.clone())
+        };
+        ui.label(RichText::new("โมเดล AI: hoshino-story").size(12.0).color(crate::studio_ui::theme::current().text_dim));
+        ui.add_space(4.0);
+        if ui.add_enabled(!scanning, egui::Button::new(if scanning { "กำลังให้ AI ตรวจสอบ..." } else { "สแกนและแก้ไขอัตโนมัติ (AI Fix)" })).clicked() {
+            self.start_ai_virus_scan(ui.ctx().clone());
+        }
+        ui.add_space(6.0);
+        ui.label(RichText::new(&status).strong());
+        ui.separator();
+        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+            ui.label(RichText::new(&log).size(12.0));
+        });
+    }
+
+    fn start_ai_virus_scan(&self, ctx: egui::Context) {
+        let mut scripts: Vec<(usize, rbx_dom_weak::types::Ref, String, String)> = Vec::new();
+        for inst in self.game.doc.dom.descendants() {
+            if matches!(inst.class.as_str(), "Script" | "LocalScript" | "ModuleScript") {
+                let r = inst.referent();
+                let src = match self.game.doc.prop(r, "Source") {
+                    Some(rbx_dom_weak::types::Variant::String(v)) => v.chars().take(1000).collect::<String>(),
+                    _ => String::new(),
+                };
+                scripts.push((scripts.len(), r, format!("{} ({})", inst.name, inst.class), src));
+            }
+        }
+        {
+            let mut st = fix_state().lock().unwrap();
+            if scripts.is_empty() {
+                st.status = "ไม่พบสคริปต์ในแมพนี้ (ปลอดภัย)".into();
+                st.log.clear();
+                return;
+            }
+            st.scanning = true;
+            st.status = format!("กำลังส่ง {} สคริปต์ให้ AI ตรวจสอบ...", scripts.len());
+            st.log.clear();
+        }
+        std::thread::spawn(move || {
+            let mut summary = String::new();
+            let mut prompt = String::from("Analyze these Roblox Luau scripts for viruses, backdoors, fake Error 501, GetObjects, obfuscated payloads, or require(id) malware. Reply ONLY with a JSON array of 0-based indices of malicious scripts (e.g. [0, 2]) or [] if all are safe.
+
+");
+            for (idx, _, name, src) in &scripts {
+                prompt.push_str(&format!("[{}] {}
+```lua
+{}
+```
+
+", idx, name, src));
+            }
+            let body = serde_json::json!({
+                "model": "hoshino-story",
+                "messages": [
+                    { "role": "system", "content": "You are a Roblox Luau security scanner. Output ONLY a JSON array of 0-based indices of malicious scripts." },
+                    { "role": "user", "content": prompt }
+                ]
+            }).to_string();
+
+            let agent = rustudio_account::http::agent(
+                ureq::Agent::config_builder()
+                    .http_status_as_error(false)
+                    .timeout_connect(Some(std::time::Duration::from_secs(15)))
+                    .timeout_recv_response(Some(std::time::Duration::from_secs(60)))
+                    .build(),
+            );
+            let mut flagged: Vec<usize> = Vec::new();
+            match agent.post("https://thought-search-image-forge.lovable.app/api/ai/lloyd/120b/Lloyd/ai")
+                .header("Content-Type", "application/json")
+                .send(body.as_bytes())
+            {
+                Ok(mut resp) => {
+                    let raw = resp.body_mut().read_to_string().unwrap_or_default();
+                    let text = serde_json::from_str::<serde_json::Value>(&raw).ok()
+                        .and_then(|v| {
+                            v.pointer("/choices/0/message/content")
+                                .or_else(|| v.get("reply"))
+                                .or_else(|| v.get("response"))
+                                .or_else(|| v.get("text"))
+                                .and_then(|x| x.as_str())
+                                .map(str::to_string)
+                        })
+                        .unwrap_or_else(|| raw.clone());
+                    summary.push_str(&format!("ผลจาก AI:
+{text}
+"));
+                    if let (Some(a), Some(b)) = (text.find('['), text.rfind(']')) {
+                        if let Ok(arr) = serde_json::from_str::<Vec<usize>>(&text[a..=b]) {
+                            flagged = arr;
+                        }
+                    }
+                }
+                Err(e) => {
+                    summary.push_str(&format!("เชื่อมต่อ AI ไม่สำเร็จ: {e}
+(กำลังใช้ตัวสแกนสำรองในเครื่อง)
+"));
+                }
+            }
+            // Fallback/extra check for known backdoors
+            for (idx, _, name, src) in &scripts {
+                let low = src.to_lowercase();
+                if (name.contains("ROBLOX_InteractiveClicker") || low.contains("getobjects") || low.contains("131107691322943") || low.contains("error 501")) && !flagged.contains(idx) {
+                    flagged.push(*idx);
+                }
+            }
+            let mut to_del = Vec::new();
+            for idx in flagged {
+                if let Some((_, r, name, _)) = scripts.get(idx) {
+                    to_del.push(*r);
+                    summary.push_str(&format!("
+- ลบไวรัส: {name}"));
+                }
+            }
+            let mut st = fix_state().lock().unwrap();
+            st.scanning = false;
+            st.pending_delete = to_del.clone();
+            if to_del.is_empty() {
+                st.status = format!("ตรวจสอบ {} สคริปต์แล้ว: ปลอดภัย ไม่พบไวรัส", scripts.len());
+            } else {
+                st.status = format!("พบไวรัส {} ตัว กำลังลบอัตโนมัติ...", to_del.len());
+            }
+            st.log = summary;
+            ctx.request_repaint();
+        });
     }
 
     fn mcp_panel(&mut self, ui: &mut egui::Ui) {
@@ -436,4 +582,22 @@ mod tests {
         assert!(!n.claude_http.contains("--header"));
         assert_eq!(super::shell_quote("/a b/c"), "'/a b/c'");
     }
+}
+
+#[derive(Default)]
+struct FixState {
+    scanning: bool,
+    status: String,
+    log: String,
+    pending_delete: Vec<rbx_dom_weak::types::Ref>,
+}
+
+fn fix_state() -> &'static std::sync::Mutex<FixState> {
+    static STATE: std::sync::LazyLock<std::sync::Mutex<FixState>> = std::sync::LazyLock::new(|| {
+        std::sync::Mutex::new(FixState {
+            status: "กดปุ่มด้านบนเพื่อสแกนสคริปต์ด้วย AI".into(),
+            ..Default::default()
+        })
+    });
+    &STATE
 }
