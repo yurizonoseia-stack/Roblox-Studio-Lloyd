@@ -276,7 +276,7 @@ jobs:
           ARM64="dist/raw-arm64.apk"
           X64="dist/raw-x64.apk"
           MERGED="dist/merged-universal.apk"
-          FINAL="dist/rustudio-v${VER}-universal-release.apk"
+          FINAL="dist/Lloyd-Studio-v${VER}-universal-release.apk"
 
           # Patch AndroidManifest.xml with <queries> (CustomTabsService, IDiscordRpcService,
           # com.discord) and translucent theme on AuthenticationActivity, since xbuild e67b501
@@ -426,7 +426,7 @@ jobs:
 
       - name: Verify Universal APK contents (arm64-v8a + x86_64)
         run: |
-          python3 - "dist/rustudio-v${{ steps.pack.outputs.version }}-universal-release.apk" << 'PY'
+          python3 - "dist/Lloyd-Studio-v${{ steps.pack.outputs.version }}-universal-release.apk" << 'PY'
           import sys, zipfile
           apk = sys.argv[1]
           with zipfile.ZipFile(apk, "r") as z:
@@ -445,7 +445,7 @@ jobs:
               print("VERIFIED UNIVERSAL APK:", apk, "libs:", sos)
           PY
           AAPT2="$ANDROID_HOME/build-tools/33.0.2/aapt2"
-          MANIFEST_DUMP=$("$AAPT2" dump xmltree "dist/rustudio-v${{ steps.pack.outputs.version }}-universal-release.apk" --file AndroidManifest.xml)
+          MANIFEST_DUMP=$("$AAPT2" dump xmltree "dist/Lloyd-Studio-v${{ steps.pack.outputs.version }}-universal-release.apk" --file AndroidManifest.xml)
           for needle in \
             "com.discord.socialsdk.AuthenticationActivity" \
             "discord-1576945794349662238" \
@@ -466,8 +466,8 @@ jobs:
       - name: Upload Universal Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: rustudio-v${{ steps.pack.outputs.version }}-universal-release
-          path: dist/rustudio-v${{ steps.pack.outputs.version }}-universal-release.apk
+          name: Lloyd-Studio-v${{ steps.pack.outputs.version }}-universal-release
+          path: dist/Lloyd-Studio-v${{ steps.pack.outputs.version }}-universal-release.apk
           if-no-files-found: error
           retention-days: 14
 
