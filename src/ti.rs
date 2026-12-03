@@ -13,6 +13,7 @@ use egui::{Align2, Color32, FontFamily, FontId, Painter, Rect};
 
 const OUTLINE: &[u8] = include_bytes!("../assets/tabler/tabler-icons.ttf");
 const FILLED: &[u8] = include_bytes!("../assets/tabler/tabler-icons-filled.ttf");
+const THAI_FONT: &[u8] = include_bytes!("../assets/tabler/NotoSansThai-Regular.ttf");
 
 fn table(text: &'static str) -> HashMap<&'static str, char> {
     text.lines()
@@ -154,6 +155,13 @@ pub fn install(ctx: &egui::Context) {
     defs.families.entry(FontFamily::Name("mono-bold".into())).or_default().extend(mono);
     // Symbols the faces lack (a game's text in egui's default font, "✓"):
     // the same fallback fonts as game fonts get.
+    defs.font_data.insert(
+        "thai-embedded".into(),
+        std::sync::Arc::new(egui::FontData::from_static(THAI_FONT)),
+    );
+    defs.families.entry(FontFamily::Proportional).or_default().push("thai-embedded".into());
+    defs.families.entry(FontFamily::Monospace).or_default().push("thai-embedded".into());
+    defs.families.entry(FontFamily::Name("mono-bold".into())).or_default().push("thai-embedded".into());
     for (i, bytes) in crate::gui::fallback_fonts().iter().enumerate() {
         let key = format!("fallback{i}");
         defs.font_data.insert(key.clone(), std::sync::Arc::new(egui::FontData::from_static(bytes)));

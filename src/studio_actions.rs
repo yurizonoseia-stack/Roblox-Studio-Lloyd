@@ -1574,7 +1574,7 @@ impl Editor {
             .resizable(false)
             .show(ctx, |ui| {
                 crate::icons::logo(ui, 32.0);
-                ui.label(RichText::new(format!("Lloyd Studio {}", env!("CARGO_PKG_VERSION"))).strong());
+                ui.label(RichText::new(format!("Lloyd Studio {}", "2.35.77.9")).strong());
                 ui.label("A native editor for Roblox places. Not made by Roblox.");
                 ui.label("Icons: Tabler Icons (MIT). See CREDITS.md.");
             });

@@ -161,7 +161,7 @@ impl Bootstrapper {
                                 .color(pal.text),
                         );
                         ui.label(
-                            RichText::new(format!("v{}  |  Android Edition", env!("CARGO_PKG_VERSION")))
+                            RichText::new(format!("v{}  |  Android Edition", "2.35.77.9"))
                                 .font(FontId::monospace(11.0))
                                 .color(pal.text_muted),
                         );

@@ -1045,7 +1045,7 @@ impl Editor {
             ui.horizontal(|ui| {
                 ui.add_space(4.0);
                 ui.label(
-                    RichText::new(format!("Lloyd Studio {}", env!("CARGO_PKG_VERSION")))
+                    RichText::new(format!("Lloyd Studio {}", "2.35.77.9"))
                         .size(11.5)
                         .color(theme::current().text_dim),
                 );
