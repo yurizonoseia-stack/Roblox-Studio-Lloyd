@@ -16,7 +16,7 @@ android:
       # (ScreenGui.ScreenInsets); 30: WindowInsets.Type.ime (the keyboard's
       # size). Older levels are told apart at run time (src/android/jni.rs).
       min_sdk_version: 26
-      target_sdk_version: 34
+      target_sdk_version: 33
     uses_permission:
       # HttpService, the Roblox CDN content download, asset fetches, Team Create.
       - name: android.permission.INTERNET

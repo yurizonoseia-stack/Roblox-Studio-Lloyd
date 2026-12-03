@@ -34,7 +34,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platforms;android-34 build-tools;34.0.0"
+          packages: "platforms;android-33 build-tools;33.0.2"
 
       - name: Validate manifest, api-dump.json & Java/DEX compilation
         run: |
@@ -55,8 +55,8 @@ jobs:
           print(f"OK: version={cargo_ver}, clean native-only libs/")
           PY
 
-          ANDROID_JAR="$ANDROID_HOME/platforms/android-34/android.jar"
-          D8="$ANDROID_HOME/build-tools/34.0.0/d8"
+          ANDROID_JAR="$ANDROID_HOME/platforms/android-33/android.jar"
+          D8="$ANDROID_HOME/build-tools/33.0.2/d8"
           mkdir -p /tmp/java-check /tmp/dex-check
           javac --release 11 -Xlint:deprecation -classpath "$ANDROID_JAR" -d /tmp/java-check \
             crates/rustudio-android/java/com/lloyd/robloxstudio/*.java
@@ -106,7 +106,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platform-tools platforms;android-34 build-tools;34.0.0"
+          packages: "platform-tools platforms;android-33 build-tools;33.0.2"
 
       - name: Set up Rust (Android targets)
         uses: dtolnay/rust-toolchain@stable
@@ -140,8 +140,8 @@ jobs:
       - name: Compile Java sources to classes.dex
         run: |
           set -euo pipefail
-          ANDROID_JAR="$ANDROID_HOME/platforms/android-34/android.jar"
-          D8="$ANDROID_HOME/build-tools/34.0.0/d8"
+          ANDROID_JAR="$ANDROID_HOME/platforms/android-33/android.jar"
+          D8="$ANDROID_HOME/build-tools/33.0.2/d8"
           mkdir -p /tmp/java-classes /tmp/dex-out
           javac --release 11 -classpath "$ANDROID_JAR" -d /tmp/java-classes \
             crates/rustudio-android/java/com/lloyd/robloxstudio/*.java
@@ -185,7 +185,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platforms;android-34 build-tools;34.0.0"
+          packages: "platforms;android-33 build-tools;33.0.2"
 
       - name: Download arm64 raw APK
         uses: actions/download-artifact@v4
@@ -217,8 +217,8 @@ jobs:
       - name: Compile fresh classes.dex (with Discord Social SDK + AndroidX Custom Tabs JARs)
         run: |
           set -euo pipefail
-          ANDROID_JAR="$ANDROID_HOME/platforms/android-34/android.jar"
-          D8="$ANDROID_HOME/build-tools/34.0.0/d8"
+          ANDROID_JAR="$ANDROID_HOME/platforms/android-33/android.jar"
+          D8="$ANDROID_HOME/build-tools/33.0.2/d8"
           mkdir -p /tmp/java-classes /tmp/dex-out /tmp/androidx-deps dist/dex
           javac --release 11 -classpath "$ANDROID_JAR" -d /tmp/java-classes \
             crates/rustudio-android/java/com/lloyd/robloxstudio/*.java
@@ -271,8 +271,8 @@ jobs:
           VER="2.35.77.9"
           echo "version=$VER" >> "$GITHUB_OUTPUT"
 
-          ZIPALIGN="$ANDROID_HOME/build-tools/34.0.0/zipalign"
-          APKSIGNER="$ANDROID_HOME/build-tools/34.0.0/apksigner"
+          ZIPALIGN="$ANDROID_HOME/build-tools/33.0.2/zipalign"
+          APKSIGNER="$ANDROID_HOME/build-tools/33.0.2/apksigner"
           ARM64="dist/raw-arm64.apk"
           X64="dist/raw-x64.apk"
           MERGED="dist/merged-universal.apk"
@@ -444,7 +444,7 @@ jobs:
                   assert z.getinfo(s).compress_type == zipfile.ZIP_STORED, f"{s} not stored"
               print("VERIFIED UNIVERSAL APK:", apk, "libs:", sos)
           PY
-          AAPT2="$ANDROID_HOME/build-tools/34.0.0/aapt2"
+          AAPT2="$ANDROID_HOME/build-tools/33.0.2/aapt2"
           MANIFEST_DUMP=$("$AAPT2" dump xmltree "dist/Lloyd-Studio-v${{ steps.pack.outputs.version }}-universal-release.apk" --file AndroidManifest.xml)
           for needle in \
             "com.discord.socialsdk.AuthenticationActivity" \
