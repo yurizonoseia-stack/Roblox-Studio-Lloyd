@@ -32,7 +32,6 @@ android:
       # (src/android/intent.rs). A normal permission, granted at install.
       - name: android.permission.REORDER_TASKS
       # In-app APK updater (PackageInstaller session + unknown-sources prompt).
-      - name: android.permission.REQUEST_INSTALL_PACKAGES
       # The in-app file picker (src/android/storage.rs) listing shared
       # storage (Download, Documents, …) for places and models. NativeActivity
       # gets no onActivityResult, so the system document picker (Storage
@@ -42,11 +41,6 @@ android:
       # for with a settings page the picker opens; API 26–29: the runtime
       # storage permission (requestPermissions; read-only on API 29 under
       # scoped storage, where the app's own folder is still writable).
-      - name: android.permission.MANAGE_EXTERNAL_STORAGE
-      - name: android.permission.READ_EXTERNAL_STORAGE
-        max_sdk_version: 32
-      - name: android.permission.WRITE_EXTERNAL_STORAGE
-        max_sdk_version: 29
     uses_feature:
       # wgpu: Vulkan first, OpenGL ES 3.0 as the fallback (src/lib.rs
       # wgpu_options), so Vulkan is declared but not required.
