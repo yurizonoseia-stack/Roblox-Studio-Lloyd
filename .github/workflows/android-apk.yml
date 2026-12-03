@@ -339,9 +339,15 @@ jobs:
                       f"{{{ANDROID_NS}}}foregroundServiceType": "dataSync",
                   })
 
+          uses_sdk = root.find("uses-sdk")
+          if uses_sdk is None:
+              uses_sdk = ET.SubElement(root, "uses-sdk")
+          uses_sdk.attrib[f"{{{ANDROID_NS}}}minSdkVersion"] = "26"
+          uses_sdk.attrib[f"{{{ANDROID_NS}}}targetSdkVersion"] = "36"
+
           tree.write(path, encoding="utf-8", xml_declaration=True)
           PYMANIFEST
-          sed -i "s/targetSdkVersion: '33'/targetSdkVersion: '36'/" /tmp/apk-decoded/apktool.yml
+          python3 -c 'import re, pathlib; p = pathlib.Path("/tmp/apk-decoded/apktool.yml"); p.write_text(re.sub(r"targetSdkVersion:\s*['\"]?\d+['\"]?", "targetSdkVersion: '36'", p.read_text()))'
           java -jar /tmp/apktool.jar b --use-aapt2 /tmp/apk-decoded -o /tmp/apk-manifest-patched.apk
           unzip -o -p /tmp/apk-manifest-patched.apk AndroidManifest.xml > /tmp/patched-AndroidManifest.xml
 
