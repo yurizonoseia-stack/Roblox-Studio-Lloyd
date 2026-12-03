@@ -126,7 +126,15 @@ fn trash_item(path: &Path) -> Result<Option<std::path::PathBuf>, String> {
 /// System fonts for the symbols and scripts rustudio's own fonts lack, in
 /// the order to try them.
 pub fn fallback_font_files() -> &'static [&'static str] {
-    if cfg!(target_os = "macos") {
+    if cfg!(target_os = "android") {
+        &[
+            "/system/fonts/NotoSansThai-Regular.ttf",
+            "/system/fonts/NotoSansThaiUI-Regular.ttf",
+            "/system/fonts/DroidSansThai.ttf",
+            "/system/fonts/NotoSansSymbols-Regular-Subsetted.ttf",
+            "/system/fonts/Roboto-Regular.ttf",
+        ]
+    } else if cfg!(target_os = "macos") {
         &["/System/Library/Fonts/Apple Symbols.ttf", "/System/Library/Fonts/Supplemental/Arial Unicode.ttf"]
     } else {
         &[
@@ -147,7 +155,15 @@ pub fn fallback_font_files() -> &'static [&'static str] {
 #[cfg(unix)]
 pub fn shared_library_names(stem: &str, versions: &[&str]) -> Vec<std::ffi::CString> {
     let mut v: Vec<String> = Vec::new();
-    if cfg!(target_os = "macos") {
+    if cfg!(target_os = "android") {
+        &[
+            "/system/fonts/NotoSansThai-Regular.ttf",
+            "/system/fonts/NotoSansThaiUI-Regular.ttf",
+            "/system/fonts/DroidSansThai.ttf",
+            "/system/fonts/NotoSansSymbols-Regular-Subsetted.ttf",
+            "/system/fonts/Roboto-Regular.ttf",
+        ]
+    } else if cfg!(target_os = "macos") {
         for dir in ["", "/opt/homebrew/lib/", "/usr/local/lib/", "/opt/local/lib/"] {
             for ver in versions {
                 v.push(format!("{dir}lib{stem}.{ver}.dylib"));
@@ -182,7 +198,15 @@ mod tests {
     #[test]
     fn library_names() {
         let n: Vec<String> = shared_library_names("vpx", &["9"]).iter().map(|c| c.to_string_lossy().into_owned()).collect();
-        if cfg!(target_os = "macos") {
+        if cfg!(target_os = "android") {
+        &[
+            "/system/fonts/NotoSansThai-Regular.ttf",
+            "/system/fonts/NotoSansThaiUI-Regular.ttf",
+            "/system/fonts/DroidSansThai.ttf",
+            "/system/fonts/NotoSansSymbols-Regular-Subsetted.ttf",
+            "/system/fonts/Roboto-Regular.ttf",
+        ]
+    } else if cfg!(target_os = "macos") {
             assert!(n.contains(&"/opt/homebrew/lib/libvpx.dylib".to_string()), "{n:?}");
         } else {
             assert_eq!(n, ["libvpx.so.9", "libvpx.so"]);

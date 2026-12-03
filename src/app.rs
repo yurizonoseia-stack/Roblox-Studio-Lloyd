@@ -5344,7 +5344,7 @@ impl RustudioApp {
                         ui.add_space(8.0);
                         ui.label(
                             egui::RichText::new(
-                                "Show your friends what you're building in RustudioAndroid on your Discord profile (e.g. \"Editing Baseplate\"). You can change this anytime in Studio Settings → Interface.",
+                                "Show your friends what you're building in Lloyd Studio on your Discord profile (e.g. \"Editing Baseplate\"). You can change this anytime in Studio Settings → Interface.",
                             )
                             .size(12.5)
                             .color(theme::current().text_dim),

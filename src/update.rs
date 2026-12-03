@@ -262,7 +262,7 @@ impl Updater {
                         ui.spacing_mut().item_spacing.x = 8.0;
                         crate::icons::logo(ui, 22.0);
                         ui.label(
-                            RichText::new("rustudio")
+                            RichText::new("Lloyd Studio")
                                 .size(15.5)
                                 .strong()
                                 .color(pal.text),

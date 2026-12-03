@@ -990,7 +990,7 @@ impl Dialog {
                         let (hdr_r, _) = ui.allocate_exact_size(Vec2::new(row_w, 20.0), Sense::hover());
                         let mut job = egui::text::LayoutJob::default();
                         job.append(
-                            "RUSTUDIO",
+                            "LLOYD STUDIO",
                             0.0,
                             egui::TextFormat {
                                 font_id: FontId::new(10.5, egui::FontFamily::Name("bold".into())),
