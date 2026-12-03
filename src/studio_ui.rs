@@ -218,7 +218,6 @@ pub const FILE: &[M] = &[
     I("New", "Ctrl+N", "new"),
     I("Open from File", "Ctrl+O", "open"),
     I("Open from Roblox", "Ctrl+Shift+O", "open_roblox"),
-    I("Open Folder…", "", "open_folder"),
     I("Save as Project Folder…", "", "export_project"),
     I("Project Settings…", "", "project_settings"),
     Sub("Recent", &[]),

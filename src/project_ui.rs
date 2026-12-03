@@ -310,9 +310,7 @@ impl Editor {
                         if ui.add(primary_button("Save as Project Folder…")).clicked() {
                             do_export = true;
                         }
-                        if ui.add(secondary_button("Open Folder…")).clicked() {
-                            do_open_folder = true;
-                        }
+
                         if ui.add(secondary_button("Cancel")).clicked() {
                             cancel = true;
                         }

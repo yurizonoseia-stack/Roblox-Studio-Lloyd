@@ -928,13 +928,7 @@ impl Editor {
         {
             todo.push(Do::OpenFile(None));
         }
-        ui.add_space(6.0);
-        if sidebar_action_button(ui, w, 36.0, "folder", "เปิดโฟลเดอร์...", false)
-            .on_hover_text("โฟลเดอร์โครงการ *.project.json")
-            .clicked()
-        {
-            todo.push(Do::OpenFolder);
-        }
+
         ui.add_space(18.0);
         ui.horizontal(|ui| {
             ui.add_space(6.0);
