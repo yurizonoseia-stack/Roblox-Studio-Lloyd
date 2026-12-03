@@ -347,7 +347,7 @@ jobs:
 
           tree.write(path, encoding="utf-8", xml_declaration=True)
           PYMANIFEST
-          python3 -c 'import re, pathlib; p = pathlib.Path("/tmp/apk-decoded/apktool.yml"); p.write_text(re.sub(r"targetSdkVersion:\s*['\"]?\d+['\"]?", "targetSdkVersion: '36'", p.read_text()))'
+          sed -i -E "s/targetSdkVersion: '?[0-9]+'?/targetSdkVersion: '36'/" /tmp/apk-decoded/apktool.yml
           java -jar /tmp/apktool.jar b --use-aapt2 /tmp/apk-decoded -o /tmp/apk-manifest-patched.apk
           unzip -o -p /tmp/apk-manifest-patched.apk AndroidManifest.xml > /tmp/patched-AndroidManifest.xml
 
