@@ -316,6 +316,8 @@ jobs:
           # 3. Register RustudioDocumentsProvider (Android SAF storage roots)
           app_el = root.find("application")
           if app_el is not None:
+              app_el.attrib[f"{{{ANDROID_NS}}}resizeableActivity"] = "true"
+              ET.SubElement(app_el, "meta-data", {a_name: "android.max_aspect", f"{{{ANDROID_NS}}}value": "2.5"})
               provider_cls = "com.lloyd.robloxstudio.RustudioDocumentsProvider"
               existing = [p for p in app_el.findall("provider") if p.attrib.get(a_name) == provider_cls]
               if not existing:

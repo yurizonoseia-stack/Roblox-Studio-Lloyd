@@ -145,7 +145,8 @@ public class RustudioActivity extends NativeActivity {
                 | WindowManager.LayoutParams.FLAG_FULLSCREEN);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WindowManager.LayoutParams lpCutout = w.getAttributes();
-            lpCutout.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            lpCutout.layoutInDisplayCutoutMode = (Build.VERSION.SDK_INT >= 30) ? 3 : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            w.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
             w.setAttributes(lpCutout);
         }
         // Prevent Android from panning the NativeActivity window upward off-screen
