@@ -85,14 +85,14 @@ public class RustudioDocumentsProvider extends DocumentsProvider {
         final File filesDir = context.getFilesDir();
         if (filesDir != null) {
             ensureDirExists(filesDir);
-            addRootRow(result, ROOT_ID_INTERNAL, "Rustudio", "App Data (Settings, State, Logs)", filesDir, iconRes);
+            addRootRow(result, ROOT_ID_INTERNAL, "Lloyd Studio", "App Data (Settings, State, Logs)", filesDir, iconRes);
         }
 
         final File externalDir = context.getExternalFilesDir(null);
         if (externalDir != null) {
             ensureDirExists(externalDir);
             if (externalDir.isDirectory()) {
-                addRootRow(result, ROOT_ID_EXTERNAL, "Rustudio", "External Data (Places, Assets)", externalDir, iconRes);
+                addRootRow(result, ROOT_ID_EXTERNAL, "Lloyd Studio", "External Data (Places, Assets)", externalDir, iconRes);
             }
         }
 
@@ -100,7 +100,7 @@ public class RustudioDocumentsProvider extends DocumentsProvider {
         if (cacheDir != null) {
             ensureDirExists(cacheDir);
             if (cacheDir.isDirectory()) {
-                addRootRow(result, ROOT_ID_CACHE, "Rustudio", "Cache", cacheDir, iconRes);
+                addRootRow(result, ROOT_ID_CACHE, "Lloyd Studio", "Cache", cacheDir, iconRes);
             }
         }
 
@@ -450,11 +450,11 @@ public class RustudioDocumentsProvider extends DocumentsProvider {
         final String displayName;
         if (isRoot) {
             if ((ROOT_ID_EXTERNAL + ":").equals(docId)) {
-                displayName = "Rustudio External Data";
+                displayName = "Lloyd Studio External Data";
             } else if ((ROOT_ID_CACHE + ":").equals(docId)) {
-                displayName = "Rustudio Cache";
+                displayName = "Lloyd Studio Cache";
             } else {
-                displayName = "Rustudio App Data";
+                displayName = "Lloyd Studio App Data";
             }
         } else {
             displayName = file.getName();

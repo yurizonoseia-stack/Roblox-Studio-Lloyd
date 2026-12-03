@@ -244,7 +244,7 @@ fn shared_storage() -> PathBuf {
 }
 
 fn roots(_storage_access: bool) -> Vec<Root> {
-    let mut v = vec![Root { label: "Rustudio", path: super::data_dir() }];
+    let mut v = vec![Root { label: "Lloyd Studio", path: super::data_dir() }];
     let imported = super::data_dir().join("Imported");
     let _ = std::fs::create_dir_all(&imported);
     v.push(Root { label: "Imported", path: imported });
@@ -519,6 +519,13 @@ impl Picker {
             name.clear();
         }
         let show_all_files = request.filters.is_empty();
+        let mut waiting_system_picker = false;
+        if kind == Kind::PickFile {
+            clear_saf_picker_result();
+            if open_system_picker(multi, &request).is_ok() {
+                waiting_system_picker = true;
+            }
+        }
         let (thumb_tx, thumb_rx) = spawn_thumb_worker();
         Picker {
             listing: Listing::read(&start, &request, show_all_files),
@@ -532,7 +539,7 @@ impl Picker {
             name,
             new_folder: None,
             error: None,
-            waiting_system_picker: false,
+            waiting_system_picker,
             storage_access: super::jni::has_storage_access(),
             access_checked: Instant::now(),
             thumb_tx,
@@ -698,9 +705,13 @@ impl Picker {
                 let picked = if self.multi { paths } else { vec![paths[0].clone()] };
                 return Some(Some(picked));
             }
+            if self.kind == Kind::PickFile {
+                return Some(None);
+            }
         }
         if self.waiting_system_picker {
             ctx.request_repaint_after(Duration::from_millis(120));
+            return None;
         }
 
         self.poll_access(ctx);
