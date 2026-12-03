@@ -381,10 +381,10 @@ impl Editor {
             .builtin_tools
             .use_roblox(rustudio_core::rustudio_settings::BuiltinTool::Draggers);
         for (icon, label, a, tool) in [
-            ("pointer", "Select", "tool_select", Tool::Select),
-            ("arrows-move", "Move", "tool_move", Tool::Move),
-            ("resize", "Scale", "tool_scale", Tool::Scale),
-            ("rotate-clockwise-2", "Rotate", "tool_rotate", Tool::Rotate),
+            ("pointer", "เลือก", "tool_select", Tool::Select),
+            ("arrows-move", "ย้าย", "tool_move", Tool::Move),
+            ("resize", "ปรับขนาด", "tool_scale", Tool::Scale),
+            ("rotate-clockwise-2", "หมุน", "tool_rotate", Tool::Rotate),
         ] {
             let on = if roblox_draggers {
                 self.action_state(a).1 == Some(true)
@@ -395,7 +395,7 @@ impl Editor {
             self.ui_rects.insert(tool_key(tool), r);
             self.hud.toolbar_buttons += 1;
         }
-        self.rb(ui, "transform", "Transform", "transform", self.tool == Tool::Transform, act);
+        self.rb(ui, "transform", "แปลงรูป", "transform", self.tool == Tool::Transform, act);
         divider(ui);
         self.movement_mode_button(ui);
         self.snap_widget(ui);
@@ -422,21 +422,21 @@ impl Editor {
                     self.ribbon_tools(ui, a);
                     self.part_button(ui, a);
                     let terrain_on = self.action_state("terrain_editor").1 == Some(true);
-                    self.rb(ui, "mountain", "Terrain", "terrain_editor", terrain_on, a);
+                    self.rb(ui, "mountain", "ภูมิประเทศ", "terrain_editor", terrain_on, a);
                     let char_on = self.action_state("character").1 == Some(true);
-                    let r = self.rb(ui, "user-plus", "Character", "character", char_on, a);
+                    let r = self.rb(ui, "user-plus", "ตัวละคร", "character", char_on, a);
                     self.ui_rects.insert("home.character", r);
                     self.rb(ui, "app-window", "GUI", "gui", false, a);
-                    self.rb(ui, "file-code", "Script", "script", false, a);
+                    self.rb(ui, "file-code", "สคริปต์", "script", false, a);
                     self.import_button(ui, a);
                     divider(ui);
                     self.material_quick_button(ui, a);
                     self.color_quick_button(ui);
-                    self.rb(ui, "box-multiple", "Group", "group", false, a);
+                    self.rb(ui, "box-multiple", "จัดกลุ่ม", "group", false, a);
                     let lock = self.action_state("lock").1 == Some(true);
-                    self.rb(ui, "lock", "Lock", "lock", lock, a);
+                    self.rb(ui, "lock", "ล็อก", "lock", lock, a);
                     let anchored = self.action_state("anchor").1 == Some(true);
-                    let r = self.rb(ui, "anchor", "Anchor", "anchor", anchored, a);
+                    let r = self.rb(ui, "anchor", "ยึด", "anchor", anchored, a);
                     self.ui_rects.insert("home.anchor", r);
                     divider(ui);
                     let e = self.ui.panels_open.contains("Explorer");
@@ -466,11 +466,11 @@ impl Editor {
                     self.color_quick_button(ui);
                     let tex = ["Texture", "Decal", "SurfaceAppearance"];
                     self.class_menu_button(ui, "photo", "Texture", "texture_tool", &tex, a);
-                    self.rb(ui, "box-multiple", "Group", "group", false, a);
+                    self.rb(ui, "box-multiple", "จัดกลุ่ม", "group", false, a);
                     let lock = self.action_state("lock").1 == Some(true);
-                    self.rb(ui, "lock", "Lock", "lock", lock, a);
+                    self.rb(ui, "lock", "ล็อก", "lock", lock, a);
                     let anchored = self.action_state("anchor").1 == Some(true);
-                    self.rb(ui, "anchor", "Anchor", "anchor", anchored, a);
+                    self.rb(ui, "anchor", "ยึด", "anchor", anchored, a);
                     divider(ui);
                     let align_on = self.action_state("align").1 == Some(true);
                     self.rb(ui, "layout-align-center", "Align", "align", align_on, a);
@@ -482,7 +482,7 @@ impl Editor {
                     self.ui_rects.insert("avatar.settings", r);
                     divider(ui);
                     let char_on = self.action_state("character").1 == Some(true);
-                    let r = self.rb(ui, "user-plus", "Character", "character", char_on, a);
+                    let r = self.rb(ui, "user-plus", "ตัวละคร", "character", char_on, a);
                     self.ui_rects.insert("avatar.character", r);
                     let setup_on = self.action_state("avatar_setup").1 == Some(true);
                     self.rb(ui, "accessible", "Setup", "avatar_setup", setup_on, a);
@@ -530,7 +530,7 @@ impl Editor {
                     self.rb(ui, "chevron-left", "Back", "script_back", false, a);
                     self.rb(ui, "chevron-right", "Fwd", "script_fwd", false, a);
                     divider(ui);
-                    self.rb(ui, "file-code", "Script", "script", false, a);
+                    self.rb(ui, "file-code", "สคริปต์", "script", false, a);
                     divider(ui);
                     self.rb(ui, "indent-increase", "Format", "format_document", false, a);
                     self.rb(ui, "search", "Find", "find_in_place", false, a);
@@ -610,7 +610,7 @@ impl Editor {
             "tool_rotate" if self.builtin_tools.use_roblox(BuiltinTool::Draggers) => {
                 self.builtin_plugin_button("RotateDragger", None, None)
             }
-            "import_3d" => self.builtin_plugin_button("AssetImporter", Some("Mesh Importer"), Some("Import")),
+            "import_3d" => self.builtin_plugin_button("AssetImporter", Some("Mesh Importer"), Some("นำเข้า")),
             "pivot" => self.builtin_plugin_button("PivotEditor", Some("Pivot"), Some("EditPivot")),
             "pivot_reset" => self.builtin_plugin_button("PivotEditor", Some("Pivot"), Some("ClearPivot")),
             "attachment" => self.builtin_plugin_button("ConstraintTool", Some("Attachment"), Some("Place")),
@@ -701,7 +701,7 @@ impl Editor {
         } else {
             None
         };
-        let resp = self.rb_icon(ui, "file-import", icon_uri.as_deref(), "Import", active, true);
+        let resp = self.rb_icon(ui, "file-import", icon_uri.as_deref(), "นำเข้า", active, true);
         self.ui_rects.insert("home.import", resp.rect);
         let arrow = Rect::from_min_size(resp.rect.right_top() + Vec2::new(-13.0, 18.0), Vec2::splat(12.0));
         rustudio_engine::ti::paint(ui.painter(), arrow, "chevron-down", theme::current().text_muted);
@@ -914,7 +914,7 @@ impl Editor {
             }
         });
 
-        let resp = ribbon_button(ui, "layout-grid", "Anchor", false, edit);
+        let resp = ribbon_button(ui, "layout-grid", "ยึด", false, edit);
         let arrow = Rect::from_min_size(resp.rect.right_top() + Vec2::new(-13.0, 18.0), Vec2::splat(12.0));
         rustudio_engine::ti::paint(ui.painter(), arrow, "chevron-down", theme::current().text_muted);
         let resp = resp.on_hover_text(if has_gui {
@@ -1179,7 +1179,7 @@ impl Editor {
     /// Part: inserts a block; the arrow beside it lists the shapes (Studio).
     fn part_button(&mut self, ui: &mut egui::Ui, act: &mut Option<String>) {
         let enabled = self.action_state("part").0;
-        let resp = ribbon_button(ui, "cube", "Part", false, enabled);
+        let resp = ribbon_button(ui, "cube", "ชิ้นส่วน", false, enabled);
         self.ui_rects.insert("insert.part", resp.rect);
         self.hud.toolbar_buttons += 1;
         let arrow = Rect::from_min_size(resp.rect.right_top() + Vec2::new(-13.0, 18.0), Vec2::splat(12.0));

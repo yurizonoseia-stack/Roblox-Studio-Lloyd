@@ -40,12 +40,12 @@ impl RibbonTab {
     ];
     pub fn label(self) -> &'static str {
         match self {
-            RibbonTab::Home => "Home",
-            RibbonTab::Model => "Model",
-            RibbonTab::Avatar => "Avatar",
+            RibbonTab::Home => "หน้าหลัก",
+            RibbonTab::Model => "โมเดล",
+            RibbonTab::Avatar => "อวาตาร์",
             RibbonTab::Ui => "UI",
-            RibbonTab::Script => "Script",
-            RibbonTab::Plugins => "Plugins",
+            RibbonTab::Script => "สคริปต์",
+            RibbonTab::Plugins => "ปลั๊กอิน",
         }
     }
 }
@@ -430,13 +430,13 @@ pub const HELP: &[M] = &[
 ];
 
 pub const MENUS: &[(&str, &[M])] = &[
-    ("File", FILE),
-    ("Edit", EDIT),
-    ("View", VIEW),
-    ("Plugins", PLUGINS),
-    ("Test", TEST),
-    ("Window", WINDOW),
-    ("Help", HELP),
+    ("ไฟล์", FILE),
+    ("แก้ไข", EDIT),
+    ("มุมมอง", VIEW),
+    ("ปลั๊กอิน", PLUGINS),
+    ("ทดสอบ", TEST),
+    ("หน้าต่าง", WINDOW),
+    ("ช่วยเหลือ", HELP),
 ];
 
 /// A shortcut as this system writes it. The tables use Studio's Windows

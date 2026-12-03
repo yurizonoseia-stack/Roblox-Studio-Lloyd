@@ -143,6 +143,11 @@ public class RustudioActivity extends NativeActivity {
                 | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
         w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS
                 | WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams lpCutout = w.getAttributes();
+            lpCutout.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            w.setAttributes(lpCutout);
+        }
         // Prevent Android from panning the NativeActivity window upward off-screen
         // on API 30+ where WindowInsets.Type.ime reports keyboard height accurately.
         // On API 26-29, leave default resize behavior so system window insets report IME height.
