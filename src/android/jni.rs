@@ -944,6 +944,7 @@ pub fn has_permission(name: &str) -> bool {
 /// forward the result; the caller asks [`has_storage_access`] again later
 /// (storage.rs does while its picker is open).
 pub fn request_storage_access() -> Result<()> {
+    if sdk_int() >= 30 { return Ok(()); }
     if sdk_int() >= 30 {
         return with_activity(|env, activity| {
             let pkg = env.call_method(activity, jni_str!("getPackageName"), jni_sig!("()Ljava/lang/String;"), &[])?.l()?;

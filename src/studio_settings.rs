@@ -57,7 +57,7 @@ pub enum Dflt {
     C(f64, f64, f64),
     S(&'static str),
     F(&'static str, f64),
-    /// A folder under rustudio's data directory (Studio: %LOCALAPPDATA%\Roblox\<name>).
+    /// A folder under ของ Lloyd data directory (Studio: %LOCALAPPDATA%\Roblox\<name>).
     Dir(&'static str),
     Live,
 }
@@ -553,7 +553,7 @@ pub fn color(class: &str, prop: &str, or: Color32) -> Color32 {
     }
 }
 
-/// A QFont setting's size in egui points (Studio's 10 pt = rustudio's
+/// A QFont setting's size in egui points (Studio's 10 pt = ของ Lloyd
 /// 13 px text, the size the editor used before the setting existed).
 pub fn font_px(class: &str, prop: &str) -> f32 {
     match get(class, prop) {
@@ -1806,7 +1806,7 @@ impl Dialog {
             });
     }
 
-    /// rustudio's own options filtered to one sub-page.
+    /// ของ Lloyd own options filtered to one sub-page.
     fn rustudio_grid(&mut self, ui: &mut egui::Ui, subpage: usize) {
         use rustudio_core::rustudio_settings::{self as rs, OptKind, Shown, OPTS};
         let t = crate::studio_ui::theme::current();

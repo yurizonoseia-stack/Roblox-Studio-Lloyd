@@ -979,7 +979,7 @@ public class LloydStudioActivity extends NativeActivity {
                 }
             }
         } else {
-            if (!Environment.isExternalStorageManager()) {
+            if (false) {
                 try {
                     Intent intent = new Intent(
                             Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,

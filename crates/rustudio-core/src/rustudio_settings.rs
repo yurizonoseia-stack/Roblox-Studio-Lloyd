@@ -1,7 +1,7 @@
-//! rustudio's own options (File > Studio Settings > "rustudio" page): the
+//! ของ Lloyd own options (File > Studio Settings > "rustudio" page): the
 //! behaviours that were only reachable through `RUSTUDIO_*` environment
 //! variables. Roblox Studio's settings stay in src/studio_settings.rs; these
-//! are rustudio's additions and live in their own file,
+//! are ของ Lloyd additions and live in their own file,
 //! `$XDG_CONFIG_HOME/rustudio/rustudio-settings.json` (only values that differ
 //! from the defaults; real Studio never reads it).
 //!
@@ -97,9 +97,9 @@ impl ToolImpl {
     }
 }
 
-pub const TOOL_IMPLS: &[(&str, &str)] = &[("rustudio", "rustudio's"), ("roblox", "Roblox's")];
+pub const TOOL_IMPLS: &[(&str, &str)] = &[("rustudio", "ของ Lloyd"), ("roblox", "Roblox's")];
 
-/// Duplicated Studio tools that can use either rustudio's native
+/// Duplicated Studio tools that can use either ระบบของ Lloyd
 /// implementation or Roblox's built-in plugin when built-in plugins are on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum BuiltinTool {
@@ -502,7 +502,7 @@ pub const OPTS: &[Opt] = &[
         key: "discord_rpc",
         cat: "Interface",
         label: "Discord Rich Presence",
-        desc: "Show your active Rustudio project on Discord (RustudioAndroid - Place Name).",
+        desc: "Show your active Lloyd project on Discord (LloydAndroid - Place Name).",
         env: "RUSTUDIO_DISCORD_RPC",
         kind: OptKind::Bool,
     },
@@ -558,7 +558,7 @@ pub const OPTS: &[Opt] = &[
         key: "core_scripts",
         cat: "Play",
         label: "Roblox's CoreScripts",
-        desc: "Play runs Roblox's own CoreScripts and CorePackages from Studio's data model patch (in-game chat, top bar, player list and escape menu) when installed, falling back to rustudio's built-in UI when absent or turned off. Next Play.",
+        desc: "Play runs Roblox's own CoreScripts and CorePackages from Studio's data model patch (in-game chat, top bar, player list and escape menu) when installed, falling back to ของ Lloyd built-in UI when absent or turned off. Next Play.",
         env: "RUSTUDIO_CORE_SCRIPTS",
         kind: OptKind::Bool,
     },
@@ -574,7 +574,7 @@ pub const OPTS: &[Opt] = &[
         key: "builtin_toolbox",
         cat: "Plugins",
         label: "Toolbox",
-        desc: "Use rustudio's native Toolbox or Roblox's built-in Toolbox plugin. Applies when opening a place or restarting.",
+        desc: "Use ระบบของ Lloyd Toolbox or Roblox's built-in Toolbox plugin. Applies when opening a place or restarting.",
         env: "RUSTUDIO_BUILTIN_TOOLBOX",
         kind: OptKind::Choice(TOOL_IMPLS),
     },
@@ -582,7 +582,7 @@ pub const OPTS: &[Opt] = &[
         key: "builtin_terrain_editor",
         cat: "Plugins",
         label: "Terrain Editor",
-        desc: "Use rustudio's native Terrain Editor or Roblox's built-in TerrainEditor plugin. Applies when opening a place or restarting.",
+        desc: "Use ระบบของ Lloyd Terrain Editor or Roblox's built-in TerrainEditor plugin. Applies when opening a place or restarting.",
         env: "RUSTUDIO_BUILTIN_TERRAIN_EDITOR",
         kind: OptKind::Choice(TOOL_IMPLS),
     },
@@ -590,7 +590,7 @@ pub const OPTS: &[Opt] = &[
         key: "builtin_draggers",
         cat: "Plugins",
         label: "Select / Move / Scale / Rotate",
-        desc: "Use rustudio's native viewport tools or Roblox's built-in Select, Move, Scale and Rotate dragger plugins. Applies when opening a place or restarting.",
+        desc: "Use ระบบของ Lloyd viewport tools or Roblox's built-in Select, Move, Scale and Rotate dragger plugins. Applies when opening a place or restarting.",
         env: "RUSTUDIO_BUILTIN_DRAGGERS",
         kind: OptKind::Choice(TOOL_IMPLS),
     },
@@ -598,7 +598,7 @@ pub const OPTS: &[Opt] = &[
         key: "builtin_view_selector",
         cat: "Plugins",
         label: "View cube",
-        desc: "Use rustudio's native viewport orientation cube or Roblox's built-in ViewSelector plugin. Applies when opening a place or restarting.",
+        desc: "Use ระบบของ Lloyd viewport orientation cube or Roblox's built-in ViewSelector plugin. Applies when opening a place or restarting.",
         env: "RUSTUDIO_BUILTIN_VIEW_SELECTOR",
         kind: OptKind::Choice(TOOL_IMPLS),
     },
@@ -606,7 +606,7 @@ pub const OPTS: &[Opt] = &[
         key: "builtin_rig_builder",
         cat: "Plugins",
         label: "Character / Rig Builder",
-        desc: "Use rustudio's native Character builder or Roblox's built-in RigGenerator plugin. Applies when opening a place or restarting.",
+        desc: "Use ระบบของ Lloyd Character builder or Roblox's built-in RigGenerator plugin. Applies when opening a place or restarting.",
         env: "RUSTUDIO_BUILTIN_RIG_BUILDER",
         kind: OptKind::Choice(TOOL_IMPLS),
     },
@@ -614,7 +614,7 @@ pub const OPTS: &[Opt] = &[
         key: "builtin_material_picker",
         cat: "Plugins",
         label: "Material Picker",
-        desc: "Use rustudio's native Material picker or Roblox's built-in MaterialPicker plugin. Applies when opening a place or restarting.",
+        desc: "Use ระบบของ Lloyd Material picker or Roblox's built-in MaterialPicker plugin. Applies when opening a place or restarting.",
         env: "RUSTUDIO_BUILTIN_MATERIAL_PICKER",
         kind: OptKind::Choice(TOOL_IMPLS),
     },
