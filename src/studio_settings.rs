@@ -1141,7 +1141,7 @@ impl Dialog {
         if page == "Rendering" {
             ui.horizontal_wrapped(|ui| {
                 ui.label(egui::RichText::new("3D Render Scale, Anti-Aliasing, Quality Presets & Performance Overlay:").small().color(t.text_muted));
-                if ui.button("Open Rustudio Performance →").clicked() {
+                if ui.button("Open Lloyd Performance →").clicked() {
                     self.page = RUSTUDIO_PERF_PAGE;
                 }
             });

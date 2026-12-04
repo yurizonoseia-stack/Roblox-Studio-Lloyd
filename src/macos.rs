@@ -127,7 +127,7 @@ define_class!(
     // SAFETY: NSObject has no subclassing requirements; no ivars.
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "RustudioOpenHandler"]
+    #[name = "LloydOpenHandler"]
     struct OpenHandler;
 
     impl OpenHandler {

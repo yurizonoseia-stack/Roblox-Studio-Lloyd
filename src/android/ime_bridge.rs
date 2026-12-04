@@ -1,4 +1,4 @@
-//! Native Android `InputConnection` bridge from `RustudioActivity.java` directly
+//! Native Android `InputConnection` bridge from `LloydStudioActivity.java` directly
 //! into RusTudio's real egui text fields (Script Editor, Properties, etc.) with
 //! zero fake EditText overlay.
 
@@ -214,31 +214,31 @@ pub unsafe fn jni_commit_text(env: *mut std::ffi::c_void, text: *mut std::ffi::c
     }
 }
 
-/// Called from JNI `RustudioActivity.nativeImeCommitText`.
+/// Called from JNI `LloydStudioActivity.nativeImeCommitText`.
 pub fn on_commit_text(text: String) {
     if !text.is_empty() {
         push_op(ImeOp::CommitText(text));
     }
 }
 
-/// Called from JNI `RustudioActivity.nativeImeDelete`.
+/// Called from JNI `LloydStudioActivity.nativeImeDelete`.
 pub fn on_delete(before: i32, after: i32) {
     if before > 0 || after > 0 {
         push_op(ImeOp::Delete { before, after });
     }
 }
 
-/// Called from JNI `RustudioActivity.nativeImeKey`.
+/// Called from JNI `LloydStudioActivity.nativeImeKey`.
 pub fn on_key(code: i32, down: bool) {
     push_op(ImeOp::Key { code, down });
 }
 
-/// Called from JNI `RustudioActivity.nativeImeAction`.
+/// Called from JNI `LloydStudioActivity.nativeImeAction`.
 pub fn on_action(action: i32) {
     push_op(ImeOp::Action(action));
 }
 
-/// Called from JNI `RustudioActivity.nativeHardwareKey` for hardware keyboard shortcuts.
+/// Called from JNI `LloydStudioActivity.nativeHardwareKey` for hardware keyboard shortcuts.
 pub fn on_hardware_key(code: i32, meta: i32, down: bool, repeat: bool) {
     push_op(ImeOp::HardwareKey { code, meta, down, repeat });
 }
@@ -248,20 +248,20 @@ pub fn set_cursor_hidden(hidden: bool) {
     VIRTUAL_MOUSE.lock().unwrap_or_else(|e| e.into_inner()).cursor_hidden = hidden;
 }
 
-/// Called from JNI `RustudioActivity.nativeHardwareMouseDetected` when a hardware
+/// Called from JNI `LloydStudioActivity.nativeHardwareMouseDetected` when a hardware
 /// mouse is detected (or when real finger touch switches back to touch mode).
 /// Enqueued in `QUEUE` so mode transitions stay strictly ordered with queued `MouseCapture` ops.
 pub fn on_hardware_mouse_detected(active: bool) {
     push_op(ImeOp::HardwareMouseDetected(active));
 }
 
-/// Called from JNI `RustudioActivity.nativePointerCaptureChanged` when Android grants
+/// Called from JNI `LloydStudioActivity.nativePointerCaptureChanged` when Android grants
 /// or revokes pointer capture (system gesture, Esc, notification shade, focus change).
 pub fn on_pointer_capture_changed(has_capture: bool) {
     push_op(ImeOp::PointerCaptureChanged(has_capture));
 }
 
-/// Called from JNI `RustudioActivity.nativeMouseCapture` (API 26+ `OnCapturedPointerListener`).
+/// Called from JNI `LloydStudioActivity.nativeMouseCapture` (API 26+ `OnCapturedPointerListener`).
 pub fn on_mouse_capture(
     action: i32,
     dx: f32,
@@ -337,7 +337,7 @@ static DISPLAY_CUTOUT_INSETS_PX: [AtomicI32; 4] = [
     AtomicI32::new(0),
 ];
 
-/// Called from JNI `RustudioActivity.nativeDisplayCutoutInsets`.
+/// Called from JNI `LloydStudioActivity.nativeDisplayCutoutInsets`.
 pub fn on_display_cutout_insets(left: i32, top: i32, right: i32, bottom: i32) {
     DISPLAY_CUTOUT_INSETS_PX[0].store(left.max(0), Ordering::Relaxed);
     DISPLAY_CUTOUT_INSETS_PX[1].store(top.max(0), Ordering::Relaxed);
@@ -358,7 +358,7 @@ pub fn display_cutout_insets_px() -> Option<[i32; 4]> {
     ])
 }
 
-/// Called from JNI `RustudioActivity.nativeImeVisibility` (API 30+ `OnApplyWindowInsetsListener`).
+/// Called from JNI `LloydStudioActivity.nativeImeVisibility` (API 30+ `OnApplyWindowInsetsListener`).
 pub fn on_ime_visibility(visible: bool, bottom_inset_px: i32) {
     IME_VISIBLE.store(visible, Ordering::Relaxed);
     IME_BOTTOM_INSET_PX.store(bottom_inset_px.max(0), Ordering::Relaxed);
@@ -377,7 +377,7 @@ pub fn ime_visibility() -> Option<(bool, i32)> {
     })
 }
 
-/// Asks `RustudioActivity.setNativeImeOpen(open)` to attach or detach the soft
+/// Asks `LloydStudioActivity.setNativeImeOpen(open)` to attach or detach the soft
 /// keyboard directly to `ImeProxyView`'s `InputConnection`. Returns `true` if
 /// the call succeeded (false falls back to stock `AndroidApp::show_soft_input`).
 pub fn set_ime_open(open: bool) -> bool {

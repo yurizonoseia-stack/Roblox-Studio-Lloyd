@@ -30,9 +30,9 @@ public class DiscordPresenceService extends Service {
     public static final String ACTION_STOP =
             "com.lloyd.robloxstudio.action.DISCORD_PRESENCE_STOP";
 
-    private static final String TAG = "RustudioDiscord";
+    private static final String TAG = "LloydDiscord";
     private static final String CHANNEL_ID = "rustudio_discord_presence";
-    private static final String CHANNEL_NAME = "Rustudio Discord Presence";
+    private static final String CHANNEL_NAME = "Lloyd Discord Presence";
     private static final String CHANNEL_DESC = "Discord Rich Presence active in background";
     private static final int NOTIFICATION_ID = 0x52534450;
     private static final long NETWORK_NOTIFY_DEBOUNCE_MS = 350L;
@@ -116,7 +116,7 @@ public class DiscordPresenceService extends Service {
                 .setCategory(Notification.CATEGORY_SERVICE)
                 .setVisibility(Notification.VISIBILITY_PUBLIC);
         try {
-            Intent launch = new Intent(this, RustudioActivity.class);
+            Intent launch = new Intent(this, LloydStudioActivity.class);
             launch.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             int piFlags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
             PendingIntent pi = PendingIntent.getActivity(this, 0, launch, piFlags);
@@ -177,7 +177,7 @@ public class DiscordPresenceService extends Service {
         }
         lastNetworkNotifyMs = now;
         try {
-            RustudioActivity.nativeOnNetworkChanged();
+            LloydStudioActivity.nativeOnNetworkChanged();
         } catch (Throwable ignored) {
         }
     }

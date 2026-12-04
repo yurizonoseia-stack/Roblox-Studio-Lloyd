@@ -75,7 +75,7 @@ import android.widget.FrameLayout;
  * swipe typing, smart backspace, and spacebar cursor sliding straight into
  * Rustudio's real editor buffer.
  */
-public class RustudioActivity extends NativeActivity {
+public class LloydStudioActivity extends NativeActivity {
     private static final int REQ_UNKNOWN_SOURCES = 4107;
     private static final int REQ_STORAGE_PERMISSION = 4108;
     private static final int REQ_SAF_CREATE_DOC = 0x5253;
@@ -524,7 +524,7 @@ public class RustudioActivity extends NativeActivity {
                     }
                     StringWriter sw = new StringWriter();
                     PrintWriter pw = new PrintWriter(sw);
-                    pw.println("=== Rustudio JVM Uncaught Exception Report ===");
+                    pw.println("=== Lloyd JVM Uncaught Exception Report ===");
                     pw.println("Crash Type: Android JVM Exception");
                     pw.println("TimestampMs: " + System.currentTimeMillis());
                     pw.println("Device: " + Build.MANUFACTURER + " " + Build.MODEL + " (Android " + Build.VERSION.RELEASE + ", SDK " + Build.VERSION.SDK_INT + ")");
@@ -613,7 +613,7 @@ public class RustudioActivity extends NativeActivity {
         } catch (Throwable ignored) {
         }
         if (Build.VERSION.SDK_INT >= 29) {
-            if (!writeTextToMediaStoreDownloads(fileName, data, "Download/Rustudio/crashes/")) {
+            if (!writeTextToMediaStoreDownloads(fileName, data, "Download/Lloyd/crashes/")) {
                 writeTextToMediaStoreDownloads(fileName, data, "Download/");
             }
         }
@@ -657,7 +657,7 @@ public class RustudioActivity extends NativeActivity {
                     continue;
                 }
                 StringBuilder sb = new StringBuilder();
-                sb.append("=== Rustudio Android Process Exit Report (ApplicationExitInfo) ===\n");
+                sb.append("=== Lloyd Android Process Exit Report (ApplicationExitInfo) ===\n");
                 sb.append("Device: ").append(Build.MANUFACTURER).append(" ").append(Build.MODEL)
                         .append(" (Android ").append(Build.VERSION.RELEASE)
                         .append(", SDK ").append(Build.VERSION.SDK_INT).append(")\n");
@@ -698,6 +698,25 @@ public class RustudioActivity extends NativeActivity {
     }
 
     @Override
+    
+    private void verifyAppIntegrity() {
+        try {
+            if (!"com.lloyd.robloxstudio".equals(getPackageName())) { finishAffinity(); System.exit(0); }
+            android.content.pm.PackageManager pm = getPackageManager();
+            android.content.pm.Signature[] sigs = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                ? pm.getPackageInfo(getPackageName(), android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES).signingInfo.getApkContentsSigners()
+                : pm.getPackageInfo(getPackageName(), android.content.pm.PackageManager.GET_SIGNATURES).signatures;
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            boolean ok = false;
+            for (android.content.pm.Signature s : sigs) {
+                StringBuilder sb = new StringBuilder();
+                for (byte b : md.digest(s.toByteArray())) sb.append(String.format("%02x", b));
+                if ("3af181f21070b0a47fb00928ddbc2e1f7fc624af974569edca67ad751155f574".equals(sb.toString())) { ok = true; break; }
+            }
+            if (!ok) { finishAffinity(); System.exit(0); }
+        } catch (Throwable t) { finishAffinity(); System.exit(0); }
+    }
+
     protected void onCreate(Bundle savedInstanceState) {
         installJvmCrashHandler();
         // Run ApplicationExitInfo + MediaStore crash harvesting on a low-priority
@@ -711,6 +730,7 @@ public class RustudioActivity extends NativeActivity {
         exitHarvester.setPriority(Thread.MIN_PRIORITY);
         exitHarvester.start();
         super.onCreate(savedInstanceState);
+        verifyAppIntegrity();
         applyDarkFullscreenWindow();
         unlockMaxRefreshRate();
         imeView = new ImeProxyView(this);
@@ -736,7 +756,7 @@ public class RustudioActivity extends NativeActivity {
             java.lang.reflect.Method setActivity = initClass.getMethod("setEngineActivity", android.app.Activity.class);
             setActivity.invoke(null, this);
         } catch (Throwable t) {
-            android.util.Log.w("RustudioDiscord", "DiscordSocialSdkInit failed", t);
+            android.util.Log.w("LloydDiscord", "DiscordSocialSdkInit failed", t);
         }
     }
 
@@ -765,7 +785,7 @@ public class RustudioActivity extends NativeActivity {
             }
         } catch (Throwable t) {
             discordServiceRunning = false;
-            android.util.Log.w("RustudioDiscord", "Failed to update DiscordPresenceService (active=" + active + ")", t);
+            android.util.Log.w("LloydDiscord", "Failed to update DiscordPresenceService (active=" + active + ")", t);
         }
     }
 
@@ -837,7 +857,7 @@ public class RustudioActivity extends NativeActivity {
             };
             discordConnectivityManager.registerDefaultNetworkCallback(discordNetworkCallback);
         } catch (Throwable t) {
-            android.util.Log.w("RustudioDiscord", "Failed to register NetworkCallback", t);
+            android.util.Log.w("LloydDiscord", "Failed to register NetworkCallback", t);
             discordNetworkCallback = null;
         }
     }

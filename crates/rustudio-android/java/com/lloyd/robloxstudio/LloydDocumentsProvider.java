@@ -36,8 +36,8 @@ import java.util.Locale;
  *   - "external": Context.getExternalFilesDir(null) (places, content, Pictures)
  *   - "cache":    Context.getCacheDir() (asset caches)
  */
-public class RustudioDocumentsProvider extends DocumentsProvider {
-    private static final String TAG = "RustudioSAF";
+public class LloydDocumentsProvider extends DocumentsProvider {
+    private static final String TAG = "LloydSAF";
     public static final String AUTHORITY = "com.lloyd.robloxstudio.documents";
 
     private static final String ROOT_ID_INTERNAL = "internal";

@@ -54,7 +54,7 @@ fn android_main(app: rustudio::android::AndroidApp) {
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeImeCommitText(
+pub unsafe extern "C" fn Java_com_lloyd_robloxstudio_LloydStudioActivity_nativeImeCommitText(
     env: *mut c_void,
     _class: *mut c_void,
     text: *mut c_void,
@@ -64,7 +64,7 @@ pub unsafe extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeImeC
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeImeDelete(
+pub extern "C" fn Java_com_lloyd_robloxstudio_LloydStudioActivity_nativeImeDelete(
     _env: *mut c_void,
     _class: *mut c_void,
     before: i32,
@@ -75,7 +75,7 @@ pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeImeDelete(
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeImeKey(
+pub extern "C" fn Java_com_lloyd_robloxstudio_LloydStudioActivity_nativeImeKey(
     _env: *mut c_void,
     _class: *mut c_void,
     key_code: i32,
@@ -86,7 +86,7 @@ pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeImeKey(
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeImeAction(
+pub extern "C" fn Java_com_lloyd_robloxstudio_LloydStudioActivity_nativeImeAction(
     _env: *mut c_void,
     _class: *mut c_void,
     action: i32,
@@ -96,7 +96,7 @@ pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeImeAction(
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeHardwareKey(
+pub extern "C" fn Java_com_lloyd_robloxstudio_LloydStudioActivity_nativeHardwareKey(
     _env: *mut c_void,
     _class: *mut c_void,
     key_code: i32,
@@ -109,7 +109,7 @@ pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeHardwareKey
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeMouseCapture(
+pub extern "C" fn Java_com_lloyd_robloxstudio_LloydStudioActivity_nativeMouseCapture(
     _env: *mut c_void,
     _class: *mut c_void,
     action: i32,
@@ -139,7 +139,7 @@ pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeMouseCaptur
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeHardwareMouseDetected(
+pub extern "C" fn Java_com_lloyd_robloxstudio_LloydStudioActivity_nativeHardwareMouseDetected(
     _env: *mut c_void,
     _class: *mut c_void,
     active: u8,
@@ -149,7 +149,7 @@ pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeHardwareMou
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativePointerCaptureChanged(
+pub extern "C" fn Java_com_lloyd_robloxstudio_LloydStudioActivity_nativePointerCaptureChanged(
     _env: *mut c_void,
     _class: *mut c_void,
     has_capture: u8,
@@ -159,7 +159,7 @@ pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativePointerCapt
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeImeVisibility(
+pub extern "C" fn Java_com_lloyd_robloxstudio_LloydStudioActivity_nativeImeVisibility(
     _env: *mut c_void,
     _class: *mut c_void,
     visible: u8,
@@ -170,7 +170,7 @@ pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeImeVisibili
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeDisplayCutoutInsets(
+pub extern "C" fn Java_com_lloyd_robloxstudio_LloydStudioActivity_nativeDisplayCutoutInsets(
     _env: *mut c_void,
     _class: *mut c_void,
     left: i32,
@@ -183,7 +183,7 @@ pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeDisplayCuto
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeOnLifecycle(
+pub extern "C" fn Java_com_lloyd_robloxstudio_LloydStudioActivity_nativeOnLifecycle(
     _env: *mut c_void,
     _class: *mut c_void,
     state: i32,
@@ -198,7 +198,7 @@ pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeOnLifecycle
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeOnNetworkChanged(
+pub extern "C" fn Java_com_lloyd_robloxstudio_LloydStudioActivity_nativeOnNetworkChanged(
     _env: *mut c_void,
     _class: *mut c_void,
 ) {
@@ -207,7 +207,7 @@ pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeOnNetworkCh
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeOnTrimMemory(
+pub extern "C" fn Java_com_lloyd_robloxstudio_LloydStudioActivity_nativeOnTrimMemory(
     _env: *mut c_void,
     _class: *mut c_void,
     level: i32,
@@ -217,7 +217,7 @@ pub extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeOnTrimMemor
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeOnSafDocumentCreated(
+pub unsafe extern "C" fn Java_com_lloyd_robloxstudio_LloydStudioActivity_nativeOnSafDocumentCreated(
     env: *mut c_void,
     _class: *mut c_void,
     uri: *mut c_void,
@@ -227,7 +227,7 @@ pub unsafe extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeOnSa
 
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn Java_com_lloyd_robloxstudio_RustudioActivity_nativeOnSafDocumentOpened(
+pub unsafe extern "C" fn Java_com_lloyd_robloxstudio_LloydStudioActivity_nativeOnSafDocumentOpened(
     env: *mut c_void,
     _class: *mut c_void,
     uri: *mut c_void,

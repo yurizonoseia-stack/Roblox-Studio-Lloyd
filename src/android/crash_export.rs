@@ -254,7 +254,7 @@ fn write_content_uri(uri_str: &str, bytes: &[u8]) -> super::jni::Result<()> {
 #[cfg(target_os = "android")]
 pub fn save_to_downloads_android(file_name: &str, bytes: &[u8]) -> super::jni::Result<String> {
     if super::jni::sdk_int() >= 29 {
-        match write_via_mediastore_downloads(file_name, bytes, "Download/Rustudio/crashes/") {
+        match write_via_mediastore_downloads(file_name, bytes, "Download/Lloyd/crashes/") {
             Ok(desc) => return Ok(desc),
             Err(e) => {
                 log::warn!("crash_export: MediaStore subfolder write failed ({e}); retrying root Download/");
@@ -267,11 +267,11 @@ pub fn save_to_downloads_android(file_name: &str, bytes: &[u8]) -> super::jni::R
             }
         }
     }
-    let dl_dir = std::path::PathBuf::from("/storage/emulated/0/Download/Rustudio/crashes");
+    let dl_dir = std::path::PathBuf::from("/storage/emulated/0/Download/Lloyd/crashes");
     std::fs::create_dir_all(&dl_dir).map_err(|e| format!("{}: {e}", dl_dir.display()))?;
     let dl_path = dl_dir.join(file_name);
     std::fs::write(&dl_path, bytes).map_err(|e| format!("{}: {e}", dl_path.display()))?;
-    Ok(format!("Download/Rustudio/crashes/{file_name}"))
+    Ok(format!("Download/Lloyd/crashes/{file_name}"))
 }
 
 #[cfg(target_os = "android")]

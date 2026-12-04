@@ -70,7 +70,7 @@ android:
       has_code: true
       theme: "@android:style/Theme.Black.NoTitleBar.Fullscreen"
       activities:
-        - name: com.lloyd.robloxstudio.RustudioActivity
+        - name: com.lloyd.robloxstudio.LloydStudioActivity
           # The editor is a landscape tool; a place's
           # StarterGui.ScreenOrientation re-requests the orientation while
           # it plays (Activity.setRequestedOrientation, src/android/jni.rs).
@@ -161,7 +161,7 @@ android:
         # .github/workflows/android-apk.yml patches `<queries>`
         # (CustomTabsService, IDiscordRpcService, com.discord),
         # `android:theme="@android:style/Theme.Translucent.NoTitleBar"`, and
-        # `<provider android:name="com.lloyd.robloxstudio.RustudioDocumentsProvider">`
+        # `<provider android:name="com.lloyd.robloxstudio.LloydDocumentsProvider">`
         # (authority `com.lloyd.robloxstudio.documents`, SAF storage roots),
         # and `<service android:name="com.lloyd.robloxstudio.DiscordPresenceService"
         # android:exported="false" android:foregroundServiceType="dataSync" />`

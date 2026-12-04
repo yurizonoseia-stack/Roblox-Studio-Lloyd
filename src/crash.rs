@@ -31,7 +31,7 @@ const PENDING_SIGNAL_FILE: &str = "pending_signal_crash.txt";
 const STARTUP_ENRICHMENT_MARKER: &str = "=== Startup Logcat & Device Enrichment ===";
 
 /// Marker appended once a pending signal crash report has been exported to Downloads.
-const DOWNLOADS_EXPORT_MARKER: &str = "=== Exported to Download/Rustudio/crashes/ ===";
+const DOWNLOADS_EXPORT_MARKER: &str = "=== Exported to Download/Lloyd/crashes/ ===";
 
 /// Tracking file in each crash directory listing reports already synced to Downloads.
 const EXPORTED_DOWNLOADS_INDEX: &str = ".exported_downloads";
@@ -239,7 +239,7 @@ impl CrashContext {
 
     fn format_static_header(&self) -> String {
         format!(
-            "App: Rustudio {} ({})\nTarget: {}/{} ({})\nPID: {}\nGPU: {}\n{}\n",
+            "App: Lloyd {} ({})\nTarget: {}/{} ({})\nPID: {}\nGPU: {}\n{}\n",
             self.app_version,
             self.git_commit,
             self.target_os,
@@ -336,7 +336,7 @@ fn auto_export_public_crash(file_name: &str, body: &str) -> bool {
         if crate::android::crash_export::save_to_downloads_android(file_name, body.as_bytes()).is_ok() {
             return true;
         }
-        let dir = Path::new("/storage/emulated/0/Download/Rustudio/crashes");
+        let dir = Path::new("/storage/emulated/0/Download/Lloyd/crashes");
         if std::fs::create_dir_all(dir).is_ok() {
             let p = dir.join(file_name);
             if std::fs::write(&p, body.as_bytes()).is_ok() {
@@ -458,7 +458,7 @@ pub fn snapshot_context() -> CrashContext {
 pub fn build_live_diagnostic_report() -> String {
     let ctx = snapshot_context();
     let mut out = String::with_capacity(8192);
-    out.push_str("=== Rustudio Live Diagnostic Report ===\n");
+    out.push_str("=== Lloyd Live Diagnostic Report ===\n");
     out.push_str(&format!("Timestamp: {}\n", stamp_human()));
     out.push_str(&ctx.format_static_header());
     out.push_str(&format!("Args: {}\n", args_line()));
@@ -541,7 +541,7 @@ pub fn install() {
             let ctx = snapshot_context();
 
             let mut body = String::with_capacity(16 * 1024);
-            body.push_str("=== Rustudio Crash Report ===\n");
+            body.push_str("=== Lloyd Crash Report ===\n");
             body.push_str("Crash Type: Rust Panic\n");
             body.push_str(&format!("Timestamp: {}\n", stamp_human()));
             body.push_str(&ctx.format_static_header());
@@ -718,7 +718,7 @@ extern "C" fn on_signal(sig: libc::c_int, info: *mut libc::siginfo_t, _ctx: *mut
                     0o644,
                 );
                 if fd >= 0 {
-                    write_all_fd(fd, b"=== Rustudio Native Signal Crash Tombstone ===\n");
+                    write_all_fd(fd, b"=== Lloyd Native Signal Crash Tombstone ===\n");
                     write_all_fd(fd, b"Crash Type: Native Signal\n");
                     write_all_fd(fd, b"Signal: ");
                     write_all_fd(fd, sig_name(sig));
@@ -927,7 +927,7 @@ pub fn record_fatal_message(kind: &str, message: &str) {
     }
     if !WRITTEN.swap(true, Ordering::SeqCst) {
         let body = format!(
-            "=== Rustudio Fatal Error Report ===\nTimestamp: {}\nKind: {kind}\nMessage: {message}\n",
+            "=== Lloyd Fatal Error Report ===\nTimestamp: {}\nKind: {kind}\nMessage: {message}\n",
             stamp_human()
         );
         let _ = write_pending_panic_report(&body);

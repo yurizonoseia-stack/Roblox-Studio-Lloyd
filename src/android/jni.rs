@@ -1065,7 +1065,7 @@ pub fn hardware_input_devices() -> Result<HardwareInput> {
     })
 }
 
-/// Sets Android window `layoutInDisplayCutoutMode` via `RustudioActivity.setDisplayCutoutMode`.
+/// Sets Android window `layoutInDisplayCutoutMode` via `LloydStudioActivity.setDisplayCutoutMode`.
 /// `avoid_cutout == true` uses `LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER` (0),
 /// `false` uses `ALWAYS` (API 30+) / `SHORT_EDGES` (API 28-29) (1).
 pub fn set_display_cutout_mode(avoid_cutout: bool) {
@@ -1130,7 +1130,7 @@ pub fn display_cutout_insets() -> [i32; 4] {
     .unwrap_or([0; 4])
 }
 
-/// Requests or releases Android API 26+ pointer capture on RustudioActivity's captureView.
+/// Requests or releases Android API 26+ pointer capture on LloydStudioActivity's captureView.
 pub fn set_pointer_capture(capture: bool) {
     if sdk_int() < 26 {
         return;
@@ -1171,7 +1171,7 @@ pub fn install_apk(apk_path: &std::path::Path) -> Result<String> {
 }
 
 /// Relaunches the app in a fresh task and terminates the current process
-/// via `RustudioActivity.restartApp()`.
+/// via `LloydStudioActivity.restartApp()`.
 pub fn restart_app() {
     let _ = with_activity(|env, activity| {
         env.call_method(activity, jni_str!("restartApp"), jni_sig!("()V"), &[])?;
@@ -1180,7 +1180,7 @@ pub fn restart_app() {
 }
 
 /// Closes the app task cleanly and terminates the process via
-/// `RustudioActivity.exitApp()`.
+/// `LloydStudioActivity.exitApp()`.
 pub fn exit_app() {
     let _ = with_activity(|env, activity| {
         env.call_method(activity, jni_str!("exitApp"), jni_sig!("()V"), &[])?;

@@ -125,7 +125,7 @@ pub fn is_backgrounded() -> bool {
     BACKGROUNDED.load(Ordering::Relaxed)
 }
 
-/// Called from RustudioActivity.onPause(1) / onStop(2) / onResume(3).
+/// Called from LloydStudioActivity.onPause(1) / onStop(2) / onResume(3).
 pub fn on_java_lifecycle(state: i32) {
     match state {
         1 | 2 => {
@@ -150,7 +150,7 @@ pub fn take_trim_level() -> Option<i32> {
     (level >= 10).then_some(level)
 }
 
-/// Called from RustudioActivity.onTrimMemory / onLowMemory.
+/// Called from LloydStudioActivity.onTrimMemory / onLowMemory.
 pub fn on_trim_memory(level: i32) {
     if level >= 10 {
         TRIM_LEVEL.fetch_max(level, Ordering::SeqCst);

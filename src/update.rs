@@ -17,7 +17,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// GitHub's latest release: never a draft or a pre-release, so a stable
 /// build is only ever offered stable releases.
-const FEED: &str = "https://api.github.com/repos/GoyDevv/Rustudio-Android/releases/latest";
+const FEED: &str = "https://api.github.com/repos/GoyDevv/Lloyd-Android/releases/latest";
 const SNOOZE: Duration = Duration::from_secs(12 * 3600);
 
 #[derive(Clone)]
@@ -299,12 +299,12 @@ impl Updater {
                                 let (heading, subtitle, heading_col) = match &stage {
                                     Stage::Available(_) => (
                                         "Update Available",
-                                        "A new version of Rustudio is ready to install.",
+                                        "A new version of Lloyd is ready to install.",
                                         pal.text,
                                     ),
                                     Stage::Downloading(_) => (
                                         "Downloading Update",
-                                        "Downloading the latest version of Rustudio…",
+                                        "Downloading the latest version of Lloyd…",
                                         pal.text,
                                     ),
                                     Stage::Installed(_) => (
@@ -312,7 +312,7 @@ impl Updater {
                                         if cfg!(target_os = "android") {
                                             "Download complete — follow the Android installer prompt."
                                         } else {
-                                            "Restart Rustudio to finish installing the update."
+                                            "Restart Lloyd to finish installing the update."
                                         },
                                         pal.text,
                                     ),
@@ -357,7 +357,7 @@ impl Updater {
                                             ui.vertical(|ui| {
                                                 ui.spacing_mut().item_spacing.y = 3.0;
                                                 ui.label(
-                                                    RichText::new(format!("Rustudio {}", rel.version))
+                                                    RichText::new(format!("Lloyd {}", rel.version))
                                                         .size(16.0)
                                                         .strong()
                                                         .color(pal.text),
@@ -536,7 +536,7 @@ impl Updater {
                                         // Keep download uninterrupted; show subtle status pill.
                                         ui.add_space(4.0);
                                         ui.label(
-                                            RichText::new("Please keep Rustudio open while downloading…")
+                                            RichText::new("Please keep Lloyd open while downloading…")
                                                 .size(12.0)
                                                 .color(pal.text_muted),
                                         );
@@ -909,7 +909,7 @@ fn check() -> Result<Option<Release>, String> {
     let sums = assets.iter().find(|(n, _, _)| n == "SHA256SUMS").map(|(_, u, _)| u.clone());
     Ok(Some(Release {
         version: tag.trim_start_matches('v').to_string(),
-        page: feed["html_url"].as_str().unwrap_or("https://github.com/GoyDevv/Rustudio-Android/releases").to_string(),
+        page: feed["html_url"].as_str().unwrap_or("https://github.com/GoyDevv/Lloyd-Android/releases").to_string(),
         asset,
         asset_size,
         notes,

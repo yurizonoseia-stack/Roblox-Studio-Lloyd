@@ -1060,7 +1060,7 @@ pub fn parse_xml_theme(xml: &str) -> Result<CustomTheme, String> {
     while let Some(lt) = rest.find('<') {
         let before = rest[..lt].trim();
         if !before.is_empty() && !in_root {
-            return Err(format!("Unexpected text outside <RustudioTheme>: '{before}'"));
+            return Err(format!("Unexpected text outside <LloydTheme>: '{before}'"));
         }
         let after_lt = &rest[lt + 1..];
         let Some(gt) = after_lt.find('>') else {
@@ -1082,9 +1082,9 @@ pub fn parse_xml_theme(xml: &str) -> Result<CustomTheme, String> {
         // Closing tag
         if let Some(closing) = raw_tag.strip_prefix('/') {
             let tag_name = closing.trim();
-            if tag_name.eq_ignore_ascii_case("RustudioTheme") {
+            if tag_name.eq_ignore_ascii_case("LloydTheme") {
                 if !in_root {
-                    return Err("Unexpected </RustudioTheme> without opening tag".to_string());
+                    return Err("Unexpected </LloydTheme> without opening tag".to_string());
                 }
                 in_root = false;
                 saw_close_root = true;
@@ -1109,9 +1109,9 @@ pub fn parse_xml_theme(xml: &str) -> Result<CustomTheme, String> {
         };
         let attrs = parse_xml_attributes(attr_part)?;
 
-        if tag_name.eq_ignore_ascii_case("RustudioTheme") {
+        if tag_name.eq_ignore_ascii_case("LloydTheme") {
             if saw_root {
-                return Err("Multiple <RustudioTheme> root elements found".to_string());
+                return Err("Multiple <LloydTheme> root elements found".to_string());
             }
             saw_root = true;
             in_root = !self_closing;
@@ -1121,7 +1121,7 @@ pub fn parse_xml_theme(xml: &str) -> Result<CustomTheme, String> {
             name = attr_get(&attrs, "name")
                 .map(str::trim)
                 .filter(|s| !s.is_empty())
-                .ok_or_else(|| "<RustudioTheme> requires a non-empty 'name' attribute".to_string())?
+                .ok_or_else(|| "<LloydTheme> requires a non-empty 'name' attribute".to_string())?
                 .to_string();
             base = attr_get(&attrs, "base")
                 .map(|s| s.trim().to_ascii_lowercase())
@@ -1132,7 +1132,7 @@ pub fn parse_xml_theme(xml: &str) -> Result<CustomTheme, String> {
                 "light" => light_palette(),
                 other => {
                     return Err(format!(
-                        "Invalid base='{other}' on <RustudioTheme> (expected 'dark' or 'light')"
+                        "Invalid base='{other}' on <LloydTheme> (expected 'dark' or 'light')"
                     ));
                 }
             };
@@ -1144,14 +1144,14 @@ pub fn parse_xml_theme(xml: &str) -> Result<CustomTheme, String> {
                 .to_string();
         } else if tag_name.eq_ignore_ascii_case("Colors") {
             if !in_root {
-                return Err("<Colors> must appear inside <RustudioTheme>".to_string());
+                return Err("<Colors> must appear inside <LloydTheme>".to_string());
             }
             if !self_closing {
                 in_colors = true;
             }
         } else if tag_name.eq_ignore_ascii_case("Color") {
             if !in_root {
-                return Err("<Color> must appear inside <RustudioTheme>".to_string());
+                return Err("<Color> must appear inside <LloydTheme>".to_string());
             }
             let token_name = attr_get(&attrs, "name")
                 .map(str::trim)
@@ -1169,10 +1169,10 @@ pub fn parse_xml_theme(xml: &str) -> Result<CustomTheme, String> {
     }
 
     if !saw_root {
-        return Err("Missing <RustudioTheme> root element".to_string());
+        return Err("Missing <LloydTheme> root element".to_string());
     }
     if !saw_close_root || in_root {
-        return Err("Missing closing </RustudioTheme> tag".to_string());
+        return Err("Missing closing </LloydTheme> tag".to_string());
     }
     if in_colors {
         return Err("Missing closing </Colors> tag".to_string());
@@ -1231,7 +1231,7 @@ pub fn generate_xml_documentation() -> String {
   NOTE: This file is itself a valid, immediately importable XML theme!
   ============================================================================
 -->
-<RustudioTheme name="Rustudio Custom Template" base="dark" author="Rustudio" version="1">
+<RustudioTheme name="Lloyd Custom Template" base="dark" author="Lloyd" version="1">
   <Colors>
 "#,
     );
@@ -1257,7 +1257,7 @@ pub fn generate_xml_documentation() -> String {
         ));
     }
 
-    out.push_str("  </Colors>\n</RustudioTheme>\n");
+    out.push_str("  </Colors>\n</LloydTheme>\n");
     out
 }
 
@@ -1440,7 +1440,7 @@ mod tests {
         assert_eq!(parsed.palette.joystick_ring, light_palette().joystick_ring);
 
         // Explicit joystick token overrides in XML
-        let joy_xml = r##"<RustudioTheme name="Festive Joy" base="dark">
+        let joy_xml = r##"<LloydTheme name="Festive Joy" base="dark">
           <Colors>
             <Color name="joystick_bg" value="#10201C" />
             <Color name="joystick_ring" value="#E6BA5E" />
@@ -1455,7 +1455,7 @@ mod tests {
         assert_eq!(parsed_joy.palette.joystick_accent, Color32::from_rgb(0xC8, 0x37, 0x46));
 
         // base="dark" inheritance
-        let dark_partial = r##"<RustudioTheme name="Midnight" base="dark"><Colors><Color name="accent" value="#FF00AA" /></Colors></RustudioTheme>"##;
+        let dark_partial = r##"<LloydTheme name="Midnight" base="dark"><Colors><Color name="accent" value="#FF00AA" /></Colors></LloydTheme>"##;
         let parsed_dark = parse_xml_theme(dark_partial).expect("dark partial should parse");
         assert!(!parsed_dark.palette.is_light);
         assert_eq!(parsed_dark.palette.accent, Color32::from_rgb(0xFF, 0x00, 0xAA));
@@ -1463,10 +1463,10 @@ mod tests {
 
         // Reject malformed XML and invalid hex cleanly
         assert!(parse_xml_theme("not xml at all").is_err());
-        assert!(parse_xml_theme(r#"<RustudioTheme name="Bad"><Colors><Color name="canvas" value="123456" /></Colors></RustudioTheme>"#).is_err());
-        assert!(parse_xml_theme(r##"<RustudioTheme name="Bad"><Colors><Color name="canvas" value="#ZZZZZZ" /></Colors></RustudioTheme>"##).is_err());
-        assert!(parse_xml_theme(r##"<RustudioTheme name="Bad" base="neon"><Colors/></RustudioTheme>"##).is_err());
-        assert!(parse_xml_theme(r#"<RustudioTheme name="Unclosed"><Colors>"#).is_err());
+        assert!(parse_xml_theme(r#"<LloydTheme name="Bad"><Colors><Color name="canvas" value="123456" /></Colors></LloydTheme>"#).is_err());
+        assert!(parse_xml_theme(r##"<LloydTheme name="Bad"><Colors><Color name="canvas" value="#ZZZZZZ" /></Colors></LloydTheme>"##).is_err());
+        assert!(parse_xml_theme(r##"<LloydTheme name="Bad" base="neon"><Colors/></LloydTheme>"##).is_err());
+        assert!(parse_xml_theme(r#"<LloydTheme name="Unclosed"><Colors>"#).is_err());
     }
 
     #[test]

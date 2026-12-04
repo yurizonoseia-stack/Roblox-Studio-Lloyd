@@ -340,7 +340,7 @@ fn handle(req: &Request, out: &mut TcpStream, tx: &Sender<Job>, shared: &Arc<Mut
 fn call_editor(tx: &Sender<Job>, shared: &Arc<Mutex<Shared>>, tool: &str, args: J, client: &str) -> ToolResult {
     #[cfg(target_os = "android")]
     if crate::android::lifecycle::is_backgrounded() {
-        return ToolResult::error("Rustudio is backgrounded on Android; bring it to the foreground before calling MCP tools.");
+        return ToolResult::error("Lloyd is backgrounded on Android; bring it to the foreground before calling MCP tools.");
     }
     let (reply, rx) = channel();
     if tx.send(Job { tool: tool.to_string(), args, client: client.to_string(), reply }).is_err() {
