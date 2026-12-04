@@ -1,5 +1,5 @@
-//! The Android app. `NativeActivity` loads `librustudio_android.so`
-//! (crates/rustudio-android), whose `android_main` calls [`run`] with the
+//! The Android app. `NativeActivity` loads `liblloyd_android.so`
+//! (crates/lloyd-android), whose `android_main` calls [`run`] with the
 //! `AndroidApp` handle android-activity made for it; everything after that
 //! is the same `RustudioApp` as on a desktop, in eframe's Android backend.
 //!

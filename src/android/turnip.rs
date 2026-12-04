@@ -630,7 +630,7 @@ fn native_lib_dir() -> Result<PathBuf, String> {
     let mut info: libc::Dl_info = unsafe { std::mem::zeroed() };
     let ok = unsafe { libc::dladdr(native_lib_dir as *const () as *const c_void, &mut info) };
     if ok == 0 || info.dli_fname.is_null() {
-        return Err("dladdr: can't tell where librustudio_android.so was loaded from".into());
+        return Err("dladdr: can't tell where liblloyd_android.so was loaded from".into());
     }
     // SAFETY: dli_fname is a NUL-terminated string the loader owns.
     let path = unsafe { CStr::from_ptr(info.dli_fname) }.to_string_lossy().into_owned();

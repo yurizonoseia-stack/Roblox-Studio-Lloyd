@@ -1,7 +1,7 @@
 [workspace]
 # The root package is a member by itself (Cargo adds it); listing it as "."
 # as well makes xbuild refuse the workspace ("Did not expect a [workspace]").
-members = ["crates/rustudio-profiler-ui", "crates/rustudio-core", "crates/rustudio-physics", "crates/rustudio-render", "crates/rustudio-engine", "crates/rustudio-player", "crates/rustudio-account", "crates/rustudio-net", "crates/rustudio-android"]
+members = ["crates/rustudio-profiler-ui", "crates/rustudio-core", "crates/rustudio-physics", "crates/rustudio-render", "crates/rustudio-engine", "crates/rustudio-player", "crates/rustudio-account", "crates/rustudio-net", "crates/lloyd-android"]
 resolver = "2"
 
 [workspace.package]
@@ -18,7 +18,7 @@ license.workspace = true
 default-run = "rustudio"
 
 # The app is a library (src/lib.rs) with two front ends: the desktop binary
-# (src/main.rs) and the Android cdylib (crates/rustudio-android), which is
+# (src/main.rs) and the Android cdylib (crates/lloyd-android), which is
 # what xbuild packages into the APK. No doctests: the `///` comments quote
 # Luau and shell, not Rust.
 [lib]

@@ -2009,7 +2009,7 @@ pub fn take_opened() -> Vec<PathBuf> {
     std::mem::take(&mut *OPENED.lock().unwrap_or_else(|e| e.into_inner()))
 }
 
-/// Raw JNI bridge called from `crates/rustudio-android/src/lib.rs` on SAF open-document result.
+/// Raw JNI bridge called from `crates/lloyd-android/src/lib.rs` on SAF open-document result.
 ///
 /// Receives either newline-separated local file paths copied into `cacheDir/picked/` by
 /// `LloydStudioActivity.java`, raw `content://` URIs (fallback), or an empty string when cancelled.

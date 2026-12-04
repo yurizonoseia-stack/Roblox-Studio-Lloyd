@@ -419,7 +419,7 @@ fn export_desktop(file_name: String, content: String) -> ExportStatus {
     }
 }
 
-/// Raw JNI bridge called from `crates/rustudio-android/src/lib.rs` on SAF picker result.
+/// Raw JNI bridge called from `crates/lloyd-android/src/lib.rs` on SAF picker result.
 ///
 /// # Safety
 /// Must be called by the JVM with valid `JNIEnv*` and optional `jstring`.

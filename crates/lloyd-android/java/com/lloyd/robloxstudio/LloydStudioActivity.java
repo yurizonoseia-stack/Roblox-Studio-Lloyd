@@ -111,12 +111,12 @@ public class LloydStudioActivity extends NativeActivity {
     private volatile boolean discordServiceRunning = false;
 
     static {
-        // Register librustudio_android.so with this ClassLoader so ART resolves
+        // Register liblloyd_android.so with this ClassLoader so ART resolves
         // our nativeIme* JNI methods (NativeActivity's internal dlopen does not).
-        System.loadLibrary("rustudio_android");
+        System.loadLibrary("lloyd_android");
     }
 
-    // Implemented in Rust (librustudio_android.so)
+    // Implemented in Rust (liblloyd_android.so)
     static native void nativeImeCommitText(String text);
     static native void nativeImeDelete(int before, int after);
     static native void nativeImeKey(int keyCode, boolean down);

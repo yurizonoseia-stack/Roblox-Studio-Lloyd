@@ -4284,7 +4284,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "rustudio-android"
+name = "lloyd-android"
 version = "1.1.0"
 dependencies = [
  "rustudio",

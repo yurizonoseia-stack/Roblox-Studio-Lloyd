@@ -1,7 +1,7 @@
 //! The Android app around the rustudio library.
 //!
 //! `NativeActivity` (declared in manifest.yaml, `android.app.lib_name` =
-//! `rustudio_android`) dlopens this library and calls the entry point its
+//! `lloyd_android`) dlopens this library and calls the entry point its
 //! `android.app.func_name` meta-data names: [`rustudio_on_create`] here. It
 //! hands the activity to android-activity's own `ANativeActivity_onCreate`
 //! (the glue, which runs [`android_main`] on its own thread with the

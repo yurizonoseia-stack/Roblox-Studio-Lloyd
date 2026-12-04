@@ -1,7 +1,7 @@
 # xbuild's manifest (https://github.com/rust-mobile/xbuild, xbuild/src/config.rs):
 # what becomes the APK's AndroidManifest.xml. xbuild fills in what isn't
 # here from Cargo.toml (versionName / versionCode from the package version,
-# the NativeActivity with android.app.lib_name = rustudio_android, the
+# the NativeActivity with android.app.lib_name = lloyd_android, the
 # config_changes list that keeps the activity alive across rotation, locale
 # and density changes, minSdkVersion 21 / targetSdkVersion 33).
 icon: ../../assets/icons/lloyd-512.png
@@ -96,7 +96,7 @@ android:
           window_soft_input_mode: adjustResize
           meta_data:
             # NativeActivity calls this symbol of the library instead of
-            # ANativeActivity_onCreate: crates/rustudio-android/src/lib.rs,
+            # ANativeActivity_onCreate: crates/lloyd-android/src/lib.rs,
             # which runs android-activity's entry and then wraps the
             # activity's onDestroy (src/android/lifecycle.rs). xbuild adds
             # android.app.lib_name itself.

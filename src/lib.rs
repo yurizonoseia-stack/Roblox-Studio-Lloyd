@@ -16,7 +16,7 @@
 //! the boundary this crate sits on top of.
 //!
 //! `src/main.rs` is the GUI entry point and calls [`run`]; the Android
-//! `cdylib` (crates/rustudio-android, the library `NativeActivity` loads)
+//! `cdylib` (crates/lloyd-android, the library `NativeActivity` loads)
 //! calls [`android::run`] from its `android_main` instead. What only one
 //! kind of system has is behind `#[cfg(target_os = "android")]` /
 //! `#[cfg(not(target_os = "android"))]`.
