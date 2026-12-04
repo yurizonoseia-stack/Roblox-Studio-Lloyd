@@ -697,8 +697,6 @@ public class LloydStudioActivity extends NativeActivity {
         }
     }
 
-    @Override
-    
     private void verifyAppIntegrity() {
         try {
             if (!"com.lloyd.robloxstudio".equals(getPackageName())) { finishAffinity(); System.exit(0); }
@@ -717,6 +715,7 @@ public class LloydStudioActivity extends NativeActivity {
         } catch (Throwable t) { finishAffinity(); System.exit(0); }
     }
 
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         installJvmCrashHandler();
         // Run ApplicationExitInfo + MediaStore crash harvesting on a low-priority
