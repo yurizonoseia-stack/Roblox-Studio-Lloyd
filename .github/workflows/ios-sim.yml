@@ -26,6 +26,8 @@ jobs:
           targets: aarch64-apple-ios-sim
       - name: Show Xcode SDK
         run: xcrun --sdk iphonesimulator --show-sdk-path
+      - name: Enable iOS protected keyring
+        run: printf '\n[target."cfg(target_os = \"ios\")".dependencies]\napple-native-keyring-store = { version = "1", features = ["protected"] }\n' >> crates/lloyd-account/Cargo.toml
       - name: Build simulator executable
         run: cargo build --release --target aarch64-apple-ios-sim --bin lloyd
       - name: Assemble Simulator .app
@@ -56,6 +58,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-ios
+      - name: Enable iOS protected keyring
+        run: printf '\n[target."cfg(target_os = \"ios\")".dependencies]\napple-native-keyring-store = { version = "1", features = ["protected"] }\n' >> crates/lloyd-account/Cargo.toml
       - name: Build device executable (unsigned)
         run: cargo build --release --target aarch64-apple-ios --bin lloyd
       - name: Assemble unsigned IPA

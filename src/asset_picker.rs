@@ -910,7 +910,11 @@ impl AssetPicker {
             ctx.request_repaint();
         }
 
-        #[cfg(not(target_os = "android"))]
+        #[cfg(target_os = "ios")]
+        {
+            let _ = (req, ctx);
+        }
+        #[cfg(all(not(target_os = "android"), not(target_os = "ios")))]
         {
             if self.file_picker_rx.is_some() {
                 return;

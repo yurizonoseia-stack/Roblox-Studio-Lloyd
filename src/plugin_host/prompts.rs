@@ -456,7 +456,7 @@ enum Pick {
 struct ObjJob(String);
 
 /// Opens the dialog `d` describes: rfd's, awaited on a worker thread.
-#[cfg(not(target_os = "android"))]
+#[cfg(all(not(target_os = "android"), not(target_os = "ios")))]
 fn spawn(ctx: &egui::Context, id: u64, d: crate::file_dialog::Request, pick: Pick, job: Option<ObjJob>) {
     let d = d.into_rfd();
     type Fut = std::pin::Pin<Box<dyn std::future::Future<Output = Vec<PathBuf>> + Send>>;
@@ -481,6 +481,8 @@ fn spawn(ctx: &egui::Context, id: u64, d: crate::file_dialog::Request, pick: Pic
 /// Opens the dialog `d` describes: rustudio's own picker over the app's
 /// files folder, drawn by `ui` each frame (one file at a time: a
 /// several-files prompt gets the one chosen).
+#[cfg(target_os = "ios")]
+fn spawn(_ctx: &egui::Context, id: u64, _d: crate::file_dialog::Request, _pick: Pick, _job: Option<ObjJob>) { answer(id, Answer::Cancel); }
 #[cfg(target_os = "android")]
 fn spawn(ctx: &egui::Context, id: u64, d: crate::file_dialog::Request, pick: Pick, job: Option<ObjJob>) {
     use crate::file_dialog::Kind;

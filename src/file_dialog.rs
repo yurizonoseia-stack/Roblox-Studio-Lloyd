@@ -152,7 +152,7 @@ impl Request {
         self.filters.iter().any(|(_, exts)| exts.iter().any(|e| e.eq_ignore_ascii_case(&ext)))
     }
 
-    #[cfg(not(target_os = "android"))]
+    #[cfg(all(not(target_os = "android"), not(target_os = "ios")))]
     pub(crate) fn into_rfd(self) -> rfd::AsyncFileDialog {
         let mut d = rfd::AsyncFileDialog::new();
         if let Some(t) = &self.title {
@@ -204,7 +204,9 @@ impl Dialogs {
     }
 
     /// Opens the dialog; false (and nothing happens) while another is open.
-    #[cfg(not(target_os = "android"))]
+    #[cfg(target_os = "ios")]
+    pub fn start(&mut self, _purpose: Purpose, _request: Request, _kind: Kind) -> bool { false }
+    #[cfg(all(not(target_os = "android"), not(target_os = "ios")))]
     pub fn start(&mut self, purpose: Purpose, request: Request, kind: Kind) -> bool {
         if self.busy() {
             return false;
@@ -233,7 +235,9 @@ impl Dialogs {
     }
 
     /// Opens a multi-file picker dialog.
-    #[cfg(not(target_os = "android"))]
+    #[cfg(target_os = "ios")]
+    pub fn start_multi(&mut self, _purpose: Purpose, _request: Request) -> bool { false }
+    #[cfg(all(not(target_os = "android"), not(target_os = "ios")))]
     pub fn start_multi(&mut self, purpose: Purpose, request: Request) -> bool {
         if self.busy() {
             return false;

@@ -290,7 +290,7 @@ impl CrashDialogState {
             }
         }
 
-        #[cfg(not(target_os = "android"))]
+        #[cfg(all(not(target_os = "android"), not(target_os = "ios")))]
         {
             let dialog = rfd::AsyncFileDialog::new()
                 .set_title("Export Crash Report")
