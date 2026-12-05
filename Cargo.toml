@@ -104,7 +104,7 @@ debug = "line-tables-only"
 [target.'cfg(all(not(target_os = "android"), not(target_os = "ios")))'.dependencies]
 rfd = "0.15"
 
-[target.'cfg(all(not(target_os = "android"), not(target_os = "ios")))'.dependencies]
+
 eframe = { version = "0.36", default-features = false, features = ["wgpu", "wayland", "x11", "default_fonts", "links"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
