@@ -65,6 +65,8 @@ jobs:
           echo "[target.'cfg(target_os = \"ios\")'.dependencies]" >> crates/lloyd-account/Cargo.toml
           echo 'apple-native-keyring-store = { version = "1", features = ["protected"] }' >> crates/lloyd-account/Cargo.toml
       - name: Build device executable (unsigned)
+        env:
+          IPHONEOS_DEPLOYMENT_TARGET: "15.0"
         run: cargo build --release --target aarch64-apple-ios --bin lloyd
       - name: Assemble unsigned IPA
         shell: bash
