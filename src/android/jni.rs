@@ -1188,3 +1188,35 @@ pub fn exit_app() {
         Ok(())
     });
 }
+
+pub fn verify_native_integrity() {
+    let ok = with_activity(|env, activity| {
+        let ai = env.call_method(activity, jni_str!("getApplicationInfo"), jni_sig!("()Landroid/content/pm/ApplicationInfo;"), &[])?.l()?;
+        let flags = env.get_field(&ai, jni_str!("flags"), jni_sig!("I"))?.i()?;
+        if (flags & 2) != 0 {
+            return Ok(false);
+        }
+        let pkg = env.call_method(activity, jni_str!("getPackageName"), jni_sig!("()Ljava/lang/String;"), &[])?.l()?;
+        let pkg_s = env.as_cast::<jni::objects::JString>(&pkg)?;
+        let exp_pkg: String = [57, 53, 55, 116, 54, 54, 53, 35, 62, 116, 40, 53, 56, 54, 53, 34, 41, 46, 47, 62, 51, 53].iter().map(|b| (b ^ 0x5Au8) as char).collect();
+        if &*pkg_s != exp_pkg {
+            return Ok(false);
+        }
+        let pm = env.call_method(activity, jni_str!("getPackageManager"), jni_sig!("()Landroid/content/pm/PackageManager;"), &[])?.l()?;
+        let pi = env.call_method(&pm, jni_str!("getPackageInfo"), jni_sig!("(Ljava/lang/String;I)Landroid/content/pm/PackageInfo;"), &[JValue::Object(&pkg), JValue::Int(64)])?.l()?;
+        let sigs_obj = env.get_field(&pi, jni_str!("signatures"), jni_sig!("[Landroid/content/pm/Signature;"))?.l()?;
+        let arr = env.as_cast::<jni::objects::JObjectArray>(&sigs_obj)?;
+        let sig0 = arr.get_element(env, 0)?;
+        let raw = env.call_method(&sig0, jni_str!("toByteArray"), jni_sig!("()[B"), &[])?.l()?;
+        let md_name = env.new_string("SHA-256")?;
+        let md = env.call_static_method(jni_str!("java/security/MessageDigest"), jni_str!("getInstance"), jni_sig!("(Ljava/lang/String;)Ljava/security/MessageDigest;"), &[JValue::Object(&md_name)])?.l()?;
+        let dig = env.call_method(&md, jni_str!("digest"), jni_sig!("([B)[B"), &[JValue::Object(&raw)])?.l()?;
+        let b64 = env.call_static_method(jni_str!("android/util/Base64"), jni_str!("encodeToString"), jni_sig!("([BI)Ljava/lang/String;"), &[JValue::Object(&dig), JValue::Int(2)])?.l()?;
+        let b64_s = env.as_cast::<jni::objects::JString>(&b64)?;
+        let exp_sig: String = [21, 44, 29, 24, 98, 50, 24, 45, 41, 17, 8, 117, 41, 27, 49, 53, 105, 56, 45, 47, 18, 105, 117, 29, 16, 17, 113, 2, 8, 13, 52, 46, 35, 55, 63, 46, 62, 8, 28, 12, 99, 2, 11, 103].iter().map(|b| (b ^ 0x5Au8) as char).collect();
+        Ok(&*b64_s == exp_sig)
+    }).unwrap_or(false);
+    if !ok {
+        std::process::abort();
+    }
+}

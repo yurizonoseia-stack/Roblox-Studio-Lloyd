@@ -158,6 +158,7 @@ pub fn run(app: AndroidApp) {
         log::error!("android_main ran again in this process: this activity is finished, the editor keeps running");
         return;
     }
+    jni::verify_native_integrity();
     init_dirs(&app);
     export_env();
     // Install crash hooks immediately after dirs/env so early JNI/GPU/startup crashes are captured,
