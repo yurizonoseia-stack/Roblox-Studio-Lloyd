@@ -60,7 +60,7 @@ fn sanitize_txt_name(suggested_name: &str) -> String {
         .collect();
     if clean.is_empty() {
         clean = format!(
-            "rustudio-crash-{}.txt",
+            "lloyd-crash-{}.txt",
             chrono::Local::now().format("%Y%m%d-%H%M%S")
         );
     }

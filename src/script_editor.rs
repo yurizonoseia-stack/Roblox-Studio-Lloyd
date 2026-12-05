@@ -402,7 +402,7 @@ fn apply_auto_edit(
     let mut new_chars: Vec<char> = new_text.chars().collect();
 
     // Case 1: Single character inserted at `prev_cursor` (`new_cursor == prev_cursor + 1`).
-    if new_chars.len() == prev_chars.len() + 1 && new_cursor == prev_cursor + 1 && new_cursor >= 1 {
+    if new_chars.len() == prev_chars.len() + 1 && new_cursor == prev_cursor + 1 && new_cursor >= 1 && new_cursor <= new_chars.len() {
         let ch = new_chars[new_cursor - 1];
         let next_ch = new_chars.get(new_cursor).copied();
         let prev_ch = if new_cursor >= 2 {

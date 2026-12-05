@@ -265,7 +265,7 @@ impl CrashDialogState {
             crash::CrashKind::Signal => "signal",
         };
         let ts = chrono::Local::now().format("%Y%m%d-%H%M%S");
-        format!("rustudio-{kind_tag}-crash-{ts}.txt")
+        format!("lloyd-{kind_tag}-crash-{ts}.txt")
     }
 
     fn trigger_export(&mut self, ctx: &egui::Context, report: &CrashReport) {
