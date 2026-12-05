@@ -22,7 +22,7 @@
 //!   "loadPlugin … / Running plugin …"); plugins load when a place opens
 //!   (F3), not at the Start Page.
 //!
-//! rustudio's root is `<data>/rustudio` (crates/rustudio-core/src/paths.rs): `Plugins/` (unless
+//! rustudio's root is `<data>/rustudio` (crates/lloyd-core/src/paths.rs): `Plugins/` (unless
 //! Studio Settings > Plugins Dir points elsewhere) and `<userId>/InstalledPlugins/`.
 
 pub mod cli;
@@ -160,7 +160,7 @@ pub struct Store {
 pub fn default_root() -> PathBuf {
     std::env::var_os("RUSTUDIO_PLUGIN_ROOT")
         .map(PathBuf::from)
-        .unwrap_or_else(|| rustudio_core::paths::data().join("rustudio"))
+        .unwrap_or_else(|| lloyd_core::paths::data().join("rustudio"))
 }
 
 /// The local Plugins folder: Studio Settings > Plugins Dir (default
@@ -182,7 +182,7 @@ pub fn current_user_id() -> u64 {
     if let Some(u) = std::env::var("RUSTUDIO_PLUGIN_USER").ok().and_then(|v| v.parse().ok()) {
         return u;
     }
-    rustudio_account::Client::cached_profile().map(|c| c.profile.id).unwrap_or(0)
+    lloyd_account::Client::cached_profile().map(|c| c.profile.id).unwrap_or(0)
 }
 
 fn ext_of(p: &Path) -> String {
@@ -623,9 +623,9 @@ impl Store {
     /// account's flags, rows gone from the account are dropped (unless
     /// rustudio installed them), versions and names refresh; the enabled
     /// flag set in rustudio wins for rows already here.
-    pub fn merge_cloud(&mut self, rows: &[rustudio_account::plugins::CloudPlugin]) {
+    pub fn merge_cloud(&mut self, rows: &[lloyd_account::plugins::CloudPlugin]) {
         let removed = self.meta.uninstalled.clone();
-        let rows: Vec<&rustudio_account::plugins::CloudPlugin> = rows.iter().filter(|r| !removed.contains(&r.plugin_asset_id)).collect();
+        let rows: Vec<&lloyd_account::plugins::CloudPlugin> = rows.iter().filter(|r| !removed.contains(&r.plugin_asset_id)).collect();
         let ids: std::collections::HashSet<u64> = rows.iter().map(|r| r.plugin_asset_id).collect();
         self.meta.plugin_metadata.retain(|m| m.local_only || ids.contains(&m.plugin_asset_id));
         for r in rows.iter().copied() {
@@ -666,8 +666,8 @@ impl Store {
     /// Fills newest versions / creators / dates from Roblox.
     pub fn merge_details(
         &mut self,
-        info: &std::collections::HashMap<u64, rustudio_account::plugins::PluginInfo>,
-        details: &std::collections::HashMap<u64, rustudio_account::plugins::ItemDetails>,
+        info: &std::collections::HashMap<u64, lloyd_account::plugins::PluginInfo>,
+        details: &std::collections::HashMap<u64, lloyd_account::plugins::ItemDetails>,
     ) {
         for m in &mut self.meta.plugin_metadata {
             if let Some(i) = info.get(&m.plugin_asset_id) {
@@ -767,7 +767,7 @@ pub fn check_model_bytes(bytes: &[u8]) -> Result<usize, String> {
     let dom = if bytes.starts_with(b"<roblox!") {
         rbx_binary::from_reader(bytes).map_err(|e| format!("not a readable binary model: {e}"))?
     } else if bytes.starts_with(b"<roblox") {
-        rustudio_core::doc::Document::decode_xml(bytes).map_err(|e| format!("not a readable XML model: {e}"))?
+        lloyd_core::doc::Document::decode_xml(bytes).map_err(|e| format!("not a readable XML model: {e}"))?
     } else {
         return Err("not a Roblox model file".into());
     };
@@ -792,7 +792,7 @@ pub fn read_plugin_file(path: &Path) -> Result<rbx_dom_weak::WeakDom, String> {
             );
             Ok(dom)
         }
-        "rbxmx" => rustudio_core::doc::Document::decode_xml(&bytes[..]),
+        "rbxmx" => lloyd_core::doc::Document::decode_xml(&bytes[..]),
         _ => rbx_binary::from_reader(&bytes[..]).map_err(|e| e.to_string()),
     }
 }
@@ -887,7 +887,7 @@ pub(crate) mod tests {
 
     #[test]
     fn cloud_merge_keeps_local_choices() {
-        use rustudio_account::plugins::CloudPlugin;
+        use lloyd_account::plugins::CloudPlugin;
         let root = tmp("merge");
         let mut s = Store::open(root.clone(), root.join("Plugins"), 1);
         let row = |id, en| CloudPlugin { plugin_asset_id: id, asset_version_id: id * 10, latest_version: 0, enabled: en, moderated: false, plugin_name: format!("P{id}"), auto_update_enabled: false };

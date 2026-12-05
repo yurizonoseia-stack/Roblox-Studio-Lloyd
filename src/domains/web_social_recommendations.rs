@@ -4,7 +4,7 @@ use super::*;
 pub fn install(lua:&Lua)->mlua::Result<()> {
     let ctx=lua.create_table()?;
     ctx.set("begin",lua.create_function(|lua,(kind,client,body):(String,bool,String)| {
-        use rustudio_account::web_social::RecommendationMutation;
+        use lloyd_account::web_social::RecommendationMutation;
         let kind=match kind.as_str(){"register"=>RecommendationMutation::Register,"update"=>RecommendationMutation::Update,"remove"=>RecommendationMutation::Remove{client},_=>return Err(rt_err("Unknown recommendation operation"))};
         let body=serde_json::from_str(&body).map_err(|e|rt_err(e.to_string()))?;
         http::background(lua,move |session,_|kind.execute(&session,body).map_err(|e|e.to_string()))

@@ -29,7 +29,7 @@ use rbx_dom_weak::{InstanceBuilder, WeakDom};
 use super::api::{self, Failure, Http};
 use super::categories::Kind;
 use super::model::Asset;
-use rustudio_core::math::Xform;
+use lloyd_core::math::Xform;
 
 /// Where an insert goes.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -223,7 +223,7 @@ pub fn prepare(h: &dyn Http, job: u64, mut asset: Asset, target: Target, cancel:
                 kind = Kind::Audio;
                 Prepared::Sound
             } else {
-                let dom = rustudio_core::doc::Document::decode(&bytes).map_err(|e| Failure::Other(format!("The asset file can't be read: {e}")))?;
+                let dom = lloyd_core::doc::Document::decode(&bytes).map_err(|e| Failure::Other(format!("The asset file can't be read: {e}")))?;
                 let scripts = dom
                     .descendants()
                     .filter(|i| matches!(i.class.as_str(), "Script" | "LocalScript" | "ModuleScript"))
@@ -243,7 +243,7 @@ pub fn waypoint(id: u64, kind: Kind) -> String {
 // ------------------------------------------------------------- placement
 
 fn is_part(class: &str) -> bool {
-    rustudio_core::doc::is_a(class, "BasePart") && class != "Terrain"
+    lloyd_core::doc::is_a(class, "BasePart") && class != "Terrain"
 }
 
 /// World AABB of the BaseParts under `roots` in `dom`.
@@ -262,8 +262,8 @@ pub fn aabb(dom: &WeakDom, roots: &[Ref]) -> Option<(Vec3, Vec3)> {
             // Skip dormant backup models stored inside Scripts (e.g. Nextbot Respawn scripts)
             // and 2D/ViewportFrame GUI subtrees so their coordinates don't inflate the world AABB.
             if matches!(class, "Script" | "LocalScript" | "ModuleScript" | "ViewportFrame")
-                || rustudio_core::doc::is_a(class, "GuiObject")
-                || rustudio_core::doc::is_a(class, "LayerCollector")
+                || lloyd_core::doc::is_a(class, "GuiObject")
+                || lloyd_core::doc::is_a(class, "LayerCollector")
             {
                 continue;
             }
@@ -436,9 +436,9 @@ pub enum Home {
 }
 
 pub fn home_of(class: &str, sub_types: &[String]) -> Home {
-    if rustudio_core::doc::is_a(class, "Sky")
-        || rustudio_core::doc::is_a(class, "Atmosphere")
-        || rustudio_core::doc::is_a(class, "PostEffect")
+    if lloyd_core::doc::is_a(class, "Sky")
+        || lloyd_core::doc::is_a(class, "Atmosphere")
+        || lloyd_core::doc::is_a(class, "PostEffect")
         || matches!(
             class,
             "Sky"
@@ -452,9 +452,9 @@ pub fn home_of(class: &str, sub_types: &[String]) -> Home {
         )
     {
         Home::Lighting
-    } else if rustudio_core::doc::is_a(class, "Clouds") || class == "Clouds" {
+    } else if lloyd_core::doc::is_a(class, "Clouds") || class == "Clouds" {
         Home::Terrain
-    } else if rustudio_core::doc::is_a(class, "MaterialVariant")
+    } else if lloyd_core::doc::is_a(class, "MaterialVariant")
         || class == "MaterialVariant"
         || sub_types.iter().any(|s| s == "MaterialPack")
     {
@@ -510,7 +510,7 @@ pub fn encode(dom: &WeakDom, refs: &[Ref]) -> Result<Vec<u8>, String> {
         }
         stack.extend_from_slice(inst.children());
     }
-    rustudio_core::doc::sanitize_dom_for_serialization(&mut tmp, &cloned_roots);
+    lloyd_core::doc::sanitize_dom_for_serialization(&mut tmp, &cloned_roots);
     let mut out = Vec::new();
     rbx_binary::to_writer(&mut out, &tmp, &cloned_roots).map_err(|e| e.to_string())?;
     Ok(out)

@@ -1,8 +1,8 @@
 //! Start StudioTestService sessions from the edit VM's plugin scripts.
 
 use mlua::Lua;
-use rustudio_engine::ltypes::rt_err;
-use rustudio_engine::runtime::{security, world, RunMode};
+use lloyd_engine::ltypes::rt_err;
+use lloyd_engine::runtime::{security, world, RunMode};
 
 use crate::plugin_host::{
     vm::{self, EditorRequest},

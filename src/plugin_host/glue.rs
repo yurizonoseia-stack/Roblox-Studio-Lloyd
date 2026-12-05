@@ -21,8 +21,8 @@ impl Editor {
             if self.harness.no_plugins {
                 self.plugins.set_enabled(false);
             } else {
-                self.builtin_tools = rustudio_core::rustudio_settings::BuiltinToolChoices::from_settings();
-                if self.builtin_tools.use_roblox(rustudio_core::rustudio_settings::BuiltinTool::Draggers)
+                self.builtin_tools = lloyd_core::rustudio_settings::BuiltinToolChoices::from_settings();
+                if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Draggers)
                     && matches!(
                         self.tool,
                         crate::app::Tool::Select | crate::app::Tool::Move | crate::app::Tool::Scale | crate::app::Tool::Rotate
@@ -32,7 +32,7 @@ impl Editor {
                 }
                 if self.builtin_tools.plugins_enabled {
                     let _ = self.plugins.load_builtins_with_choices(self.builtin_tools);
-                    if self.builtin_tools.use_roblox(rustudio_core::rustudio_settings::BuiltinTool::ViewSelector) {
+                    if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::ViewSelector) {
                         self.plugins.wake_plugin_by_name("ViewSelector");
                     }
                 }
@@ -94,7 +94,7 @@ impl Editor {
         // Plugin.GridSize / GetJoinMode read the editor's toolbar settings
         // (Play keeps them current while it runs).
         if self.game.play.is_none() {
-            rustudio_engine::runtime::domains::testing::set_editor_state(rustudio_engine::runtime::domains::testing::EditorState {
+            lloyd_engine::runtime::domains::testing::set_editor_state(lloyd_engine::runtime::domains::testing::EditorState {
                 snap_move: self.game.snap_move,
                 move_inc: self.game.move_inc,
                 snap_rotate: self.game.snap_rotate,
@@ -121,15 +121,15 @@ impl Editor {
                 .any(|(_, a)| matches!(a, crate::app::HarnessAction::UiAction(n) if n.starts_with("plugin-prompt:")));
         super::permissions::set_auto_deny(self.harness.run.no_ui && !answers);
         let rendering = self.game.play.is_none();
-        let realtime = self.game.fixed_dt.is_none() && !rustudio_core::sim_clock::on();
+        let realtime = self.game.fixed_dt.is_none() && !lloyd_core::sim_clock::on();
         let mut cam_sent = ui_flush.cam_sent;
-        let pre = |rt: &rustudio_engine::runtime::Runtime| {
+        let pre = |rt: &lloyd_engine::runtime::Runtime| {
             super::widgets_ui::apply_plugin_ui_flush(rt, ui_flush, &mut cam_sent);
         };
         match self.game.play_saved_doc_mut() {
             Some(doc) => {
                 // (Play holds the edit document meanwhile.)
-                let doc: *mut rustudio_core::doc::Document = doc;
+                let doc: *mut lloyd_core::doc::Document = doc;
                 // SAFETY: `doc` lives in self.game.play, which plugin_tick
                 // doesn't touch while the host runs.
                 self.plugins.tick_with_pre(unsafe { &mut *doc }, dt, rendering, realtime, pre);
@@ -198,7 +198,7 @@ impl Editor {
 
     /// The profiler's Scripts tab asked to open a script at a line.
     fn profiler_open_requests(&mut self) {
-        let Some(req) = rustudio_profiler_ui::scripts::take_open_request() else { return };
+        let Some(req) = lloyd_profiler_ui::scripts::take_open_request() else { return };
         let doc = &self.game.doc;
         let Some(script) = profiler_script_ref(doc, &req.script) else {
             self.push_log(Level::Warn, format!("Profiler: can't find {} in this place to open it", req.script));
@@ -255,7 +255,7 @@ impl Editor {
                     use crate::app::Tool;
                     let roblox_draggers = self
                         .builtin_tools
-                        .use_roblox(rustudio_core::rustudio_settings::BuiltinTool::Draggers);
+                        .use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Draggers);
                     match tool.as_str() {
                         "Select" | "Move" | "Scale" | "Rotate" if roblox_draggers => {
                             self.tool = Tool::None;
@@ -279,7 +279,7 @@ impl Editor {
 /// A profiled script's full name in `doc`: the path itself, else where Play
 /// copied it from (PlayerScripts, PlayerGui, Backpack and character scripts
 /// come from the Starter containers).
-fn profiler_script_ref(doc: &rustudio_core::doc::Document, full: &str) -> Option<rbx_dom_weak::types::Ref> {
+fn profiler_script_ref(doc: &lloyd_core::doc::Document, full: &str) -> Option<rbx_dom_weak::types::Ref> {
     let walk = |path: &[&str]| -> Option<rbx_dom_weak::types::Ref> {
         let mut cur = doc.dom.root_ref();
         for name in path {
@@ -310,7 +310,7 @@ mod profiler_open_tests {
 
     #[test]
     fn play_copies_map_back_to_their_starter_scripts() {
-        let mut d = rustudio_core::doc::Document::new_place();
+        let mut d = lloyd_core::doc::Document::new_place();
         let root = d.dom.root_ref();
         let sss = d.find_child(root, "ServerScriptService").unwrap();
         let npc = d.dom.insert(sss, InstanceBuilder::new("Script").with_name("NPC"));

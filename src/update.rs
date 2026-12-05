@@ -145,7 +145,7 @@ fn hero_primary_button(ui: &mut egui::Ui, width: f32, icon: &str, label: &str) -
         egui::pos2(start_x + icon_sz * 0.5, rect.center().y),
         Vec2::splat(icon_sz),
     );
-    rustudio_engine::ti::paint(p, icon_rect, icon, pal.text_on_accent);
+    lloyd_engine::ti::paint(p, icon_rect, icon, pal.text_on_accent);
     p.galley(
         egui::pos2(start_x + icon_sz + gap, rect.center().y - galley.size().y * 0.5),
         galley,
@@ -189,7 +189,7 @@ fn hero_secondary_button(ui: &mut egui::Ui, width: f32, label: &str) -> egui::Re
 impl Updater {
     pub fn start() -> Self {
         let stage = Arc::new(Mutex::new(Stage::Checking));
-        let off = !rustudio_core::rustudio_settings::update_check();
+        let off = !lloyd_core::rustudio_settings::update_check();
         if off {
             *stage.lock().unwrap() = Stage::Current;
         } else {
@@ -660,22 +660,22 @@ impl Updater {
 }
 
 fn agent() -> ureq::Agent {
-    rustudio_account::http::agent(
+    lloyd_account::http::agent(
         ureq::Agent::config_builder()
             .http_status_as_error(false)
             .timeout_global(None)
-            .timeout_connect(Some(rustudio_account::http::CONNECT_TIMEOUT))
+            .timeout_connect(Some(lloyd_account::http::CONNECT_TIMEOUT))
             .timeout_recv_response(Some(Duration::from_secs(45)))
             .timeout_per_read(Some(Duration::from_secs(60)))
-            .max_idle_connections_per_host(rustudio_account::http::MAX_IDLE_CONNECTIONS_PER_HOST)
-            .max_idle_connections(rustudio_account::http::MAX_IDLE_CONNECTIONS)
+            .max_idle_connections_per_host(lloyd_account::http::MAX_IDLE_CONNECTIONS_PER_HOST)
+            .max_idle_connections(lloyd_account::http::MAX_IDLE_CONNECTIONS)
             .user_agent(concat!("rustudio/", env!("CARGO_PKG_VERSION")))
             .build(),
     )
 }
 
 fn get(url: &str) -> Result<Vec<u8>, String> {
-    let (status, bytes) = rustudio_account::http::retry_idempotent(
+    let (status, bytes) = lloyd_account::http::retry_idempotent(
         None,
         |_| {
             let mut resp = agent().get(url).call()?;
@@ -717,12 +717,12 @@ fn download(url: &str, progress: &Progress) -> Result<Vec<u8>, String> {
         let mut resp = match req.call() {
             Ok(r) => r,
             Err(e) => {
-                let retryable = rustudio_account::http::is_transient_ureq_error(&e);
+                let retryable = lloyd_account::http::is_transient_ureq_error(&e);
                 last_err = format!("{url}: {e}");
                 if !retryable || attempt == MAX_ATTEMPTS {
                     return Err(last_err);
                 }
-                std::thread::sleep(rustudio_account::http::retry_backoff(attempt - 1));
+                std::thread::sleep(lloyd_account::http::retry_backoff(attempt - 1));
                 continue;
             }
         };
@@ -734,9 +734,9 @@ fn download(url: &str, progress: &Progress) -> Result<Vec<u8>, String> {
             progress.done.store(0, Relaxed);
             continue;
         }
-        if rustudio_account::http::is_transient_status(status) && attempt < MAX_ATTEMPTS {
+        if lloyd_account::http::is_transient_status(status) && attempt < MAX_ATTEMPTS {
             last_err = format!("{url}: HTTP {status}");
-            std::thread::sleep(rustudio_account::http::retry_backoff(attempt - 1));
+            std::thread::sleep(lloyd_account::http::retry_backoff(attempt - 1));
             continue;
         }
         if status != 200 && status != 206 {
@@ -773,7 +773,7 @@ fn download(url: &str, progress: &Progress) -> Result<Vec<u8>, String> {
                 }
                 Err(e) => {
                     last_err = format!("{url}: {e}");
-                    if !rustudio_account::http::is_transient_io_error(&e) || attempt == MAX_ATTEMPTS {
+                    if !lloyd_account::http::is_transient_io_error(&e) || attempt == MAX_ATTEMPTS {
                         return Err(last_err);
                     }
                     dropped = true;
@@ -792,7 +792,7 @@ fn download(url: &str, progress: &Progress) -> Result<Vec<u8>, String> {
                 last_err
             });
         }
-        std::thread::sleep(rustudio_account::http::retry_backoff(attempt - 1));
+        std::thread::sleep(lloyd_account::http::retry_backoff(attempt - 1));
     }
     Err(last_err)
 }
@@ -928,7 +928,7 @@ fn source_build() -> bool {
 }
 
 fn snooze_file() -> PathBuf {
-    rustudio_core::paths::config().join("rustudio").join("update-dismissed")
+    lloyd_core::paths::config().join("rustudio").join("update-dismissed")
 }
 
 fn now() -> u64 {

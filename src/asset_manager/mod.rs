@@ -28,8 +28,8 @@ const EXPERIENCE_RESCAN: Duration = Duration::from_secs(1);
 const OPTIMISTIC_PLACE_TTL: Duration = Duration::from_secs(25);
 
 use rbx_dom_weak::types::{Ref, Variant};
-use rustudio_account::cloud::{CloudPlace, CreatePlaceOutcome, PlaceConfig, PlaceUpdate};
-use rustudio_core::doc::Document;
+use lloyd_account::cloud::{CloudPlace, CreatePlaceOutcome, PlaceConfig, PlaceUpdate};
+use lloyd_core::doc::Document;
 use serde::{Deserialize, Serialize};
 
 use crate::toolbox::api::{AnonHttp, Failure, Http, OfflineHttp, SessionHttp};
@@ -645,7 +645,7 @@ pub struct AssetManager {
 
     // Session & networking
     pub http: Arc<dyn Http>,
-    pub session: Option<rustudio_account::session::Session>,
+    pub session: Option<lloyd_account::session::Session>,
     pub user_id: u64,
     pub user_name: String,
     pub signed_in: bool,
@@ -795,7 +795,7 @@ impl AssetManager {
         save_persist(&self.persist);
     }
 
-    pub fn set_session(&mut self, session: Option<(rustudio_account::session::Session, u64)>) {
+    pub fn set_session(&mut self, session: Option<(lloyd_account::session::Session, u64)>) {
         let offline = std::env::var_os("RUSTUDIO_TOOLBOX_OFFLINE").is_some();
         let new_uid = session.as_ref().map(|(_, u)| *u).unwrap_or(0);
         let new_signed = session.is_some();

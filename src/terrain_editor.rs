@@ -17,10 +17,10 @@ use rbx_dom_weak::types::{BinaryString, Ref, Variant};
 use rbx_dom_weak::ustr;
 
 use crate::app::Editor;
-use rustudio_core::terrain::{self, Voxels, VOXEL, WATER};
+use lloyd_core::terrain::{self, Voxels, VOXEL, WATER};
 use crate::terrain_brush::{self as brush, BrushOp, FlattenMode, Pivot, PlaneLock, Shape};
 use crate::terrain_gen::{self as gen, Biome};
-use rustudio_core::terrain_region::{self as region, Region, Rot};
+use lloyd_core::terrain_region::{self as region, Region, Rot};
 use crate::terrain_ui::{self as tui, Seg, TileIcon};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -428,7 +428,7 @@ impl Editor {
     }
 
     fn terrain_editing_allowed(&self) -> bool {
-        self.game.play.is_none() && self.game.doc.kind == rustudio_core::doc::DocKind::Place
+        self.game.play.is_none() && self.game.doc.kind == lloyd_core::doc::DocKind::Place
     }
 
     /// A box for Select / Generate / Import when there is none: Studio
@@ -885,7 +885,7 @@ impl Editor {
                     if let Some((lo, hi)) = changed {
                         stroke.applied = true;
                         self.terrain_ed.hover_ray_cache = None;
-                        self.game.terrain_brushed = Some((v, rustudio_core::terrain::dirty_box(lo, hi), water));
+                        self.game.terrain_brushed = Some((v, lloyd_core::terrain::dirty_box(lo, hi), water));
                         self.game.terrain_drawn = Some((id, r, Voxels::empty()));
                         self.game.scene.terrain_dirty = true;
                     } else {
@@ -1486,7 +1486,7 @@ fn ray_voxels_with_orig<'a>(
 // ------------------------------------------------------------ region tools
 
 /// The box's twelve edges, on screen.
-fn box_edges(cam: &rustudio_render::camera::Camera, rect: Rect, b: &RegionBox) -> Vec<[Pos2; 2]> {
+fn box_edges(cam: &lloyd_render::camera::Camera, rect: Rect, b: &RegionBox) -> Vec<[Pos2; 2]> {
     let (lo, hi) = (b.min(), b.max());
     let corner = |i: usize| Vec3::new(if i & 1 != 0 { hi.x } else { lo.x }, if i & 2 != 0 { hi.y } else { lo.y }, if i & 4 != 0 { hi.z } else { lo.z });
     let mut out = Vec::new();
@@ -1536,7 +1536,7 @@ fn region_handle_at(handles: &[(RegionHandle, Vec<Pos2>)], p: Pos2) -> Option<Re
             1 => (pts[0] - p).length() - 3.0,
             _ => pts.windows(2).map(|w| dist_to_segment(p, w[0], w[1])).fold(f32::MAX, f32::min),
         };
-        if d < rustudio_core::mech::GIZMO_HIT_PX && best.is_none_or(|(bd, _)| d < bd) {
+        if d < lloyd_core::mech::GIZMO_HIT_PX && best.is_none_or(|(bd, _)| d < bd) {
             best = Some((d, *h));
         }
     }
@@ -1774,7 +1774,7 @@ impl Editor {
         for axis in 0..3 {
             let dir = Vec3::AXES[axis];
             if tool == Tool::Transform {
-                let radius = (half.length() + 6.0 * wpp).max(rustudio_core::mech::GIZMO_RING_PX * wpp);
+                let radius = (half.length() + 6.0 * wpp).max(lloyd_core::mech::GIZMO_RING_PX * wpp);
                 let (u, v) = (Vec3::AXES[(axis + 1) % 3], Vec3::AXES[(axis + 2) % 3]);
                 let pts: Vec<Pos2> = (0..=64)
                     .filter_map(|i| {
@@ -1790,7 +1790,7 @@ impl Editor {
                 let face = c + dir * sign as f32 * half[axis];
                 if tool == Tool::Transform {
                     let base = face + dir * sign as f32 * 6.0 * wpp;
-                    let tip = base + dir * sign as f32 * rustudio_core::mech::GIZMO_ARROW_PX * 0.55 * wpp;
+                    let tip = base + dir * sign as f32 * lloyd_core::mech::GIZMO_ARROW_PX * 0.55 * wpp;
                     if let (Some(a), Some(t)) = (self.game.cam.project(rect, base), self.game.cam.project(rect, tip)) {
                         out.push((RegionHandle::Arrow(axis, sign), vec![a, t]));
                     }

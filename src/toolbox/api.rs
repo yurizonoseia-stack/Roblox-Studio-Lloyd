@@ -72,7 +72,7 @@ pub trait Http: Send + Sync {
 }
 
 /// The signed-in session (a copy that doesn't hold the account lock).
-pub struct SessionHttp(pub rustudio_account::session::Session);
+pub struct SessionHttp(pub lloyd_account::session::Session);
 
 impl Http for SessionHttp {
     fn get(&self, url: &str, cookie: bool) -> Result<(u16, Vec<u8>), String> {
@@ -132,7 +132,7 @@ impl Http for AnonHttp {
 /// A GET without the session (thumbnails CDN, signed-out browsing).
 pub fn anon_get(url: &str) -> Result<(u16, Vec<u8>), String> {
     use std::io::Read;
-    let a = rustudio_account::api::agent();
+    let a = lloyd_account::api::agent();
     let mut r = a.get(url).header("Accept-Encoding", "gzip").call().map_err(|e| e.to_string())?;
     let st = r.status().as_u16();
     let mut b = Vec::new();
@@ -176,7 +176,7 @@ pub fn get_json(h: &dyn Http, url: &str, cancel: &dyn Fn() -> bool) -> Result<Va
 
 /// Percent-encodes a query value.
 pub fn enc(s: &str) -> String {
-    rustudio_account::plugins::enc(s)
+    lloyd_account::plugins::enc(s)
 }
 
 // ------------------------------------------------------------------ lists
@@ -561,7 +561,7 @@ pub fn acquire_free(h: &dyn Http, asset: &Asset) -> Result<bool, Failure> {
     }
     let body = acquire_body(asset.id, kind).ok_or_else(|| Failure::Other("This asset type can't be taken from the Toolbox.".into()))?;
     let (st, t) = h
-        .post(rustudio_account::plugins::PURCHASE_URL, "application/json", body.to_string().as_bytes())
+        .post(lloyd_account::plugins::PURCHASE_URL, "application/json", body.to_string().as_bytes())
         .map_err(Failure::Offline)?;
     let v: Value = serde_json::from_str(&t).unwrap_or(Value::Null);
     match v.get("purchaseTransactionStatus").and_then(|x| x.as_str()).unwrap_or("") {

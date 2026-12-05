@@ -1,5 +1,5 @@
 //! rustudio's entry point. The program itself is the library (`src/lib.rs`),
-//! so `tests/` and `examples/` can use `rustudio::…` instead of including
+//! so `tests/` and `examples/` can use `lloyd::…` instead of including
 //! source files by path, and the Android `cdylib` (crates/lloyd-android)
 //! shares it.
 //!
@@ -13,12 +13,12 @@
 // Counts bytes allocated per profiler scope while the profiler asks for it
 // (one atomic load per allocation otherwise).
 #[global_allocator]
-static ALLOC: rustudio_core::profiler::alloc::CountingAlloc = rustudio_core::profiler::alloc::CountingAlloc;
+static ALLOC: lloyd_core::profiler::alloc::CountingAlloc = lloyd_core::profiler::alloc::CountingAlloc;
 
 fn main() -> eframe::Result<()> {
-    rustudio_core::profiler::alloc::CountingAlloc::mark_installed();
-    rustudio_core::profiler::set_build(option_env!("RUSTUDIO_GIT_SHA").unwrap_or(""));
-    let result = rustudio::run();
+    lloyd_core::profiler::alloc::CountingAlloc::mark_installed();
+    lloyd_core::profiler::set_build(option_env!("RUSTUDIO_GIT_SHA").unwrap_or(""));
+    let result = lloyd::run();
     match &result {
         Ok(()) => log::info!("RusTudio exited"),
         Err(error) => log::error!("RusTudio startup or event loop failed: {error}"),

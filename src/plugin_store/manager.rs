@@ -13,14 +13,14 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::mpsc::{channel, Receiver, Sender};
 
-use rustudio_account::plugins::{self as rp, Failure};
-use rustudio_account::session::Session;
+use lloyd_account::plugins::{self as rp, Failure};
+use lloyd_account::session::Session;
 
 use super::permissions;
 use super::runtime::{NoRuntime, PluginRuntime};
 use super::watcher::{self, Watcher};
 use super::{InstalledMeta, PluginKind, PluginSource, Store};
-use rustudio_core::assets::SharedClient;
+use lloyd_core::assets::SharedClient;
 
 pub struct Synced {
     pub user_id: u64,

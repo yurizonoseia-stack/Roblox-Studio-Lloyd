@@ -163,7 +163,7 @@ pub struct Document {
     pub title: String,
     /// The place on Roblox this document is (opened from Roblox, round 27):
     /// Ctrl+S saves a new version there, Play reports its ids.
-    pub cloud: Option<rustudio_account::CloudOrigin>,
+    pub cloud: Option<lloyd_account::CloudOrigin>,
     undo: Vec<Command>,
     redo: Vec<Command>,
     /// Bumped on every change; the renderer and panels cache against it.

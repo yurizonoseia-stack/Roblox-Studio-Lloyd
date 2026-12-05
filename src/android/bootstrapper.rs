@@ -11,7 +11,7 @@ use std::hash::BuildHasher;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use egui::{Color32, CornerRadius, FontId, Pos2, Rect, RichText, Stroke, Vec2};
-use rustudio_core::studio_content::{self, DownloadUiStatus};
+use lloyd_core::studio_content::{self, DownloadUiStatus};
 
 use crate::update::{UpdateStageKind, Updater};
 
@@ -442,7 +442,7 @@ impl Bootstrapper {
                 }
             }
             Phase::Finalizing(entered) => {
-                let api_ready = rustudio_core::api::is_loaded();
+                let api_ready = lloyd_core::api::is_loaded();
                 let elapsed = entered.elapsed();
                 if (api_ready && elapsed >= DONE_SETTLE_DELAY) || elapsed >= API_LOAD_SOFT_TIMEOUT {
                     self.enter(Phase::Done);

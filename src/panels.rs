@@ -1609,11 +1609,11 @@ mod tests {
         for tab in core_tabs {
             let icon = tab.icon_name();
             assert!(
-                rustudio_engine::ti::has(icon),
+                lloyd_engine::ti::has(icon),
                 "missing Tabler icon `{icon}` for {tab:?}"
             );
             assert!(
-                rustudio_engine::ti::glyph(icon).is_some(),
+                lloyd_engine::ti::glyph(icon).is_some(),
                 "missing Tabler glyph `{icon}` for {tab:?}"
             );
             assert!(
@@ -1623,11 +1623,11 @@ mod tests {
         }
         for key in ["find_in_place", "find_replace", "mcp", "character_builder", "command_bar"] {
             let icon = tab_icon_name(key);
-            assert!(rustudio_engine::ti::has(icon), "missing Tabler icon `{icon}` for `{key}`");
+            assert!(lloyd_engine::ti::has(icon), "missing Tabler icon `{icon}` for `{key}`");
         }
         for p in PLACEMENTS {
             let icon = tab_icon_name(p.key);
-            assert!(rustudio_engine::ti::has(icon), "missing Tabler icon `{icon}` for placement `{}`", p.key);
+            assert!(lloyd_engine::ti::has(icon), "missing Tabler icon `{icon}` for placement `{}`", p.key);
         }
     }
 

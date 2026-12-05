@@ -15,7 +15,7 @@
 //! Plugin roots: `RUSTUDIO_PLUGIN_ROOT` overrides `<data>/rustudio`,
 //! `RUSTUDIO_PLUGIN_USER` the account id used for installed plugins.
 
-use rustudio_account::plugins as rp;
+use lloyd_account::plugins as rp;
 
 use super::{import, manager, Store};
 
@@ -80,7 +80,7 @@ pub fn run(argv: &[String]) -> Option<i32> {
             if std::env::var_os("RUSTUDIO_NO_SESSION").is_some() {
                 return Err(rp::Failure::SignedOut.describe());
             }
-            let client = rustudio_account::Client::open(rustudio_account::AccountConfig::load().map_err(|e| e.0)?)
+            let client = lloyd_account::Client::open(lloyd_account::AccountConfig::load().map_err(|e| e.0)?)
                 .map_err(|e| e.describe())?;
             let s = &client.session;
             if store.user_id != client.user_id() {
@@ -140,7 +140,7 @@ pub fn to_binary(bytes: &[u8]) -> Result<Vec<u8>, String> {
     if bytes.starts_with(b"<roblox!") {
         return Ok(bytes.to_vec());
     }
-    let dom = rustudio_core::doc::Document::decode_xml(bytes)?;
+    let dom = lloyd_core::doc::Document::decode_xml(bytes)?;
     let mut out = Vec::new();
     rbx_binary::to_writer(&mut out, &dom, dom.root().children()).map_err(|e| e.to_string())?;
     Ok(out)

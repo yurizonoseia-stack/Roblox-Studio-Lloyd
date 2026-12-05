@@ -14,8 +14,8 @@ use std::time::{Duration, Instant};
 
 use egui::{Align2, Color32, FontId, Pos2, Rect, RichText, Sense, Stroke, StrokeKind, Vec2};
 use rbx_dom_weak::types::Ref;
-use rustudio_account::cloud::{CloudApi, Endpoints};
-use rustudio_account::session::Session;
+use lloyd_account::cloud::{CloudApi, Endpoints};
+use lloyd_account::session::Session;
 
 #[cfg(target_os = "android")]
 use crate::file_dialog::Kind as FileDialogKind;

@@ -12,8 +12,8 @@
 
 use super::{SelfTest, Step};
 use crate::app::Editor;
-use rustudio_core::doc::Document;
-use rustudio_engine::runtime::Side;
+use lloyd_core::doc::Document;
+use lloyd_engine::runtime::Side;
 
 #[derive(Default)]
 pub(super) struct ClientVelocityTest {
@@ -68,7 +68,7 @@ impl SelfTest {
         match self.r4.phase {
             244 if self.cvel.started == 0 => {
                 ed.set_document(Document::new_place());
-                ed.start_play(rustudio_engine::runtime::RunMode::Play);
+                ed.start_play(lloyd_engine::runtime::RunMode::Play);
                 self.cvel = ClientVelocityTest { started: f, ok: true, ..Default::default() };
             }
             244 if t == 60 => {

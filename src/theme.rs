@@ -551,7 +551,7 @@ fn set_active_internal(id: &str, persist: bool) -> bool {
     drop(s);
     sync_engine_palette(&palette);
     if persist {
-        rustudio_core::rustudio_settings::set_active_theme(&canonical_id);
+        lloyd_core::rustudio_settings::set_active_theme(&canonical_id);
     }
     if changed {
         GENERATION.fetch_add(1, Ordering::AcqRel);
@@ -566,7 +566,7 @@ pub fn init_from_settings() {
         s.imported = load_themes_from_dir(&themes_dir());
         s.loaded_dir = true;
     }
-    let saved = rustudio_core::rustudio_settings::active_theme();
+    let saved = lloyd_core::rustudio_settings::active_theme();
     if !set_active_internal(&saved, false) {
         let _ = set_active_internal("dark", false);
     }
@@ -575,7 +575,7 @@ pub fn init_from_settings() {
 // ------------------------------------------------------------------ egui & egui_dock Styling
 
 fn sync_engine_palette(p: &ThemePalette) {
-    rustudio_engine::theme::set_current(rustudio_engine::theme::EnginePalette {
+    lloyd_engine::theme::set_current(lloyd_engine::theme::EnginePalette {
         is_light: p.is_light,
         bg: p.canvas,
         panel: p.panel,
@@ -1265,7 +1265,7 @@ pub fn generate_xml_documentation() -> String {
 
 /// Directory where imported user XML themes are stored (`<config_dir>/rustudio/themes`).
 pub fn themes_dir() -> PathBuf {
-    rustudio_core::paths::config().join("rustudio").join("themes")
+    lloyd_core::paths::config().join("rustudio").join("themes")
 }
 
 fn load_themes_from_dir(dir: &Path) -> Vec<CustomTheme> {
@@ -1592,13 +1592,13 @@ mod tests {
         apply_to_egui(&ctx);
         assert_eq!(ctx.theme(), egui::Theme::Light);
         assert_visuals_match_palette(&ctx.global_style().visuals, &light_palette());
-        assert!(rustudio_engine::theme::current().is_light);
+        assert!(lloyd_engine::theme::current().is_light);
 
         assert!(set_active_internal("christmas", false));
         apply_to_egui(&ctx);
         assert_eq!(ctx.theme(), egui::Theme::Dark);
         assert_visuals_match_palette(&ctx.global_style().visuals, &christmas_palette());
-        assert!(!rustudio_engine::theme::current().is_light);
+        assert!(!lloyd_engine::theme::current().is_light);
 
         let _ = set_active_internal(&prev, false);
     }

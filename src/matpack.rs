@@ -1047,7 +1047,7 @@ fn acr_bytes(pack: u64, rep: usize) -> Result<Vec<u8>, String> {
         return Ok(b);
     }
     use std::io::Read;
-    let agent = rustudio_account::api::agent();
+    let agent = lloyd_account::api::agent();
     let body = format!(
         "[{{\"assetId\":{pack},\"contentRepresentationPriorityList\":\"{list}\",\
          \"doNotFallbackToBaselineRepresentation\":\"true\",\"assetType\":\"TexturePack\",\"requestId\":\"0\"}}]"
@@ -1070,7 +1070,7 @@ fn acr_bytes(pack: u64, rep: usize) -> Result<Vec<u8>, String> {
         let session = crate::assets::session_client()
             .and_then(|c| Some(c.lock().ok()?.as_ref()?.session.downloader()));
         if let Some(session) = session {
-            let place = rustudio_account::session::PLACE_CONTEXT.load(Ordering::Relaxed).to_string();
+            let place = lloyd_account::session::PLACE_CONTEXT.load(Ordering::Relaxed).to_string();
             let extra: Vec<(&str, &str)> = if place != "0" { vec![("Roblox-Place-Id", place.as_str())] } else { Vec::new() };
             match session.post_csrf_with("https://assetdelivery.roblox.com/v1/assets/batch", "application/json", body.as_bytes(), &extra) {
                 Ok((_, t)) => { loc = location(&t); text = t; }

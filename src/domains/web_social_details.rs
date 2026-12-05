@@ -7,7 +7,7 @@ pub fn install(lua:&Lua)->mlua::Result<()> {
     ctx.set("client",lua.create_function(|lua,()|Ok(world(lua)?.side==Side::Client))?)?;
     ctx.set("begin",lua.create_function(|lua,(kind,id):(String,i64)| {
         http::background(lua,move|session,scope| {
-            use rustudio_account::web_social::Read;
+            use lloyd_account::web_social::Read;
             let read=match kind.as_str(){"info"=>Read::ExperienceInfo(id),"playability"=>Read::ExperiencePlayability(id),"votes"=>Read::ExperienceVotes(id),"age"=>Read::ExperienceAgeRecommendation(id),_=>return Err("Unknown experience detail request".into())};
             read.fetch_in(&session,&scope).map_err(|e|e.to_string())
         })

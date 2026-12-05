@@ -50,7 +50,7 @@ pub fn dir() -> PathBuf {
     }
     #[cfg(not(target_os = "android"))]
     {
-        rustudio_core::paths::cache().join("rustudio").join("crashes")
+        lloyd_core::paths::cache().join("rustudio").join("crashes")
     }
 }
 
@@ -961,7 +961,7 @@ fn record_exported_download(crash_dir: &Path, file_path: &Path, file_name: &str)
     }
 }
 
-/// Scans `src/crash.rs::dir()` and `rustudio_core::crash::dir()` for any `.txt`
+/// Scans `src/crash.rs::dir()` and `lloyd_core::crash::dir()` for any `.txt`
 /// crash reports not yet listed in `<crash_dir>/.exported_downloads`, exports
 /// each to `Download/Rustudio/crashes/` via `save_to_downloads_android()`, and
 /// records it so every panic, signal, or core crash appears in Downloads.
@@ -970,7 +970,7 @@ pub fn sync_unexported_crashes_to_downloads() {
     {
         use std::collections::HashSet;
 
-        let dirs = [dir(), rustudio_core::crash::dir()];
+        let dirs = [dir(), lloyd_core::crash::dir()];
         for crash_dir in dirs {
             let Ok(entries) = std::fs::read_dir(&crash_dir) else {
                 continue;

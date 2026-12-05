@@ -7,7 +7,7 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
         "begin",
         lua.create_function(|lua, (universe, id, key): (u64, String, String)| {
             http::background(lua, move |session, _| {
-                rustudio_account::web_social::request_content_review(&session, universe, &id, &key)
+                lloyd_account::web_social::request_content_review(&session, universe, &id, &key)
                     .map_err(|e| e.to_string())
             })
         })?,

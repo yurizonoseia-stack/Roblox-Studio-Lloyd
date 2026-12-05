@@ -11,7 +11,7 @@ use rbx_dom_weak::InstanceBuilder;
 use serde_json::json;
 
 use crate::app::{Editor, Tool};
-use rustudio_core::doc::Document;
+use lloyd_core::doc::Document;
 use crate::viewport::Handle;
 
 mod duplicate_drag;
@@ -255,7 +255,7 @@ impl SelfTest {
     }
 
     fn part_pos(ed: &Editor, r: Ref) -> Option<Vec3> {
-        rustudio_render::scene::xform_of(&ed.game.doc, r).map(|x| x.pos)
+        lloyd_render::scene::xform_of(&ed.game.doc, r).map(|x| x.pos)
     }
 
     /// Advances the script one frame; returns true when finished.
@@ -539,7 +539,7 @@ impl SelfTest {
                     (Some(p), Some(c)) => {
                         self.orient_before = self
                             .part
-                            .and_then(|r| rustudio_render::scene::xform_of(&ed.game.doc, r))
+                            .and_then(|r| lloyd_render::scene::xform_of(&ed.game.doc, r))
                             .map(|x| x.orientation_deg().y)
                             .unwrap_or(0.0);
                         self.ring_center = c;
@@ -575,7 +575,7 @@ impl SelfTest {
             126 => {
                 let after = self
                     .part
-                    .and_then(|r| rustudio_render::scene::xform_of(&ed.game.doc, r))
+                    .and_then(|r| lloyd_render::scene::xform_of(&ed.game.doc, r))
                     .map(|x| x.orientation_deg().y)
                     .unwrap_or(0.0);
                 self.turned = ((after - self.orient_before + 540.0) % 360.0) - 180.0;
@@ -588,7 +588,7 @@ impl SelfTest {
                 }
                 self.size_before = self
                     .part
-                    .and_then(|r| rustudio_render::scene::vec3_of(ed.game.doc.prop(r, "Size")))
+                    .and_then(|r| lloyd_render::scene::vec3_of(ed.game.doc.prop(r, "Size")))
                     .unwrap_or_default();
                 self.press_combo(CTRL, Key::Num3); // Scale tool
             }
@@ -605,7 +605,7 @@ impl SelfTest {
                         }
                     })
                     .map(|(_, p)| *p);
-                let xf = self.part.and_then(|r| rustudio_render::scene::xform_of(&ed.game.doc, r));
+                let xf = self.part.and_then(|r| lloyd_render::scene::xform_of(&ed.game.doc, r));
                 match (handle, xf) {
                     (Some(p), Some(xf)) => {
                         let a = ed.game.cam.project(vp, xf.pos);
@@ -642,7 +642,7 @@ impl SelfTest {
             144 => {
                 let size = self
                     .part
-                    .and_then(|r| rustudio_render::scene::vec3_of(ed.game.doc.prop(r, "Size")))
+                    .and_then(|r| lloyd_render::scene::vec3_of(ed.game.doc.prop(r, "Size")))
                     .unwrap_or_default();
                 let grow = size.x - self.size_before.x;
                 if grow < 1.0 || (grow - grow.round()).abs() > 1e-3 {
@@ -754,7 +754,7 @@ impl SelfTest {
             160 => {
                 ed.game.doc.selection.clear();
                 ed.tool = Tool::Select;
-                ed.game.cam = rustudio_render::camera::Camera::default();
+                ed.game.cam = lloyd_render::camera::Camera::default();
                 self.look.fwd0 = ed.game.cam.forward();
                 self.look.right0 = ed.game.cam.right();
                 self.look.pitch0 = ed.game.cam.pitch;
@@ -844,7 +844,7 @@ impl SelfTest {
                     .insert(fa, InstanceBuilder::new("Model").with_name("ModelA"));
                 let pa = ed.game.doc.insert(
                     ma,
-                    rustudio_core::doc::new_part(
+                    lloyd_core::doc::new_part(
                         "PartA",
                         1,
                         Vec3::new(-5.0, 3.0, -20.0),
@@ -857,7 +857,7 @@ impl SelfTest {
                     .insert(ws, InstanceBuilder::new("Folder").with_name("FolderB"));
                 let pb = ed.game.doc.insert(
                     fb,
-                    rustudio_core::doc::new_part(
+                    lloyd_core::doc::new_part(
                         "PartB",
                         1,
                         Vec3::new(5.0, 3.0, -20.0),
@@ -873,7 +873,7 @@ impl SelfTest {
                     fb,
                     pb,
                 };
-                ed.game.cam = rustudio_render::camera::Camera::default();
+                ed.game.cam = lloyd_render::camera::Camera::default();
                 ed.game.cam.pos = Vec3::new(0.0, 10.0, 2.0);
                 ed.game.cam.pitch = -0.3;
                 ed.game.doc.selection.clear();
@@ -1029,7 +1029,7 @@ impl SelfTest {
                 let ws = ed.game.doc.default_parent();
                 let lava = ed.game.doc.insert(
                     ws,
-                    rustudio_core::doc::new_part(
+                    lloyd_core::doc::new_part(
                         "Lava",
                         1,
                         Vec3::new(0.0, 0.6, -10.0),
@@ -1070,7 +1070,7 @@ impl SelfTest {
                     .doc
                     .workspace()
                     .and_then(|ws| ed.game.doc.find_named(ws, "Faller"))
-                    .and_then(|r| rustudio_render::scene::xform_of(&ed.game.doc, r))
+                    .and_then(|r| lloyd_render::scene::xform_of(&ed.game.doc, r))
                     .map(|x| x.pos.y);
                 let script_part = ed.game
                     .doc
@@ -1174,7 +1174,7 @@ impl SelfTest {
                 // The view is the client's CurrentCamera, which Roblox's
                 // CameraModule keeps on the character (Focus at the head).
                 let client = s.and_then(|p| {
-                    if p.showing == rustudio_engine::runtime::Side::Client {
+                    if p.showing == lloyd_engine::runtime::Side::Client {
                         Some(&ed.game.doc)
                     } else {
                         ed.game.play_other_doc()
@@ -1190,9 +1190,9 @@ impl SelfTest {
                             Some(rbx_dom_weak::types::Variant::CFrame(f)) => Some(Vec3::new(f.position.x, f.position.y, f.position.z)),
                             _ => None,
                         });
-                        let at = cam.and_then(|cam| rustudio_render::scene::xform_of(d, cam)).map(|x| x.pos);
+                        let at = cam.and_then(|cam| lloyd_render::scene::xform_of(d, cam)).map(|x| x.pos);
                         // (Watching the server side leaves the editor camera free.)
-                        let shown = s.is_some_and(|p| p.showing == rustudio_engine::runtime::Side::Server) || at.is_some_and(|p| (p - ed.game.cam.pos).length() < 0.01);
+                        let shown = s.is_some_and(|p| p.showing == lloyd_engine::runtime::Side::Server) || at.is_some_and(|p| (p - ed.game.cam.pos).length() < 0.01);
                         matches!((focus, at), (Some(f), Some(p)) if (f - c.body.pos).length() < 4.0 && (p - f).length() > 5.0) && shown
                     })
                 });
@@ -1314,7 +1314,7 @@ impl SelfTest {
     fn tick_cam(&mut self, f: u64, ed: &mut Editor) -> bool {
         let vp = ed.game.viewport_rect;
         let reset_cam = |ed: &mut Editor| {
-            ed.game.cam = rustudio_render::camera::Camera::default();
+            ed.game.cam = lloyd_render::camera::Camera::default();
             ed.fly_held = 0.0;
             ed.fly_idle = 10.0;
             ed.last_zoom = None;
@@ -1338,12 +1338,12 @@ impl SelfTest {
                         let off_centre = moved.normalize_or_zero().dot(self.cam.fwd0);
                         // Studio: a fixed "Camera Mouse Wheel Speed" step toward the mouse.
                         let ok = along > 0.999
-                            && (moved.length() - rustudio_core::mech::WHEEL_STEP).abs() < 0.01
+                            && (moved.length() - lloyd_core::mech::WHEEL_STEP).abs() < 0.01
                             && off_centre < 0.995;
                         (ok, format!(
                             "one notch over the baseplate {hit:.1} studs away moved the camera {:.2} studs along the cursor ray (Studio: {}; alignment {along:.4}; vs screen centre {off_centre:.3})",
                             moved.length(),
-                            rustudio_core::mech::WHEEL_STEP
+                            lloyd_core::mech::WHEEL_STEP
                         ))
                     }
                     other => (
@@ -1365,7 +1365,7 @@ impl SelfTest {
                 let (ok, note) = match ed.last_zoom {
                     Some((dir, None)) => {
                         let along = moved.normalize_or_zero().dot(dir);
-                        (along > 0.999 && (moved.length() - rustudio_core::mech::WHEEL_STEP).abs() < 0.01, format!("one notch into empty sky moved {:.1} studs along the cursor ray (alignment {along:.4})", moved.length()))
+                        (along > 0.999 && (moved.length() - lloyd_core::mech::WHEEL_STEP).abs() < 0.01, format!("one notch into empty sky moved {:.1} studs along the cursor ray (alignment {along:.4})", moved.length()))
                     }
                     other => (false, format!("sky zoom: unexpected {other:?}")),
                 };
@@ -1400,7 +1400,7 @@ impl SelfTest {
                 self.queue.push(key(Key::W, false, Modifiers::NONE));
             }
             676 => {
-                let base = rustudio_core::mech::FLY_SPEED / 60.0;
+                let base = lloyd_core::mech::FLY_SPEED / 60.0;
                 let c = &self.cam;
                 let ramp = c.late / c.early.max(1e-6);
                 // Studio's rule: base step for 120 ticks, then
@@ -1430,7 +1430,7 @@ impl SelfTest {
 
     /// Milestone 3: client/server Play, R15 character, asset pipeline.
     fn tick_m3(&mut self, f: u64, ed: &mut Editor) -> bool {
-        use rustudio_engine::runtime::Side;
+        use lloyd_engine::runtime::Side;
         let tap = |q: &mut Vec<Event>, k: Key, m: Modifiers| {
             q.push(key(k, true, m));
             q.push(key(k, false, m));
@@ -1442,7 +1442,7 @@ impl SelfTest {
         };
         match f {
             680 => {
-                ed.game.cam = rustudio_render::camera::Camera::default();
+                ed.game.cam = lloyd_render::camera::Camera::default();
                 let root = ed.game.doc.dom.root_ref();
                 let child = |ed: &Editor, n: &str| ed.game.doc.find_child(root, n).unwrap_or(root);
                 let (ss, rs, sss) = (
@@ -1486,7 +1486,7 @@ impl SelfTest {
                             .with_property("Source", SWING_SRC.to_string()),
                     );
                 }
-                ed.game.play_rig = Some(rustudio_engine::rig::RigType::R15);
+                ed.game.play_rig = Some(lloyd_engine::rig::RigType::R15);
                 self.m3.mark = ed.game.log.len();
                 self.m3.edit_parts = ed.game.doc.count_class("BasePart");
                 tap(&mut self.queue, Key::F5, Modifiers::NONE);
@@ -1496,9 +1496,9 @@ impl SelfTest {
             691..=730 => {
                 if let Some(ch) = ed.game.play.as_ref().and_then(|p| p.character.as_ref()) {
                     let leg = ed.game.doc.find_named(ch.model, "LeftUpperLeg");
-                    let root = rustudio_render::scene::xform_of(&ed.game.doc, ch.rig.root);
+                    let root = lloyd_render::scene::xform_of(&ed.game.doc, ch.rig.root);
                     if let (Some(leg), Some(root)) =
-                        (leg.and_then(|l| rustudio_render::scene::xform_of(&ed.game.doc, l)), root)
+                        (leg.and_then(|l| lloyd_render::scene::xform_of(&ed.game.doc, l)), root)
                     {
                         let rel = root.rot.transpose() * leg.rot;
                         let angle = rel.y_axis.angle_between(Vec3::Y);
@@ -1517,10 +1517,10 @@ impl SelfTest {
                 let s = ed.game.play.as_ref();
                 let other = ed.game.play_other_doc();
                 let server = &ed.game.doc;
-                let ws_named = |d: &rustudio_core::doc::Document, n: &str| {
+                let ws_named = |d: &lloyd_core::doc::Document, n: &str| {
                     d.workspace().and_then(|w| d.find_named(w, n)).is_some()
                 };
-                let kids = |d: &rustudio_core::doc::Document, n: &str| {
+                let kids = |d: &lloyd_core::doc::Document, n: &str| {
                     d.find_child(d.dom.root_ref(), n)
                         .and_then(|x| d.dom.get_by_ref(x))
                         .map(|i| i.children().len())
@@ -1558,7 +1558,7 @@ impl SelfTest {
                             // (Motor6Ds with StarterPlayer.AvatarJointUpgrade off).
                             .filter(|i| {
                                 i.class
-                                    == if rustudio_engine::rig::joint_upgrade(server) {
+                                    == if lloyd_engine::rig::joint_upgrade(server) {
                                         "AnimationConstraint"
                                     } else {
                                         "Motor6D"
@@ -1567,17 +1567,17 @@ impl SelfTest {
                             .count()
                     })
                     .unwrap_or(0);
-                let r15 = ch.is_some_and(|c| c.rig_type == rustudio_engine::rig::RigType::R15);
+                let r15 = ch.is_some_and(|c| c.rig_type == lloyd_engine::rig::RigType::R15);
                 let upright = ch
-                    .and_then(|c| rustudio_render::scene::xform_of(server, c.rig.root))
+                    .and_then(|c| lloyd_render::scene::xform_of(server, c.rig.root))
                     .is_some_and(|x| x.rot.y_axis.y > 0.999);
                 let owned = ch.zip(other).zip(s).is_some_and(|((c, cd), p)| {
-                    let sc = rustudio_render::scene::xform_of(server, c.rig.root);
+                    let sc = lloyd_render::scene::xform_of(server, c.rig.root);
                     let cc = p
                         .map
                         .s2c
                         .get(&c.rig.root)
-                        .and_then(|r| rustudio_render::scene::xform_of(cd, *r));
+                        .and_then(|r| lloyd_render::scene::xform_of(cd, *r));
                     matches!((sc, cc), (Some(a), Some(b)) if (a.pos - b.pos).length() < 1e-3)
                 });
                 let log = s.map(|p| p.state_log.join(" → ")).unwrap_or_default();
@@ -1640,7 +1640,7 @@ impl SelfTest {
                 });
                 // Asset pipeline, offline: a cache filled as a download would.
                 let ok = (|| -> Result<(), String> {
-                    let mesh = rustudio_core::assets::cache_path(rustudio_core::assets::AssetRef {
+                    let mesh = lloyd_core::assets::cache_path(lloyd_core::assets::AssetRef {
                         id: 900001,
                         version: None,
                     });
@@ -1654,7 +1654,7 @@ impl SelfTest {
                     img.write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
                         .map_err(|e| e.to_string())?;
                     std::fs::write(
-                        rustudio_core::assets::cache_path(rustudio_core::assets::AssetRef {
+                        lloyd_core::assets::cache_path(lloyd_core::assets::AssetRef {
                             id: 900002,
                             version: None,
                         }),
@@ -1682,7 +1682,7 @@ impl SelfTest {
                 );
                 ed.game.doc.insert(
                     ws,
-                    rustudio_core::doc::new_part(
+                    lloyd_core::doc::new_part(
                         "Sign",
                         1,
                         Vec3::new(0.0, 3.0, -8.0),
@@ -1700,7 +1700,7 @@ impl SelfTest {
                     ws,
                     InstanceBuilder::new("Model")
                         .with_name("Mannequin")
-                        .with_child(rustudio_core::doc::new_part(
+                        .with_child(lloyd_core::doc::new_part(
                             "Torso",
                             1,
                             Vec3::new(6.0, 3.0, -8.0),
@@ -1826,7 +1826,7 @@ struct R4Test {
     phase: u8,
     started: u64,
     mark: usize,
-    bench: Option<rustudio_core::bench::Bench>,
+    bench: Option<lloyd_core::bench::Bench>,
     perf_place: Option<PathBuf>,
 }
 
@@ -1921,7 +1921,7 @@ tool.Activated:Connect(function() print("activated " .. tool.Name) end)
 
 impl SelfTest {
     fn tick_r4(&mut self, f: u64, ed: &mut Editor) -> bool {
-        use rustudio_core::doc::new_part;
+        use lloyd_core::doc::new_part;
         use rbx_dom_weak::types::{ContentId, Enum};
         let has = |ed: &Editor, mark: usize, needle: &str| {
             ed.game.log[mark.min(ed.game.log.len())..]
@@ -1931,7 +1931,7 @@ impl SelfTest {
         match self.r4.phase {
             // Content folder: rbxasset:// meshes and textures from our own files.
             0 => {
-                let dir = rustudio_core::assets::content_dir();
+                let dir = lloyd_core::assets::content_dir();
                 let _ = std::fs::create_dir_all(dir.join("fonts"));
                 let _ = std::fs::create_dir_all(dir.join("textures"));
                 let _ = std::fs::create_dir_all(dir.join("sounds"));
@@ -2055,7 +2055,7 @@ impl SelfTest {
                         ),
                 );
                 self.r4.mark = ed.game.log.len();
-                ed.start_play(rustudio_engine::runtime::RunMode::Play);
+                ed.start_play(lloyd_engine::runtime::RunMode::Play);
                 self.r4.phase = 3;
                 self.r4.started = f;
             }
@@ -2182,11 +2182,11 @@ impl SelfTest {
                 let place = std::env::var_os("RUSTUDIO_PERF_PLACE")
                     .map(PathBuf::from)
                     .unwrap_or_else(|| {
-                        [rustudio_core::mech::PERF_PLACE, rustudio_core::mech::PERF_PLACE_FALLBACK]
+                        [lloyd_core::mech::PERF_PLACE, lloyd_core::mech::PERF_PLACE_FALLBACK]
                             .iter()
                             .map(PathBuf::from)
                             .find(|p| p.exists())
-                            .unwrap_or_else(|| PathBuf::from(rustudio_core::mech::PERF_PLACE))
+                            .unwrap_or_else(|| PathBuf::from(lloyd_core::mech::PERF_PLACE))
                     });
                 if !place.exists() {
                     self.steps.push(Step {
@@ -2202,13 +2202,13 @@ impl SelfTest {
                 }
                 ed.open_path(place.clone());
                 ed.game.fixed_dt = None;
-                ed.start_play(rustudio_engine::runtime::RunMode::Play);
+                ed.start_play(lloyd_engine::runtime::RunMode::Play);
                 self.r4.perf_place = Some(place);
-                self.r4.bench = Some(rustudio_core::bench::Bench::new(
+                self.r4.bench = Some(lloyd_core::bench::Bench::new(
                     None,
                     "perf",
                     true,
-                    rustudio_core::mech::SELFTEST_PERF_SECONDS,
+                    lloyd_core::mech::SELFTEST_PERF_SECONDS,
                 ));
                 self.r4.phase = 5;
             }
@@ -2231,13 +2231,13 @@ impl SelfTest {
                     ed.game.fixed_dt = Some(1.0 / 60.0);
                     self.steps.push(Step {
                         step: "perf",
-                        passed: avg >= rustudio_core::mech::PERF_MIN_FPS as f64,
+                        passed: avg >= lloyd_core::mech::PERF_MIN_FPS as f64,
                         detail: format!(
                             "{}: {parts} parts, Play for {} s at the window size: average {avg_ms:.2} ms/frame ({avg:.0} fps), 1% low {low_ms:.2} ms ({low:.0} fps); target ≥ {} fps; machine load average {} on {} cores",
                             self.r4.perf_place.as_ref().map(|p| p.display().to_string()).unwrap_or_default(),
-                            rustudio_core::mech::SELFTEST_PERF_SECONDS,
-                            rustudio_core::mech::PERF_MIN_FPS,
-                            rustudio_core::platform::load_average(),
+                            lloyd_core::mech::SELFTEST_PERF_SECONDS,
+                            lloyd_core::mech::PERF_MIN_FPS,
+                            lloyd_core::platform::load_average(),
                             std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1)
                         ),
                     });
@@ -2299,7 +2299,7 @@ const FBX_ASSET_ID: u64 = 9_000_000_000_000_001;
 
 impl SelfTest {
     fn tick_r6(&mut self, f: u64, ed: &mut Editor) -> bool {
-        use rustudio_core::doc::new_part;
+        use lloyd_core::doc::new_part;
         use rbx_dom_weak::types::{Color3, ContentId, Enum, UDim, UDim2, Variant, Vector2};
         let has = |ed: &Editor, mark: usize, needle: &str| {
             ed.game.log[mark.min(ed.game.log.len())..]
@@ -2463,7 +2463,7 @@ impl SelfTest {
                     mark: ed.game.log.len(),
                     ..Default::default()
                 };
-                ed.start_play(rustudio_engine::runtime::RunMode::Play);
+                ed.start_play(lloyd_engine::runtime::RunMode::Play);
                 self.r4.phase = 11;
             }
             11 => match t {
@@ -2475,7 +2475,7 @@ impl SelfTest {
                         gui_obj(ed, &["Hud", "Panel", "Go"]),
                     );
                     let lay = |r: Option<Ref>| r.and_then(|r| ed.game.gui.layout.get(&r).copied());
-                    let inset = rustudio_core::mech::GUI_TOP_INSET;
+                    let inset = lloyd_core::mech::GUI_TOP_INSET;
                     let want_go = [30.0, 80.0 - inset + 10.0 + 30.0 + 8.0];
                     match (lay(panel), lay(title), lay(go)) {
                         (Some(p), Some(ti), Some(g)) => {
@@ -2570,7 +2570,7 @@ impl SelfTest {
                 let _ = std::fs::create_dir_all(&dir);
                 let _ = std::fs::write(
                     dir.join(format!("{FBX_ASSET_ID}.fbx")),
-                    rustudio_core::fbx::sample([200.0, 100.0, 300.0], [500.0, 0.0, 0.0]),
+                    lloyd_core::fbx::sample([200.0, 100.0, 300.0], [500.0, 0.0, 0.0]),
                 );
                 std::env::set_var("RUSTUDIO_LOCAL_ASSETS", &dir);
                 ed.set_document(Document::new_place());
@@ -2598,7 +2598,7 @@ end"#
                     assets_dir: Some(dir),
                     ..Default::default()
                 };
-                ed.start_play(rustudio_engine::runtime::RunMode::Run);
+                ed.start_play(lloyd_engine::runtime::RunMode::Run);
                 self.r4.phase = 21;
             }
             21 if t >= 30 => {
@@ -2661,7 +2661,7 @@ end"#
                     mark: ed.game.log.len(),
                     ..Default::default()
                 };
-                ed.start_play(rustudio_engine::runtime::RunMode::Play);
+                ed.start_play(lloyd_engine::runtime::RunMode::Play);
                 self.r4.phase = 31;
             }
             31 if t >= 40 => {

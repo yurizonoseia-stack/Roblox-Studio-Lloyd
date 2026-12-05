@@ -17,8 +17,8 @@ use std::path::PathBuf;
 use std::sync::mpsc::{channel, Receiver, Sender};
 
 use egui::{Color32, CornerRadius, Pos2, Rect, RichText, Sense, Stroke, Vec2};
-use rustudio_account::cloud::{fan_out, GroupInfo};
-use rustudio_account::{parse_place_ref, CloudApi, CreatorKind, Experience, ExperienceSource};
+use lloyd_account::cloud::{fan_out, GroupInfo};
+use lloyd_account::{parse_place_ref, CloudApi, CreatorKind, Experience, ExperienceSource};
 
 use crate::app::{Editor, PendingAction};
 use crate::cloud_ui::Paged;
@@ -44,7 +44,7 @@ enum Msg {
     /// Studio's template list (develop `v1/gametemplates`).
     Templates(Result<Vec<TemplateInfo>, String>),
     /// A template's decoded document (built off the UI thread) and how it was sourced.
-    TemplatePlace(TemplateInfo, Result<rustudio_core::doc::Document, String>, String),
+    TemplatePlace(TemplateInfo, Result<lloyd_core::doc::Document, String>, String),
     /// One of the person's templates, read from its stored file.
     /// (key, name, the place file)
     CustomPlace(String, String, Result<Vec<u8>, String>),
@@ -88,7 +88,7 @@ pub struct StartPage {
     /// The template whose place is being fetched.
     opening: Option<String>,
     /// A fetched and decoded template place, for the editor to open.
-    opened: Option<(TemplateInfo, Result<rustudio_core::doc::Document, String>, String)>,
+    opened: Option<(TemplateInfo, Result<lloyd_core::doc::Document, String>, String)>,
     opened_custom: Option<(String, String, Result<Vec<u8>, String>)>,
     /// A template just opened: its preview is taken from the 3D view once
     /// the place has loaded (key, document, when it opened).
@@ -189,7 +189,7 @@ impl StartPage {
 
     /// Resolves the best display name for a Recent card, preferring a freshly
     /// loaded experience name for root places over stale default place names.
-    pub fn recent_display_name<'a>(&'a self, o: &'a rustudio_account::CloudOrigin) -> &'a str {
+    pub fn recent_display_name<'a>(&'a self, o: &'a lloyd_account::CloudOrigin) -> &'a str {
         if let Some(exp_name) = self.fresh_root_experience_name(o.universe_id, o.place_id) {
             if !is_stale_default_place_name(exp_name, o.place_id)
                 && (is_stale_default_place_name(&o.name, o.place_id) || exp_name != o.name)
@@ -290,7 +290,7 @@ const GAP: f32 = 14.0;
 
 
 impl StartPage {
-    fn api(ed_client: Option<rustudio_core::assets::SharedClient>, ep: rustudio_account::Endpoints) -> Option<CloudApi> {
+    fn api(ed_client: Option<lloyd_core::assets::SharedClient>, ep: lloyd_account::Endpoints) -> Option<CloudApi> {
         let session = {
             let g = ed_client.as_ref()?.lock().ok()?;
             g.as_ref()?.session.downloader()
@@ -300,8 +300,8 @@ impl StartPage {
 
     fn spawn(
         &mut self,
-        client: Option<rustudio_core::assets::SharedClient>,
-        ep: rustudio_account::Endpoints,
+        client: Option<lloyd_core::assets::SharedClient>,
+        ep: lloyd_account::Endpoints,
         f: impl FnOnce(Option<CloudApi>, &Sender<Msg>) + Send + 'static,
     ) {
         self.jobs += 1;
@@ -425,7 +425,7 @@ impl Editor {
         }
     }
 
-    fn start_client(&self) -> (Option<rustudio_core::assets::SharedClient>, rustudio_account::Endpoints) {
+    fn start_client(&self) -> (Option<lloyd_core::assets::SharedClient>, lloyd_account::Endpoints) {
         (self.game.account.shared_client(), self.cloud.endpoints.clone())
     }
 
@@ -590,7 +590,7 @@ impl Editor {
 
     fn start_finish_custom(&mut self) {
         let Some((key, name, r)) = self.start.opened_custom.take() else { return };
-        match r.and_then(|b| rustudio_core::doc::Document::from_place_bytes(&b, name.clone())) {
+        match r.and_then(|b| lloyd_core::doc::Document::from_place_bytes(&b, name.clone())) {
             Ok(doc) => {
                 self.set_document(doc);
                 self.start.tpl_capture = Some((key, self.game.doc.id, std::time::Instant::now()));
@@ -627,7 +627,7 @@ impl Editor {
             && self.game.viewport_rect.is_positive()
             && !self.place_loading()
             && self.game.draw_cache.waiting.is_empty()
-            && rustudio_core::assets::content_queue_size() == 0
+            && lloyd_core::assets::content_queue_size() == 0
             && !self.game.assets.busy()
             && !self.game.textures.decoding();
         if !settled {
@@ -1011,7 +1011,7 @@ impl Editor {
                         x += side + 10.0;
                     } else if let Some(icon) = icon_name {
                         let ir = Rect::from_center_size(Pos2::new(x + 8.0, r.center().y), Vec2::splat(16.0));
-                        rustudio_engine::ti::paint(ui.painter(), ir, icon, icon_color);
+                        lloyd_engine::ti::paint(ui.painter(), ir, icon, icon_color);
                         x += 26.0;
                     }
                     let font = egui::FontId::proportional(if indent { 13.0 } else { 13.5 });
@@ -1158,7 +1158,7 @@ impl Editor {
             ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
         }
         let caret = if open { "caret-down-filled" } else { "caret-right-filled" };
-        rustudio_engine::ti::paint(
+        lloyd_engine::ti::paint(
             p,
             Rect::from_center_size(Pos2::new(r.min.x + 12.0, r.center().y), Vec2::splat(12.0)),
             caret,
@@ -1476,7 +1476,7 @@ impl Editor {
     /// while renaming.
     fn template_card(&mut self, ui: &mut egui::Ui, card_w: f32, e: &Entry, todo: &mut Vec<Do>) {
         let key = e.key();
-        let allow_dnd = !cfg!(target_os = "android") || rustudio_engine::touch_input::kbm_active();
+        let allow_dnd = !cfg!(target_os = "android") || lloyd_engine::touch_input::kbm_active();
         let sense = if allow_dnd { Sense::click_and_drag() } else { Sense::click() };
         let (r, resp) = ui.allocate_exact_size(Vec2::new(card_w, CARD_H), sense);
         let thumb = match e {
@@ -1910,7 +1910,7 @@ fn top_pill_button(ui: &mut egui::Ui, icon: Option<&str>, label: &str, enabled: 
     let mut x = r.center().x - total_w * 0.5;
     if let Some(name) = icon {
         let ir = Rect::from_center_size(Pos2::new(x + 7.5, r.center().y), Vec2::splat(15.0));
-        rustudio_engine::ti::paint(p, ir, name, if enabled { theme::current().text_muted } else { theme::current().text_dim });
+        lloyd_engine::ti::paint(p, ir, name, if enabled { theme::current().text_muted } else { theme::current().text_dim });
         x += icon_w;
     }
     p.text(Pos2::new(x, r.center().y), egui::Align2::LEFT_CENTER, label, font, text_col);
@@ -1949,7 +1949,7 @@ fn sidebar_action_button(
     let total_w = 22.0 + text_w;
     let start_x = (r.center().x - total_w * 0.5).max(r.min.x + 10.0);
     let ir = Rect::from_center_size(Pos2::new(start_x + 7.5, r.center().y), Vec2::splat(15.0));
-    rustudio_engine::ti::paint(p, ir, icon, icon_col);
+    lloyd_engine::ti::paint(p, ir, icon, icon_col);
     let elided = elide(p, label, &font, (r.max.x - (start_x + 22.0) - 8.0).max(20.0));
     p.text(Pos2::new(start_x + 22.0, r.center().y), egui::Align2::LEFT_CENTER, elided, font, text_col);
     if hov {
@@ -2032,7 +2032,7 @@ fn rounded_icon_input(
         egui::StrokeKind::Inside,
     );
     let ir = Rect::from_center_size(Pos2::new(r.min.x + 16.0, r.center().y), Vec2::splat(15.0));
-    rustudio_engine::ti::paint(p, ir, icon, if focused { theme::current().text_muted } else { theme::current().text_muted });
+    lloyd_engine::ti::paint(p, ir, icon, if focused { theme::current().text_muted } else { theme::current().text_muted });
 
     let right_pad = if clearable && !value.is_empty() { 28.0 } else { 10.0 };
     let text_rect = Rect::from_min_max(
@@ -2052,7 +2052,7 @@ fn rounded_icon_input(
     if clearable && !value.is_empty() {
         let xr = Rect::from_center_size(Pos2::new(r.max.x - 14.0, r.center().y), Vec2::splat(18.0));
         let xresp = ui.interact(xr, edit_id.with("clear"), Sense::click());
-        rustudio_engine::ti::paint(
+        lloyd_engine::ti::paint(
             ui.painter(),
             xr.shrink(3.0),
             "x",
@@ -2277,7 +2277,7 @@ mod tests {
     use super::*;
 
     use super::templates::{self, TemplateInfo};
-    use rustudio_core::doc::Document;
+    use lloyd_core::doc::Document;
 
     fn info(place_id: u64) -> TemplateInfo {
         templates::measured().into_iter().find(|t| t.place_id == place_id).unwrap()
@@ -2358,7 +2358,7 @@ mod tests {
                     name: "Dungeon Crawler".into(),
                     root_place_id: Some(501),
                     creator_id: 1,
-                    creator_type: rustudio_account::CreatorKind::User,
+                    creator_type: lloyd_account::CreatorKind::User,
                     creator_name: "goy_dev".into(),
                     updated: String::new(),
                     team_create: None,
@@ -2369,7 +2369,7 @@ mod tests {
                 refreshing: false,
             },
         );
-        let stale_root = rustudio_account::CloudOrigin {
+        let stale_root = lloyd_account::CloudOrigin {
             universe_id: 500,
             place_id: 501,
             version: 1,
@@ -2377,7 +2377,7 @@ mod tests {
             experience: "Baseplate".into(),
             root_place_id: 501,
             creator_id: 1,
-            creator_type: rustudio_account::CreatorKind::User,
+            creator_type: lloyd_account::CreatorKind::User,
             creator_name: "goy_dev".into(),
             team_create: None,
             local_copy: false,
@@ -2389,7 +2389,7 @@ mod tests {
         assert_eq!(sp.fresh_experience_name(500), Some("Dungeon Crawler 2"));
 
         // Subplace keeps its own name while tooltip/experience resolves fresh experience name.
-        let subplace = rustudio_account::CloudOrigin {
+        let subplace = lloyd_account::CloudOrigin {
             universe_id: 500,
             place_id: 502,
             version: 1,
@@ -2397,7 +2397,7 @@ mod tests {
             experience: "Baseplate".into(),
             root_place_id: 501,
             creator_id: 1,
-            creator_type: rustudio_account::CreatorKind::User,
+            creator_type: lloyd_account::CreatorKind::User,
             creator_name: "goy_dev".into(),
             team_create: None,
             local_copy: false,
@@ -2467,9 +2467,9 @@ mod tests {
                 .unwrap()
                 .as_nanos()
         ));
-        let cache = rustudio_account::PlaceCache { root: root.clone() };
+        let cache = lloyd_account::PlaceCache { root: root.clone() };
         cache
-            .remember(&rustudio_account::CloudOrigin {
+            .remember(&lloyd_account::CloudOrigin {
                 universe_id: 600,
                 place_id: 601,
                 version: 1,
@@ -2687,10 +2687,10 @@ mod tests {
         let names: Vec<_> = d.dom.get_by_ref(ws).unwrap().children().iter().map(|r| d.dom.get_by_ref(*r).unwrap().name.clone()).collect();
         assert_eq!(names, ["Camera", "Terrain"]);
         // Studio's ground: solid Grass, voxels x/z -256..255, y -14..1.
-        let v = rustudio_core::terrain::Voxels::from_dom(&d.dom).unwrap().unwrap();
+        let v = lloyd_core::terrain::Voxels::from_dom(&d.dom).unwrap().unwrap();
         assert_eq!(v.bounds(), Some(([-256, -14, -256], [255, 1, 255])));
         assert_eq!(v.count(), 512 * 16 * 512);
-        let grass = rustudio_core::terrain::material_index("Grass").unwrap();
+        let grass = lloyd_core::terrain::material_index("Grass").unwrap();
         for p in [[-256, -14, -256], [255, 1, 255], [0, 1, 0], [100, -7, -200]] {
             assert_eq!(v.get_raw(p), (grass, 255, 0), "{p:?}");
         }

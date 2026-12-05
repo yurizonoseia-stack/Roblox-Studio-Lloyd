@@ -46,7 +46,7 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use rbx_dom_weak::types::{Ref, Variant};
-use rustudio_core::doc::{self, Mark, Marks};
+use lloyd_core::doc::{self, Mark, Marks};
 
 use crate::app::Editor;
 use crate::cloud_ui::DraftState;

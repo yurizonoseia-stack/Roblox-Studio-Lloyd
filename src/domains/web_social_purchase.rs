@@ -157,7 +157,7 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
     })?)?;
     ctx.set("subscription_begin",lua.create_function(|lua,()| {
         http::background(lua,|session,scope| {
-            rustudio_account::web_social::subscription_prompt_products(&session,&scope).map_err(|e|e.to_string())
+            lloyd_account::web_social::subscription_prompt_products(&session,&scope).map_err(|e|e.to_string())
         })
     })?)?;
     ctx.set("poll",lua.globals().get::<mlua::Function>("__ws_poll")?)?;

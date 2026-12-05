@@ -127,10 +127,10 @@ pub fn should_show_post_update_changelog(
 /// data from a previous installation (distinguishing an upgrade from `r4` vs. a
 /// brand-new fresh install).
 pub fn has_existing_user_data() -> bool {
-    if rustudio_core::rustudio_settings::discord_prompt_seen() {
+    if lloyd_core::rustudio_settings::discord_prompt_seen() {
         return true;
     }
-    let cfg_dir = rustudio_core::paths::config().join("rustudio");
+    let cfg_dir = lloyd_core::paths::config().join("rustudio");
     cfg_dir.join("rustudio-settings.json").is_file()
         || cfg_dir.join("recent.txt").is_file()
         || cfg_dir.join("layout.json").is_file()
@@ -382,7 +382,7 @@ fn finish_button(ui: &mut egui::Ui, width: f32, pal: &theme::ThemePalette) -> eg
         egui::pos2(start_x + icon_sz * 0.5, rect.center().y),
         Vec2::splat(icon_sz),
     );
-    rustudio_engine::ti::paint(p, icon_rect, "check", pal.text_on_accent);
+    lloyd_engine::ti::paint(p, icon_rect, "check", pal.text_on_accent);
     p.galley(
         egui::pos2(start_x + icon_sz + gap, rect.center().y - galley.size().y * 0.5),
         galley,
@@ -394,13 +394,13 @@ fn finish_button(ui: &mut egui::Ui, width: f32, pal: &theme::ThemePalette) -> eg
 // ------------------------------------------------------------------ GitHub Fetch
 
 fn http_agent() -> ureq::Agent {
-    rustudio_account::http::agent(
+    lloyd_account::http::agent(
         ureq::Agent::config_builder()
             .http_status_as_error(false)
-            .timeout_connect(Some(rustudio_account::http::CONNECT_TIMEOUT))
+            .timeout_connect(Some(lloyd_account::http::CONNECT_TIMEOUT))
             .timeout_global(Some(Duration::from_secs(20)))
-            .max_idle_connections_per_host(rustudio_account::http::MAX_IDLE_CONNECTIONS_PER_HOST)
-            .max_idle_connections(rustudio_account::http::MAX_IDLE_CONNECTIONS)
+            .max_idle_connections_per_host(lloyd_account::http::MAX_IDLE_CONNECTIONS_PER_HOST)
+            .max_idle_connections(lloyd_account::http::MAX_IDLE_CONNECTIONS)
             .user_agent(concat!("rustudio/", env!("CARGO_PKG_VERSION")))
             .build(),
     )
@@ -408,7 +408,7 @@ fn http_agent() -> ureq::Agent {
 
 fn fetch_release_for_version(current_version: &str) -> Option<ChangelogRelease> {
     let url = std::env::var("RUSTUDIO_CHANGELOG_URL").unwrap_or_else(|_| RELEASES_FEED.into());
-    let (status, bytes) = rustudio_account::http::retry_idempotent(
+    let (status, bytes) = lloyd_account::http::retry_idempotent(
         None,
         |_| {
             let mut resp = http_agent()

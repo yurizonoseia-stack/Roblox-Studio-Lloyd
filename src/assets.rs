@@ -16,7 +16,7 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Condvar, LazyLock, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
-use rustudio_account::api::{public_asset_typed, AssetDownloadError};
+use lloyd_account::api::{public_asset_typed, AssetDownloadError};
 
 use glam::{Vec2, Vec3};
 
@@ -65,7 +65,7 @@ fn track_fetch(id: &str, result: &Fetch) {
     content_track(id,match result {Fetch::Ready(_)=>2,Fetch::Pending=>1,Fetch::Unavailable(_)=>3});
 }
 
-pub type SharedClient = Arc<Mutex<Option<rustudio_account::Client>>>;
+pub type SharedClient = Arc<Mutex<Option<lloyd_account::Client>>>;
 
 pub fn content_dir() -> PathBuf {
     if let Ok(p) = std::env::var("RUSTUDIO_CONTENT_DIR") {
@@ -932,7 +932,7 @@ pub fn product_info(id: u64, kind: &str) -> Fetch {
     map.insert(key.clone(), None);
     std::thread::spawn(move || {
         let r = (|| {
-            let mut r = rustudio_account::api::agent()
+            let mut r = lloyd_account::api::agent()
                 .get(&url)
                 .call()
                 .map_err(|e| e.to_string())?;
@@ -2291,7 +2291,7 @@ mod tests {
         AssetDownloadError::Transient {
             status,
             retry_after: retry_after.map(|value| value.parse().unwrap()),
-            error: rustudio_account::Error::new(format!("HTTP {status}")),
+            error: lloyd_account::Error::new(format!("HTTP {status}")),
         }
     }
 
@@ -2408,7 +2408,7 @@ mod tests {
     #[test]
     fn editor_download_falls_back_on_auth_refusal_only_for_unversioned_assets() {
         let downloads = AssetDownloads::new([Duration::ZERO; ASSET_BACKOFF.len()]);
-        let auth = || Err(rustudio_account::Error::new("Authentication required").into());
+        let auth = || Err(lloyd_account::Error::new("Authentication required").into());
         assert_eq!(
             downloads
                 .editor_download(None, Some(auth), || Ok(vec![42]))

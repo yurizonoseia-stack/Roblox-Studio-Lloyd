@@ -4,7 +4,7 @@
 //! Windows `%LOCALAPPDATA%` for data, state and cache, `%APPDATA%` for
 //! config; on macOS `~/Library/Application Support` for data, config and
 //! state, `~/Library/Caches` for caches), the same config folder
-//! rustudio-account uses. Android has no home folder: the app's own
+//! lloyd-account uses. Android has no home folder: the app's own
 //! folders stand in (`Context.getFilesDir()` for config and state,
 //! `getExternalFilesDir()` for data, `getCacheDir()` for caches;
 //! src/android/mod.rs).

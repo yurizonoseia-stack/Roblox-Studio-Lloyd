@@ -137,7 +137,7 @@ impl ApplicationHandler<UserEvent> for NativeLoop<'_> {
         // deadline it set itself (the frame limit) rather than events.
         if let Some(at) = self.idle_since.take() {
             let ms = at.elapsed().as_secs_f64() * 1000.0;
-            rustudio_core::bench::add(
+            lloyd_core::bench::add(
                 if matches!(cause, StartCause::ResumeTimeReached { .. }) { "loop_sleep_deadline" } else { "loop_sleep_events" },
                 ms,
                 1,
@@ -174,9 +174,9 @@ impl ApplicationHandler<UserEvent> for NativeLoop<'_> {
             // The display frame starts with the redraw (UI, paint, present);
             // app.rs leaves the boundary to this loop when it runs.
             NATIVE_FRAMES.store(true, std::sync::atomic::Ordering::Relaxed);
-            rustudio_core::profiler::frame(rustudio_core::profiler::FrameKind::Render);
+            lloyd_core::profiler::frame(lloyd_core::profiler::FrameKind::Render);
         }
-        let _redraw = rustudio_core::bench::scope(if redraw { "native_redraw" } else { "loop_window_event" });
+        let _redraw = lloyd_core::bench::scope(if redraw { "native_redraw" } else { "loop_window_event" });
         self.eframe.window_event(event_loop, id, event);
         if idle_wheel && !event_loop.exiting() {
             self.eframe.window_event(event_loop, id, WindowEvent::RedrawRequested);
@@ -190,12 +190,12 @@ impl ApplicationHandler<UserEvent> for NativeLoop<'_> {
     }
 
     fn device_event(&mut self, event_loop: &ActiveEventLoop, id: DeviceId, event: DeviceEvent) {
-        let _s = rustudio_core::bench::scope("loop_device_event");
+        let _s = lloyd_core::bench::scope("loop_device_event");
         self.eframe.device_event(event_loop, id, event);
     }
 
     fn user_event(&mut self, event_loop: &ActiveEventLoop, mut event: UserEvent) {
-        let _s = rustudio_core::bench::scope("loop_user_event");
+        let _s = lloyd_core::bench::scope("loop_user_event");
         // Schedule requested frames without sleeping in the UI thread. Winit
         // window input and resize can still trigger an immediate redraw.
         #[allow(irrefutable_let_patterns)]
@@ -227,14 +227,14 @@ impl ApplicationHandler<UserEvent> for NativeLoop<'_> {
     }
 
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
-        let s = rustudio_core::bench::scope("loop_about_to_wait");
+        let s = lloyd_core::bench::scope("loop_about_to_wait");
         self.eframe.about_to_wait(event_loop);
         if event_loop.exiting() {
             return;
         }
         drop(s);
         self.idle_since = Some(Instant::now());
-        let _s = rustudio_core::bench::scope("loop_plugins_idle");
+        let _s = lloyd_core::bench::scope("loop_plugins_idle");
         // A redraw dispatched in this iteration has already ticked plugins.
         // If the compositor paused redraws, work from the deadline directly.
         let Some(app) = self.app_handle.borrow().as_ref().and_then(Weak::upgrade) else {
@@ -262,7 +262,7 @@ impl ApplicationHandler<UserEvent> for NativeLoop<'_> {
 
 impl NativeLoop<'_> {
     fn pace_period(&mut self, event_loop: &ActiveEventLoop) -> Option<Duration> {
-        let cap_mhz = rustudio_core::rustudio_settings::fps_limit().map_or(0, |f| (f * 1000.0).round() as u32);
+        let cap_mhz = lloyd_core::rustudio_settings::fps_limit().map_or(0, |f| (f * 1000.0).round() as u32);
         let mhz = if cap_mhz > 0 {
             cap_mhz
         } else if self.pace_refresh && eframe::egui_wgpu::winit::root_surface_uses_mailbox() {

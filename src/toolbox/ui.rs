@@ -148,7 +148,7 @@ fn bold(size: f32) -> FontId {
 }
 
 fn icon(p: &egui::Painter, r: Rect, name: &str, c: Color32) {
-    rustudio_engine::ti::paint(p, r, name, c);
+    lloyd_engine::ti::paint(p, r, name, c);
 }
 
 /// An icon button (square), returns the response.
@@ -373,7 +373,7 @@ impl Editor {
                 ui.painter().rect_filled(Rect::from_min_size(Pos2::new(r.min.x, r.max.y - 2.0), Vec2::new(r.width(), 2.0)), 0.0, pal.accent);
             }
             let name = if sel { format!("{}-filled", icons[i]) } else { icons[i].to_string() };
-            let name = if rustudio_engine::ti::has(&name) { name } else { icons[i].to_string() };
+            let name = if lloyd_engine::ti::has(&name) { name } else { icons[i].to_string() };
             icon(ui.painter(), Rect::from_center_size(r.center(), Vec2::splat(18.0)), &name, if sel { pal.accent } else { pal.text_muted });
             if resp.clicked() {
                 self.toolbox.st.tab = *t;
@@ -1174,7 +1174,7 @@ impl Editor {
             self.toolbox.preview.start(id);
             self.toolbox.pool.run(move |h| {
                 let r = super::insert::download(h, id, &|| false)
-                    .and_then(|b| rustudio_core::doc::Document::decode(&b).map_err(super::api::Failure::Other));
+                    .and_then(|b| lloyd_core::doc::Document::decode(&b).map_err(super::api::Failure::Other));
                 Some(super::Msg::PreviewModel { id, result: r })
             });
         }

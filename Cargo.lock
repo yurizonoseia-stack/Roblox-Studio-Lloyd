@@ -4198,7 +4198,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "rustudio"
+name = "lloyd"
 version = "1.1.0"
 dependencies = [
  "android_logger",
@@ -4241,14 +4241,14 @@ dependencies = [
  "rfd",
  "rodio",
  "rustc-hash 2.1.3",
- "rustudio-account",
- "rustudio-core",
- "rustudio-engine",
- "rustudio-net",
- "rustudio-physics",
- "rustudio-player",
- "rustudio-profiler-ui",
- "rustudio-render",
+ "lloyd-account",
+ "lloyd-core",
+ "lloyd-engine",
+ "lloyd-net",
+ "lloyd-physics",
+ "lloyd-player",
+ "lloyd-profiler-ui",
+ "lloyd-render",
  "serde",
  "serde_json",
  "sha1 0.10.7",
@@ -4265,7 +4265,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "rustudio-account"
+name = "lloyd-account"
 version = "1.1.0"
 dependencies = [
  "android-native-keyring-store",
@@ -4287,11 +4287,11 @@ dependencies = [
 name = "lloyd-android"
 version = "1.1.0"
 dependencies = [
- "rustudio",
+ "lloyd",
 ]
 
 [[package]]
-name = "rustudio-core"
+name = "lloyd-core"
 version = "1.1.0"
 dependencies = [
  "bytemuck",
@@ -4312,7 +4312,7 @@ dependencies = [
  "rbx_types",
  "rbx_xml",
  "rustc-hash 2.1.3",
- "rustudio-account",
+ "lloyd-account",
  "serde",
  "serde_json",
  "ureq",
@@ -4321,7 +4321,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "rustudio-engine"
+name = "lloyd-engine"
 version = "1.1.0"
 dependencies = [
  "blake2",
@@ -4344,10 +4344,10 @@ dependencies = [
  "rbx_xml",
  "rodio",
  "rustc-hash 2.1.3",
- "rustudio-account",
- "rustudio-core",
- "rustudio-physics",
- "rustudio-render",
+ "lloyd-account",
+ "lloyd-core",
+ "lloyd-physics",
+ "lloyd-render",
  "serde",
  "serde_json",
  "sha1 0.10.7",
@@ -4358,7 +4358,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "rustudio-net"
+name = "lloyd-net"
 version = "1.1.0"
 dependencies = [
  "base64 0.23.1",
@@ -4371,7 +4371,7 @@ dependencies = [
  "rbx_types",
  "ring",
  "rustls",
- "rustudio-account",
+ "lloyd-account",
  "serde",
  "serde_json",
  "tokio",
@@ -4379,7 +4379,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "rustudio-physics"
+name = "lloyd-physics"
 version = "1.1.0"
 dependencies = [
  "flate2",
@@ -4387,13 +4387,13 @@ dependencies = [
  "rapier3d",
  "rbx_dom_weak",
  "rustc-hash 2.1.3",
- "rustudio-core",
+ "lloyd-core",
  "serde_json",
  "zstd",
 ]
 
 [[package]]
-name = "rustudio-player"
+name = "lloyd-player"
 version = "1.1.0"
 dependencies = [
  "bytemuck",
@@ -4410,18 +4410,18 @@ dependencies = [
  "rapier3d",
  "rbx_dom_weak",
  "rustc-hash 2.1.3",
- "rustudio-account",
- "rustudio-core",
- "rustudio-engine",
- "rustudio-physics",
- "rustudio-profiler-ui",
- "rustudio-render",
+ "lloyd-account",
+ "lloyd-core",
+ "lloyd-engine",
+ "lloyd-physics",
+ "lloyd-profiler-ui",
+ "lloyd-render",
  "serde_json",
  "windows-sys 0.61.2",
 ]
 
 [[package]]
-name = "rustudio-profiler-ui"
+name = "lloyd-profiler-ui"
 version = "1.1.0"
 dependencies = [
  "eframe",
@@ -4430,14 +4430,14 @@ dependencies = [
  "log",
  "pollster 0.4.0",
  "rfd",
- "rustudio-core",
- "rustudio-engine",
+ "lloyd-core",
+ "lloyd-engine",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "rustudio-render"
+name = "lloyd-render"
 version = "1.1.0"
 dependencies = [
  "blake3",
@@ -4451,8 +4451,8 @@ dependencies = [
  "pollster 0.4.0",
  "rbx_dom_weak",
  "rustc-hash 2.1.3",
- "rustudio-account",
- "rustudio-core",
+ "lloyd-account",
+ "lloyd-core",
  "serde_json",
  "zstd",
 ]

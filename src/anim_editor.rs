@@ -15,10 +15,10 @@ use egui::{Color32, FontId, Pos2, Rect, RichText, Sense, Stroke, Vec2};
 use glam::{Mat3, Quat, Vec3};
 use rbx_dom_weak::types::{CFrame, Enum, Ref, Variant};
 use rbx_dom_weak::{ustr, InstanceBuilder};
-use rustudio_core::doc::Document;
-use rustudio_core::math::{v3, Xform};
-use rustudio_engine::rig::{write_pose, Rig};
-use rustudio_engine::ti;
+use lloyd_core::doc::Document;
+use lloyd_core::math::{v3, Xform};
+use lloyd_engine::rig::{write_pose, Rig};
+use lloyd_engine::ti;
 
 use crate::app::Editor;
 
@@ -209,9 +209,9 @@ impl AnimEditorState {
         self.publish.is_some()
             || (!self.plugin_popup_dismissed
                 && matches!(
-                    rustudio_core::studio_content::download_ui_status(),
-                    rustudio_core::studio_content::DownloadUiStatus::Downloading(_)
-                        | rustudio_core::studio_content::DownloadUiStatus::OfflineError(_)
+                    lloyd_core::studio_content::download_ui_status(),
+                    lloyd_core::studio_content::DownloadUiStatus::Downloading(_)
+                        | lloyd_core::studio_content::DownloadUiStatus::OfflineError(_)
                 ))
     }
 
@@ -2008,7 +2008,7 @@ fn reverse_clip_in_doc(doc: &mut Document, clip_r: Ref) -> bool {
 // ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
-// Real Vector Icon Helpers (Tabler Icons via rustudio_engine::ti::paint)
+// Real Vector Icon Helpers (Tabler Icons via lloyd_engine::ti::paint)
 // ---------------------------------------------------------------------------
 
 /// Computes the responsive or user-resized left joint-tree column width for RuANIMATOR.
@@ -2399,7 +2399,7 @@ fn apply_pose_to_rig_with_joints(
             if j.is_bone || handled_motors.contains(&j.motor) {
                 continue;
             }
-            if let Some((p0, p1, c0, c1)) = rustudio_core::body::joint_frames(doc, j.motor) {
+            if let Some((p0, p1, c0, c1)) = lloyd_core::body::joint_frames(doc, j.motor) {
                 extra_joints.push((j.motor, j.motor_name.clone(), p0, p1, c0, c1));
             }
         }
@@ -2444,12 +2444,12 @@ fn apply_pose_to_rig_with_joints(
                     };
                     let xf = sanitize_xform(raw_xf);
                     doc.set_prop_live(mr, ustr("Transform"), Variant::CFrame(xf.to_cframe()));
-                    let p1_xf = rustudio_engine::ltypes::cf_mul(
-                        &rustudio_engine::ltypes::cf_mul(
-                            &rustudio_engine::ltypes::cf_mul(&p0_xf, &c0),
+                    let p1_xf = lloyd_engine::ltypes::cf_mul(
+                        &lloyd_engine::ltypes::cf_mul(
+                            &lloyd_engine::ltypes::cf_mul(&p0_xf, &c0),
                             &xf,
                         ),
-                        &rustudio_engine::ltypes::cf_inv(&c1),
+                        &lloyd_engine::ltypes::cf_inv(&c1),
                     );
                     world_parts.insert(p0, p0_xf);
                     world_parts.insert(p1, p1_xf);
@@ -2729,7 +2729,7 @@ impl Editor {
                     if is_anim_data_subtree_class(desc.class.as_str()) || desc.class == "Bone" {
                         continue;
                     }
-                    if rustudio_core::doc::is_a(desc.class.as_str(), "BasePart") {
+                    if lloyd_core::doc::is_a(desc.class.as_str(), "BasePart") {
                         if let Some(Variant::CFrame(cf)) = self.game.doc.prop(cur, "CFrame") {
                             saved.push((cur, cf));
                         }
@@ -2761,7 +2761,7 @@ impl Editor {
     pub(crate) fn active_rig_joint_for_part(
         &self,
         part_r: Ref,
-    ) -> Option<(Ref, rustudio_engine::rig::Joint)> {
+    ) -> Option<(Ref, lloyd_engine::rig::Joint)> {
         if !self.ui.anim.anim_open {
             return None;
         }
@@ -2770,7 +2770,7 @@ impl Editor {
             return None;
         }
         thread_local! {
-            static RIG_JOINT_CACHE: std::cell::RefCell<Option<((u64, u64, Ref), Vec<rustudio_engine::rig::Joint>)>> =
+            static RIG_JOINT_CACHE: std::cell::RefCell<Option<((u64, u64, Ref), Vec<lloyd_engine::rig::Joint>)>> =
                 const { std::cell::RefCell::new(None) };
         }
         let key = (self.game.doc.id, self.game.doc.tree_revision, rig_r);
@@ -2808,7 +2808,7 @@ impl Editor {
             .get(j.part0)
             .map(|sp| sp.xf)
             .unwrap_or_else(|| part_cframe(&self.game.doc, j.part0));
-        let pivot = rustudio_engine::ltypes::cf_mul(&p0, &j.c0);
+        let pivot = lloyd_engine::ltypes::cf_mul(&p0, &j.c0);
         Some((pivot.pos, pivot.rot))
     }
 
@@ -3091,10 +3091,10 @@ impl Editor {
             // => Transform = (Part0 * C0)^-1 * Part1 * C1
             let p0 = part_cframe(&self.game.doc, j.part0);
             let p1 = part_cframe(&self.game.doc, j.part1);
-            let p0_c0 = rustudio_engine::ltypes::cf_mul(&p0, &j.c0);
-            let inv_p0_c0 = rustudio_engine::ltypes::cf_inv(&p0_c0);
-            let transform = rustudio_engine::ltypes::cf_mul(
-                &rustudio_engine::ltypes::cf_mul(&inv_p0_c0, &p1),
+            let p0_c0 = lloyd_engine::ltypes::cf_mul(&p0, &j.c0);
+            let inv_p0_c0 = lloyd_engine::ltypes::cf_inv(&p0_c0);
+            let transform = lloyd_engine::ltypes::cf_mul(
+                &lloyd_engine::ltypes::cf_mul(&inv_p0_c0, &p1),
                 &j.c1,
             );
             self.write_joint_pose_inner(clip_r, t, &p1_name, transform, false);
@@ -3357,7 +3357,7 @@ impl Editor {
         });
     }
 
-    fn current_account_session(&self) -> Option<rustudio_account::session::Session> {
+    fn current_account_session(&self) -> Option<lloyd_account::session::Session> {
         if std::env::var_os("RUSTUDIO_NO_SESSION").is_some() {
             return None;
         }
@@ -3413,9 +3413,9 @@ impl Editor {
         let filename = format!("{safe_name}.rbxm");
 
         std::thread::spawn(move || {
-            let api = rustudio_account::cloud::CloudApi::new(
+            let api = lloyd_account::cloud::CloudApi::new(
                 session,
-                rustudio_account::cloud::Endpoints::default(),
+                lloyd_account::cloud::Endpoints::default(),
                 None,
             );
             let res = api
@@ -3451,11 +3451,11 @@ impl Editor {
                 s.download_asset(id, None)
                     .map_err(|e| e.to_string())
                     .or_else(|_| {
-                        rustudio_core::assets::content_blocking(&format!("rbxassetid://{id}"))
+                        lloyd_core::assets::content_blocking(&format!("rbxassetid://{id}"))
                             .map(|b| (*b).clone())
                     })
             } else {
-                rustudio_core::assets::content_blocking(&format!("rbxassetid://{id}"))
+                lloyd_core::assets::content_blocking(&format!("rbxassetid://{id}"))
                     .map(|b| (*b).clone())
             };
             let _ = tx.send(res.map(|bytes| (id, bytes)));
@@ -7045,7 +7045,7 @@ impl Editor {
 
         for d in self.game.doc.dom.descendants_of(tr) {
             let c = d.class.as_str();
-            if rustudio_core::doc::is_a(c, "BasePart") {
+            if lloyd_core::doc::is_a(c, "BasePart") {
                 part_count += 1;
                 let xf = part_cframe(&self.game.doc, d.referent());
                 let sz = match self.game.doc.prop(d.referent(), "Size") {
@@ -7221,7 +7221,7 @@ impl Editor {
             .resizable(false)
             .default_width(360.0)
             .show(ctx, |ui| {
-            if !rustudio_core::studio_content::builtin_plugins_installed() {
+            if !lloyd_core::studio_content::builtin_plugins_installed() {
                 egui::Frame::new()
                     .fill(anim_pal().card)
                     .corner_radius(4.0)
@@ -7235,7 +7235,7 @@ impl Editor {
                             );
                             if ui.small_button("Download Official").clicked() {
                                 self.ui.anim.plugin_popup_dismissed = false;
-                                rustudio_core::studio_content::retry_background_install();
+                                lloyd_core::studio_content::retry_background_install();
                             }
                         });
                     });
@@ -7315,7 +7315,7 @@ impl Editor {
 
 impl Editor {
     fn builtin_plugins_download_popup_ui(&mut self, ctx: &egui::Context) {
-        use rustudio_core::studio_content::{self, DownloadUiStatus};
+        use lloyd_core::studio_content::{self, DownloadUiStatus};
         if self.ui.anim.plugin_popup_dismissed {
             return;
         }

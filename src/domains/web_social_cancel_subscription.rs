@@ -6,7 +6,7 @@ pub fn install(lua:&Lua)->mlua::Result<()> {
     ctx.set("server",lua.create_function(|lua,()|Ok(world(lua)?.side==Side::Server))?)?;
     ctx.set("peer",lua.create_function(|lua,()|Ok(world(lua)?.has_peer))?)?;
     ctx.set("begin",lua.create_function(|lua,(user,id):(u64,String)| {
-        http::background(lua,move |session,scope|rustudio_account::web_social::Read::SubscriptionDetails{user,subscription:id}.fetch_in(&session,&scope).map_err(|e|e.to_string()))
+        http::background(lua,move |session,scope|lloyd_account::web_social::Read::SubscriptionDetails{user,subscription:id}.fetch_in(&session,&scope).map_err(|e|e.to_string()))
     })?)?;
     ctx.set("poll",lua.globals().get::<mlua::Function>("__ws_poll")?)?;
     ctx.set("fire",lua.create_function(|lua,(service,id):(Value,String)| {

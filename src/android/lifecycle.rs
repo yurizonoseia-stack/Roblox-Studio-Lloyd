@@ -133,7 +133,7 @@ pub fn on_java_lifecycle(state: i32) {
             super::sensors::set_backgrounded(true);
             if state == 2 || !was {
                 super::perf_hint::stop();
-                rustudio_core::heap::trim();
+                lloyd_core::heap::trim();
             }
         }
         3 => {
@@ -154,7 +154,7 @@ pub fn take_trim_level() -> Option<i32> {
 pub fn on_trim_memory(level: i32) {
     if level >= 10 {
         TRIM_LEVEL.fetch_max(level, Ordering::SeqCst);
-        rustudio_core::heap::trim();
+        lloyd_core::heap::trim();
     }
     if level >= 20 {
         LOW_MEMORY.store(true, Ordering::SeqCst);
@@ -186,7 +186,7 @@ unsafe extern "C" fn on_destroy(activity: *mut ndk_sys::ANativeActivity) {
     // (App::save) and a fresh process serves the next launch.
     log::warn!("the editor's loop didn't end in {GRACE:?}: leaving the process cleanly");
     crate::crash::begin_shutdown();
-    rustudio_core::crash::begin_shutdown();
+    lloyd_core::crash::begin_shutdown();
     unsafe { libc::_exit(0) };
 }
 

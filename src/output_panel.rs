@@ -19,7 +19,7 @@
 use egui::{Color32, FontId, RichText, Sense, Vec2};
 
 use crate::app::{Editor, Level, LogLine};
-use rustudio_engine::runtime::{error_origin, STACK_MARK};
+use lloyd_engine::runtime::{error_origin, STACK_MARK};
 
 #[allow(dead_code)]
 pub const PRINT: Color32 = Color32::from_rgb(188, 190, 200);
@@ -522,7 +522,7 @@ pub fn line_job(st: &OutputState, l: &LogLine, s: &Shown) -> egui::text::LayoutJ
 
 impl Editor {
     pub fn output_ui(&mut self, ui: &mut egui::Ui) {
-        let _p = rustudio_core::bench::scope("output_build");
+        let _p = lloyd_core::bench::scope("output_build");
         self.ui_rects.insert("output.panel", ui.max_rect());
         self.flush_output_changes();
         let pal = crate::studio_ui::theme::current();
@@ -589,7 +589,7 @@ impl Editor {
                         let more = ui
                             .add(egui::Button::new(String::default()).min_size(Vec2::new(24.0, 20.0)))
                             .on_hover_text("Output Settings");
-                        rustudio_engine::ti::paint(ui.painter(), more.rect.shrink(2.0), "settings", pal.text);
+                        lloyd_engine::ti::paint(ui.painter(), more.rect.shrink(2.0), "settings", pal.text);
                         egui::Popup::menu(&more)
                             .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
                             .show(|ui| {
@@ -614,7 +614,7 @@ impl Editor {
                                         crate::studio_settings::Val::Bool(clear),
                                     );
                                 }
-                                if let Some(path) = rustudio_core::diagnostics::path() {
+                                if let Some(path) = lloyd_core::diagnostics::path() {
                                     if ui.button("Copy Diagnostic Log Path").clicked() {
                                         ui.ctx().copy_text(path.display().to_string());
                                     }
@@ -623,7 +623,7 @@ impl Editor {
                         let clear = ui
                             .add(egui::Button::new(String::default()).min_size(Vec2::new(24.0, 20.0)))
                             .on_hover_text("Clear Output");
-                        rustudio_engine::ti::paint(ui.painter(), clear.rect.shrink(2.0), "trash", pal.text);
+                        lloyd_engine::ti::paint(ui.painter(), clear.rect.shrink(2.0), "trash", pal.text);
                         if clear.clicked() {
                             cleared = true;
                         }
@@ -1063,7 +1063,7 @@ mod tests {
                 line(Level::Warn, "[Server] third warning  —  ServerScriptService.C:3"),
             ];
             let ctx = egui::Context::default();
-            rustudio_engine::ti::install(&ctx);
+            lloyd_engine::ti::install(&ctx);
             let mut v = View { ctx, t: 0.0, st: OutputState::default(), log, copied: None };
             v.frame(vec![]);
             v.frame(vec![]);

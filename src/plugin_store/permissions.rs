@@ -153,7 +153,7 @@ impl Permissions {
 
     /// Seeds from the account's rows (installed plugins): rows rustudio has
     /// no answer for yet are taken.
-    pub fn merge_cloud(&mut self, rows: &[rustudio_account::plugins::CloudPermission]) {
+    pub fn merge_cloud(&mut self, rows: &[lloyd_account::plugins::CloudPermission]) {
         let mut changed = false;
         for r in rows {
             let e = self.plugins.entry(super::cloud_id(r.plugin_id)).or_default();
@@ -253,7 +253,7 @@ mod tests {
         let mut q = Permissions::load(f);
         assert_eq!(q.request_http("cloud_1", "One", "a.com"), Access::Allowed);
         assert_eq!(q.request_script_injection("user_x.lua", "x"), Access::Denied);
-        q.merge_cloud(&[rustudio_account::plugins::CloudPermission { plugin_id: 1, kind: "ScriptInjection".into(), allowed: true, domain: None }]);
+        q.merge_cloud(&[lloyd_account::plugins::CloudPermission { plugin_id: 1, kind: "ScriptInjection".into(), allowed: true, domain: None }]);
         assert_eq!(q.script_injection("cloud_1"), Some(true));
         q.forget("cloud_1");
         assert_eq!(q.http("cloud_1", "a.com"), None);

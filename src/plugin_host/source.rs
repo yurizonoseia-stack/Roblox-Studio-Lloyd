@@ -19,7 +19,7 @@ use std::sync::Arc;
 
 use rbx_dom_weak::types::Ref;
 use rbx_dom_weak::{InstanceBuilder, WeakDom};
-use rustudio_core::core_scripts::Bytecode;
+use lloyd_core::core_scripts::Bytecode;
 
 /// A decoded plugin model: its instance tree plus any ProtectedString Luau
 /// bytecode extracted from `Source` properties (built-in plugins ship compiled
@@ -118,7 +118,7 @@ impl PluginSource {
 /// Decodes a Studio built-in plugin `.rbxm` (ProtectedString Luau bytecode
 /// sources, embedded HASH / SIGN signature chunks stripped).
 pub fn read_builtin_file(path: &Path) -> Result<PluginModel, String> {
-    let patch = rustudio_core::core_scripts::read(path)?;
+    let patch = lloyd_core::core_scripts::read(path)?;
     Ok(PluginModel {
         dom: Arc::new(patch.dom),
         bytecode: Arc::new(patch.bytecode),
@@ -176,7 +176,7 @@ pub fn read_file(path: &Path) -> Result<WeakDom, String> {
             dom.insert(root, InstanceBuilder::new("Script").with_name("Script").with_property("Source", src));
             Ok(dom)
         }
-        "rbxm" | "rbxmx" => rustudio_core::doc::Document::decode(&bytes).map_err(|e| format!("{}: {e}", path.display())),
+        "rbxm" | "rbxmx" => lloyd_core::doc::Document::decode(&bytes).map_err(|e| format!("{}: {e}", path.display())),
         _ => Err(format!("{}: not a plugin file (.lua, .luau, .rbxm or .rbxmx)", path.display())),
     }
 }

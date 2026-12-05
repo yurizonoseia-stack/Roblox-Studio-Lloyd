@@ -655,7 +655,7 @@ pub fn before_frame(ctx: &egui::Context, raw: &mut egui::RawInput) {
                 _ => {}
             },
             ImeOp::HardwareMouseDetected(active) => {
-                rustudio_engine::touch_input::set_captured_hardware_mouse(active);
+                lloyd_engine::touch_input::set_captured_hardware_mouse(active);
                 let mut vm = VIRTUAL_MOUSE.lock().unwrap_or_else(|e| e.into_inner());
                 vm.active = active;
                 if !active {
@@ -775,8 +775,8 @@ pub fn before_frame(ctx: &egui::Context, raw: &mut egui::RawInput) {
                 const BUTTON_SECONDARY: i32 = 2;
                 const BUTTON_TERTIARY: i32 = 4;
 
-                if !is_soft && !rustudio_engine::touch_input::captured_hardware_mouse() {
-                    rustudio_engine::touch_input::set_captured_hardware_mouse(true);
+                if !is_soft && !lloyd_engine::touch_input::captured_hardware_mouse() {
+                    lloyd_engine::touch_input::set_captured_hardware_mouse(true);
                 }
 
                 let ppp = ctx.pixels_per_point().max(0.5);

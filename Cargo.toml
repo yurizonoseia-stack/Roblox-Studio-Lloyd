@@ -1,7 +1,7 @@
 [workspace]
 # The root package is a member by itself (Cargo adds it); listing it as "."
 # as well makes xbuild refuse the workspace ("Did not expect a [workspace]").
-members = ["crates/rustudio-profiler-ui", "crates/rustudio-core", "crates/rustudio-physics", "crates/rustudio-render", "crates/rustudio-engine", "crates/rustudio-player", "crates/rustudio-account", "crates/rustudio-net", "crates/lloyd-android"]
+members = ["crates/lloyd-profiler-ui", "crates/lloyd-core", "crates/lloyd-physics", "crates/lloyd-render", "crates/lloyd-engine", "crates/lloyd-player", "crates/lloyd-account", "crates/lloyd-net", "crates/lloyd-android"]
 resolver = "2"
 
 [workspace.package]
@@ -10,36 +10,36 @@ license = "GPL-3.0-or-later"
 version = "1.1.0"
 
 [package]
-name = "rustudio"
+name = "lloyd"
 description = "A native game editor for Roblox place and model files"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-default-run = "rustudio"
+default-run = "lloyd"
 
 # The app is a library (src/lib.rs) with two front ends: the desktop binary
 # (src/main.rs) and the Android cdylib (crates/lloyd-android), which is
 # what xbuild packages into the APK. No doctests: the `///` comments quote
 # Luau and shell, not Rust.
 [lib]
-name = "rustudio"
+name = "lloyd"
 path = "src/lib.rs"
 doctest = false
 
 [[bin]]
-name = "rustudio"
+name = "lloyd"
 path = "src/main.rs"
 
 [dependencies]
 log = "0.4"
-rustudio-account = { path = "crates/rustudio-account" }
-rustudio-core = { path = "crates/rustudio-core" }
-rustudio-physics = { path = "crates/rustudio-physics" }
-rustudio-render = { path = "crates/rustudio-render" }
-rustudio-engine = { path = "crates/rustudio-engine" }
-rustudio-player = { path = "crates/rustudio-player" }
-rustudio-profiler-ui = { path = "crates/rustudio-profiler-ui" }
-rustudio-net = { path = "crates/rustudio-net" }
+lloyd-account = { path = "crates/lloyd-account" }
+lloyd-core = { path = "crates/lloyd-core" }
+lloyd-physics = { path = "crates/lloyd-physics" }
+lloyd-render = { path = "crates/lloyd-render" }
+lloyd-engine = { path = "crates/lloyd-engine" }
+lloyd-player = { path = "crates/lloyd-player" }
+lloyd-profiler-ui = { path = "crates/lloyd-profiler-ui" }
+lloyd-net = { path = "crates/lloyd-net" }
 libc = "0.2"
 eframe = { version = "0.36", default-features = false, features = ["wgpu", "wayland", "x11", "default_fonts", "links"] }
 winit = { version = "0.30", default-features = false }
@@ -71,7 +71,7 @@ rustc-hash = "2"
 ureq = "3"
 # HttpService:CreateWebStreamClient (WebSocket type). Mozilla's roots too:
 # Android's CA store is one rustls-native-certs can't read (as
-# crates/rustudio-account), which would leave wss:// with no roots.
+# crates/lloyd-account), which would leave wss:// with no roots.
 tungstenite = { version = "0.30", features = ["rustls-tls-native-roots", "rustls-tls-webpki-roots"] }
 zstd = "0.13"
 sha2 = "0.10"

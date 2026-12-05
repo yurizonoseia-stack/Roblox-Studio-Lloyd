@@ -61,13 +61,13 @@ use serde::{Deserialize, Serialize};
 
 use crate::app::{Editor, Tab};
 use crate::game::Game;
-use rustudio_core::doc::Document;
-use rustudio_engine::gui::{Gui, GuiBox, GuiEvent, Roots};
+use lloyd_core::doc::Document;
+use lloyd_engine::gui::{Gui, GuiBox, GuiEvent, Roots};
 
 use super::ui_ribbon::Where;
 use super::{PluginId, UiKind};
 use crate::plugin_host::api::widgets as W;
-use rustudio_engine::runtime::Side;
+use lloyd_engine::runtime::Side;
 
 pub const KEY_PREFIX: &str = "plugin:";
 
@@ -445,7 +445,7 @@ pub struct PluginUi {
     /// workspace.CurrentCamera as last written from the editor's view
     /// (CFrame, Focus position, FieldOfView): a plugin's write since moves
     /// the view.
-    cam_sent: Option<(rustudio_core::math::Xform, glam::Vec3, f32)>,
+    cam_sent: Option<(lloyd_core::math::Xform, glam::Vec3, f32)>,
     /// `--action plugin-widget:…:shot:FILE`: (widget key, file) waiting for
     /// the frame's picture.
     shots: Vec<(String, PathBuf)>,
@@ -525,7 +525,7 @@ impl PluginUi {
     pub fn collect_vf_requests(
         &self,
         doc: &Document,
-        out: &mut HashMap<Ref, rustudio_render::render::vf::Request>,
+        out: &mut HashMap<Ref, lloyd_render::render::vf::Request>,
     ) {
         out.extend(self.core.vf_requests(doc));
         for s in &self.slots {
@@ -762,7 +762,7 @@ impl Editor {
             let doc: *mut Document = edit_doc(self);
             // SAFETY: as in plugin_widget_ui.
             let doc = unsafe { &mut *doc };
-            let marks = doc.marks_for(rustudio_core::doc::Reader::PluginGui);
+            let marks = doc.marks_for(lloyd_core::doc::Reader::PluginGui);
             self.plugin_ui.core.input_inset = Some(0.0);
             self.plugin_ui.core.sync_plugin(doc, &marks);
             return;
@@ -887,7 +887,7 @@ impl Editor {
             // SAFETY: the document stays put while this runs (the editor's
             // own, or one Play holds; nothing here moves either).
             let doc = unsafe { &mut *doc };
-            let marks = doc.marks_for(rustudio_core::doc::Reader::PluginGui);
+            let marks = doc.marks_for(lloyd_core::doc::Reader::PluginGui);
             for (i, s) in self.plugin_ui.slots.iter_mut().enumerate() {
                 if s.at != at {
                     continue;
@@ -906,7 +906,7 @@ impl Editor {
                     if s.synced_visible {
                         s.gui.sync_widget(doc, &marks);
                     } else {
-                        s.gui.sync_widget(doc, &rustudio_core::doc::Marks::All);
+                        s.gui.sync_widget(doc, &lloyd_core::doc::Marks::All);
                         s.synced_visible = true;
                     }
                 } else {
@@ -1075,7 +1075,7 @@ impl Editor {
         let painter = ui.painter_at(rect);
         let doc_dir = self.game.doc.path.as_ref().and_then(|p| p.parent()).map(|p| p.to_path_buf());
         let at = self.plugin_ui.slots[n].at;
-        let _ch = rustudio_engine::gui::share_channel(channel(at));
+        let _ch = lloyd_engine::gui::share_channel(channel(at));
         let state = self.plugin_ui.slots[n].state.clone();
         // Explorer instances dragged over the widget (see explorer_drag_widget).
         let xd = crate::explorer::explorer_drag_active(&ctx);
@@ -1122,7 +1122,7 @@ impl Editor {
         slot.gui.draw(
             &ctx,
             &painter,
-            rustudio_engine::gui::DrawIn {
+            lloyd_engine::gui::DrawIn {
                 render_state: render_state.as_ref(),
                 doc,
                 cam,
@@ -1199,7 +1199,7 @@ impl Editor {
             return false;
         }
         reg().view = [rect.width(), rect.height()];
-        let _ch = rustudio_engine::gui::share_channel(1);
+        let _ch = lloyd_engine::gui::share_channel(1);
         let doc_dir = self.game.doc.path.as_ref().and_then(|p| p.parent()).map(|p| p.to_path_buf());
         // (a Toolbox card dragged in and inserted: the plugin drags it, so
         // its mouse follows the pointer though egui's drag owns it)
@@ -1246,7 +1246,7 @@ impl Editor {
             // Preserve tap coordinates/ray for the 1-frame deferred Button1Up
             // after a quick touchscreen tap so PluginMouse/UIS still see the hit.
             let prev = self.plugin_ui.view;
-            let ray = rustudio_core::math::Ray { origin: prev.ray.0, dir: prev.ray.1 };
+            let ray = lloyd_core::math::Ray { origin: prev.ray.0, dir: prev.ray.1 };
             let hit = if ray.dir.length_squared() > 1e-8 {
                 self.plugin_pick(&ray).map(|(t, d)| (t, ray.at(d)))
             } else {
@@ -1271,7 +1271,7 @@ impl Editor {
                 plugin_ui.core.draw(
                     ctx,
                     painter,
-                    rustudio_engine::gui::DrawIn {
+                    lloyd_engine::gui::DrawIn {
                         render_state: render_state.as_ref(),
                         doc,
                         cam,
@@ -1308,7 +1308,7 @@ impl Editor {
         // The active plugin's PluginMouse (F57: not over interactive CoreGui GUI).
         let active = self.plugins.active_plugin().is_some();
         let (adorn_hot, adorn_handles) = {
-            let s = rustudio_engine::gui::share();
+            let s = lloyd_engine::gui::share();
             (s.adorn_hot, s.adorn_handles)
         };
         let mut took = gui_took
@@ -1699,7 +1699,7 @@ impl Editor {
         let cam_now = (self.game.play.is_none()).then(|| {
             let c = &self.game.cam;
             let rot = glam::Mat3::from_cols(c.right(), c.up(), -c.forward());
-            (rustudio_core::math::Xform { pos: c.pos, rot }, c.focus, c.fov_deg)
+            (lloyd_core::math::Xform { pos: c.pos, rot }, c.focus, c.fov_deg)
         });
         let cam_sent = self.plugin_ui.cam_sent;
         let dt = self.plugin_ui.dt;
@@ -1717,7 +1717,7 @@ impl Editor {
         }
     }
 
-    pub(super) fn finish_plugin_ui_flush(&mut self, cam_sent: Option<(rustudio_core::math::Xform, glam::Vec3, f32)>) {
+    pub(super) fn finish_plugin_ui_flush(&mut self, cam_sent: Option<(lloyd_core::math::Xform, glam::Vec3, f32)>) {
         self.plugin_ui.cam_sent = cam_sent;
         if self.game.play.is_some() {
             self.plugin_play_flush();
@@ -1761,18 +1761,18 @@ impl Editor {
                 set.extend(layout.keys().copied());
             }
             self.game.queue_play_side(side, move |rt, _, _| {
-                let _ch = rustudio_engine::gui::share_channel(channel(at));
+                let _ch = lloyd_engine::gui::share_channel(channel(at));
                 let lua = &rt.lua;
                 if changed {
-                    if let Ok(mut w) = rustudio_engine::runtime::world(lua) {
+                    if let Ok(mut w) = lloyd_engine::runtime::world(lua) {
                         for k in old.keys().filter(|k| !layout.contains_key(k)) {
                             w.input.gui_layout.remove(k);
                         }
                         w.input.gui_layout.extend(layout.iter().map(|(k, v)| (*k, *v)));
                     }
-                    let _ = rustudio_engine::runtime::ext::fire_layout_changes(lua);
+                    let _ = lloyd_engine::runtime::ext::fire_layout_changes(lua);
                 }
-                let gui_service = rustudio_engine::runtime::world(lua).ok().and_then(|w| {
+                let gui_service = lloyd_engine::runtime::world(lua).ok().and_then(|w| {
                     let d = w.d();
                     d.find_child(d.dom.root_ref(), "GuiService")
                 });
@@ -1813,16 +1813,16 @@ pub(super) struct PluginUiFlush {
     view: ViewIn,
     active_mouse: Option<Ref>,
     keys: Option<HashSet<String>>,
-    cam_now: Option<(rustudio_core::math::Xform, glam::Vec3, f32)>,
-    pub(super) cam_sent: Option<(rustudio_core::math::Xform, glam::Vec3, f32)>,
+    cam_now: Option<(lloyd_core::math::Xform, glam::Vec3, f32)>,
+    pub(super) cam_sent: Option<(lloyd_core::math::Xform, glam::Vec3, f32)>,
     dt: f32,
     vp_rect: Option<Rect>,
 }
 
 pub(super) fn apply_plugin_ui_flush(
-    rt: &rustudio_engine::runtime::Runtime,
+    rt: &lloyd_engine::runtime::Runtime,
     flush: PluginUiFlush,
-    cam_sent: &mut Option<(rustudio_core::math::Xform, glam::Vec3, f32)>,
+    cam_sent: &mut Option<(lloyd_core::math::Xform, glam::Vec3, f32)>,
 ) {
     let lua = &rt.lua;
     let layout_changed = flush.layout.is_some();
@@ -1832,7 +1832,7 @@ pub(super) fn apply_plugin_ui_flush(
     let mut mouse_changed = false;
     let mut view_size_changed = false;
     let hit_rot = crate::plugin_host::api::mouse::ray_look_rot(view.ray.1);
-    if let Ok(mut w) = rustudio_engine::runtime::world(lua) {
+    if let Ok(mut w) = lloyd_engine::runtime::world(lua) {
         if let Some(rect) = view.rect.or(flush.vp_rect) {
             let next_vs = [rect.width(), rect.height()];
             view_size_changed = w.input.view_size != next_vs;
@@ -1843,12 +1843,12 @@ pub(super) fn apply_plugin_ui_flush(
         w.input.mouse_xy = next_xy;
         w.input.mouse_ray = view.ray;
         w.input.mouse_target = view.hit.map(|h| h.0);
-        w.input.mouse_hit = view.hit.map(|h| rustudio_core::math::Xform {
+        w.input.mouse_hit = view.hit.map(|h| lloyd_core::math::Xform {
             pos: h.1,
             rot: hit_rot,
         });
         if view.hit.is_none() && view.xy.is_some() {
-            w.input.mouse_hit = Some(rustudio_core::math::Xform {
+            w.input.mouse_hit = Some(lloyd_core::math::Xform {
                 pos: view.ray.0 + view.ray.1 * 10000.0,
                 rot: hit_rot,
             });
@@ -1862,7 +1862,7 @@ pub(super) fn apply_plugin_ui_flush(
     }
     crate::plugin_host::api::mouse::set_pointer_in_view(lua, view.xy.is_some());
     if let Some(now) = flush.cam_now {
-        let dom_stale = rustudio_engine::runtime::world(lua)
+        let dom_stale = lloyd_engine::runtime::world(lua)
             .ok()
             .and_then(|w| read_camera(w.d()))
             .is_none_or(|dom_cam| !same_cam(&dom_cam, &now));
@@ -1872,10 +1872,10 @@ pub(super) fn apply_plugin_ui_flush(
         }
     }
     if layout_changed || view_size_changed {
-        let _ = rustudio_engine::runtime::ext::fire_layout_changes(lua);
+        let _ = lloyd_engine::runtime::ext::fire_layout_changes(lua);
     }
     if had_queue {
-        let gui_service = rustudio_engine::runtime::world(lua).ok().and_then(|w| {
+        let gui_service = lloyd_engine::runtime::world(lua).ok().and_then(|w| {
             let d = w.d();
             d.find_child(d.dom.root_ref(), "GuiService")
         });
@@ -1895,14 +1895,14 @@ fn camera_of(d: &Document) -> Option<Ref> {
     }
 }
 
-fn read_camera(d: &Document) -> Option<(rustudio_core::math::Xform, glam::Vec3, f32)> {
+fn read_camera(d: &Document) -> Option<(lloyd_core::math::Xform, glam::Vec3, f32)> {
     let c = camera_of(d)?;
     let xf = match d.prop(c, "CFrame")? {
-        Variant::CFrame(cf) => rustudio_core::math::Xform::from_cframe(&cf),
+        Variant::CFrame(cf) => lloyd_core::math::Xform::from_cframe(&cf),
         _ => return None,
     };
     let focus = match d.prop(c, "Focus") {
-        Some(Variant::CFrame(f)) => rustudio_core::math::v3(f.position),
+        Some(Variant::CFrame(f)) => lloyd_core::math::v3(f.position),
         _ => xf.pos - xf.rot.z_axis * 20.0,
     };
     let fov = match d.prop(c, "FieldOfView") {
@@ -1913,7 +1913,7 @@ fn read_camera(d: &Document) -> Option<(rustudio_core::math::Xform, glam::Vec3, 
     Some((xf, focus, fov))
 }
 
-fn same_cam(a: &(rustudio_core::math::Xform, glam::Vec3, f32), b: &(rustudio_core::math::Xform, glam::Vec3, f32)) -> bool {
+fn same_cam(a: &(lloyd_core::math::Xform, glam::Vec3, f32), b: &(lloyd_core::math::Xform, glam::Vec3, f32)) -> bool {
     a.0.pos.distance(b.0.pos) < 1e-3
         && (a.0.rot.x_axis - b.0.rot.x_axis).length() < 1e-4
         && (a.0.rot.y_axis - b.0.rot.y_axis).length() < 1e-4
@@ -1923,11 +1923,11 @@ fn same_cam(a: &(rustudio_core::math::Xform, glam::Vec3, f32), b: &(rustudio_cor
 
 /// The editor's view into the edit VM's Camera (its properties change as
 /// when Studio's camera moves: Changed fires; the place stays saved).
-fn write_camera(rt: &rustudio_engine::runtime::Runtime, now: &(rustudio_core::math::Xform, glam::Vec3, f32)) {
-    let Ok(mut w) = rustudio_engine::runtime::world(&rt.lua) else { return };
+fn write_camera(rt: &lloyd_engine::runtime::Runtime, now: &(lloyd_core::math::Xform, glam::Vec3, f32)) {
+    let Ok(mut w) = lloyd_engine::runtime::world(&rt.lua) else { return };
     let Some(c) = camera_of(w.d()) else { return };
     let old = read_camera(w.d());
-    let focus = rustudio_core::math::Xform {
+    let focus = lloyd_core::math::Xform {
         pos: now.1,
         rot: glam::Mat3::IDENTITY,
     };
@@ -1959,7 +1959,7 @@ fn write_camera(rt: &rustudio_engine::runtime::Runtime, now: &(rustudio_core::ma
 }
 
 /// Fires queued input in the entered edit VM, in order.
-fn fire_inputs(rt: &rustudio_engine::runtime::Runtime, queue: Vec<In>, active_mouse: Option<Ref>, gui_service: Option<Ref>) {
+fn fire_inputs(rt: &lloyd_engine::runtime::Runtime, queue: Vec<In>, active_mouse: Option<Ref>, gui_service: Option<Ref>) {
     let lua = &rt.lua;
     for ev in queue {
         match ev {
@@ -2016,7 +2016,7 @@ fn fire_inputs(rt: &rustudio_engine::runtime::Runtime, queue: Vec<In>, active_mo
                     };
                     let list = lua.create_table().and_then(|t| {
                         for r in &alive {
-                            t.push(rustudio_engine::runtime::inst_value(lua, *r)?)?;
+                            t.push(lloyd_engine::runtime::inst_value(lua, *r)?)?;
                         }
                         Ok(t)
                     });
@@ -2189,7 +2189,7 @@ impl Editor {
     /// The nearest part (or Workspace.Terrain) along a ray, locked ones too
     /// (Mouse.Target: Studio reports the locked Baseplate, F57), skipping
     /// `Mouse.TargetFilter` and its descendants.
-    fn plugin_pick(&self, ray: &rustudio_core::math::Ray) -> Option<(Ref, f32)> {
+    fn plugin_pick(&self, ray: &lloyd_core::math::Ray) -> Option<(Ref, f32)> {
         let filter = self.plugins.edit_mouse_target_filter();
         let mut best: Option<(f32, Ref)> = None;
         for (sp, b) in self.game.scene.parts.iter().zip(&self.game.scene.bounds) {
@@ -2243,12 +2243,12 @@ impl Editor {
         if self.ui.show_gui && self.plugin_ui.core.pointer_over_sink() {
             return true;
         }
-        if rustudio_engine::gui::share().adorn_hot {
+        if lloyd_engine::gui::share().adorn_hot {
             return true;
         }
         {
-            let _ch = rustudio_engine::gui::share_channel(1);
-            if rustudio_engine::gui::share().adorn_hot {
+            let _ch = lloyd_engine::gui::share_channel(1);
+            if lloyd_engine::gui::share().adorn_hot {
                 return true;
             }
         }
@@ -2292,27 +2292,27 @@ impl Editor {
                         });
                         if let Some(tr) = target_ref {
                             if let Some(Variant::CFrame(cf)) = doc.prop(tr, "CFrame") {
-                                let ad_xf = rustudio_core::math::Xform::from_cframe(&cf);
+                                let ad_xf = lloyd_core::math::Xform::from_cframe(&cf);
                                 let ad_size = match doc.prop(tr, "Size") {
-                                    Some(Variant::Vector3(v)) => rustudio_core::math::v3(v),
+                                    Some(Variant::Vector3(v)) => lloyd_core::math::v3(v),
                                     _ => glam::Vec3::ZERO,
                                 };
                                 let rel = match doc.prop(r, "SizeRelativeOffset") {
-                                    Some(Variant::Vector3(v)) => rustudio_core::math::v3(v),
+                                    Some(Variant::Vector3(v)) => lloyd_core::math::v3(v),
                                     _ => glam::Vec3::ZERO,
                                 };
                                 let local = match doc.prop(r, "CFrame") {
-                                    Some(Variant::CFrame(lcf)) => rustudio_core::math::Xform::from_cframe(&lcf),
-                                    _ => rustudio_core::math::Xform {
+                                    Some(Variant::CFrame(lcf)) => lloyd_core::math::Xform::from_cframe(&lcf),
+                                    _ => lloyd_core::math::Xform {
                                         pos: glam::Vec3::ZERO,
                                         rot: glam::Mat3::IDENTITY,
                                     },
                                 };
-                                let off_xf = rustudio_core::math::Xform {
+                                let off_xf = lloyd_core::math::Xform {
                                     pos: ad_xf.apply(ad_size * rel * 0.5),
                                     rot: ad_xf.rot,
                                 };
-                                let base = rustudio_core::math::Xform {
+                                let base = lloyd_core::math::Xform {
                                     pos: off_xf.apply(local.pos),
                                     rot: off_xf.rot * local.rot,
                                 };
@@ -2363,7 +2363,7 @@ impl Editor {
                                     }
                                     "BoxHandleAdornment" => {
                                         let sz = match doc.prop(r, "Size") {
-                                            Some(Variant::Vector3(v)) => rustudio_core::math::v3(v) * 0.5,
+                                            Some(Variant::Vector3(v)) => lloyd_core::math::v3(v) * 0.5,
                                             _ => glam::Vec3::splat(0.5),
                                         };
                                         seg_hit(
@@ -2662,7 +2662,7 @@ impl Editor {
                 .show(ctx, |ui| {
                     let mut child = ui.new_child(egui::UiBuilder::new().max_rect(rect));
                     child.set_clip_rect(rect);
-                    child.painter().rect_filled(rect, 0.0, rustudio_engine::theme::BG);
+                    child.painter().rect_filled(rect, 0.0, lloyd_engine::theme::BG);
                     self.plugin_widget_ui(&mut child, i as u32);
                 });
         }

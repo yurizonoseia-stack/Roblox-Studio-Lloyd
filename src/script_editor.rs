@@ -12,7 +12,7 @@ use rbx_dom_weak::types::{Ref, Variant};
 
 use crate::app::Editor;
 use crate::icons;
-use rustudio_engine::runtime;
+use lloyd_engine::runtime;
 
 const KEYWORDS: &[&str] = &[
     "and", "break", "const", "continue", "do", "else", "elseif", "end", "false", "for",
@@ -224,7 +224,7 @@ fn scrape_dynamic_identifiers(src: &str) -> Vec<String> {
 fn build_completions_with_doc(
     src: &str,
     cursor: usize,
-    doc: Option<&rustudio_core::doc::Document>,
+    doc: Option<&lloyd_core::doc::Document>,
     script_ref: Option<Ref>,
     plugin_items: &[(String, String)],
 ) -> Option<(AcContext, Vec<AcItem>)> {
@@ -1332,7 +1332,7 @@ impl Editor {
                 }
                 None => {
                     let color = pal.success;
-                    ui.label(rustudio_engine::ti::text("check", 12.0).color(color));
+                    ui.label(lloyd_engine::ti::text("check", 12.0).color(color));
                     ui.label(RichText::new("no syntax errors").small().color(color));
                 }
             }
@@ -2394,14 +2394,14 @@ impl Editor {
         }
 
         let script_path = crate::mcp::tree::path(&self.game.doc, r);
-        let script_bps = rustudio_engine::debugger::breakpoints_for(&script_path);
-        let pause_snap = rustudio_engine::debugger::pause_snapshot();
+        let script_bps = lloyd_engine::debugger::breakpoints_for(&script_path);
+        let pause_snap = lloyd_engine::debugger::pause_snapshot();
         let paused_line_here = pause_snap
             .as_ref()
-            .filter(|snap| rustudio_engine::debugger::source_matches(&snap.source, &script_path))
+            .filter(|snap| lloyd_engine::debugger::source_matches(&snap.source, &script_path))
             .map(|snap| snap.line);
         let is_playing_now = self.game.is_playing();
-        if pause_snap.is_some() || (is_playing_now && rustudio_engine::debugger::has_any_breakpoints()) {
+        if pause_snap.is_some() || (is_playing_now && lloyd_engine::debugger::has_any_breakpoints()) {
             ui.horizontal_wrapped(|ui| {
                 if let Some(ref snap) = pause_snap {
                     ui.label(
@@ -2411,16 +2411,16 @@ impl Editor {
                             .color(pal.warning),
                     );
                     if ui.small_button("▶ Continue").clicked() {
-                        rustudio_engine::debugger::resume(rustudio_engine::debugger::StepAction::Continue);
+                        lloyd_engine::debugger::resume(lloyd_engine::debugger::StepAction::Continue);
                     }
                     if ui.small_button("⤵ Step Over").clicked() {
-                        rustudio_engine::debugger::resume(rustudio_engine::debugger::StepAction::StepOver);
+                        lloyd_engine::debugger::resume(lloyd_engine::debugger::StepAction::StepOver);
                     }
                     if ui.small_button("↓ Step Into").clicked() {
-                        rustudio_engine::debugger::resume(rustudio_engine::debugger::StepAction::StepInto);
+                        lloyd_engine::debugger::resume(lloyd_engine::debugger::StepAction::StepInto);
                     }
                     if ui.small_button("↑ Step Out").clicked() {
-                        rustudio_engine::debugger::resume(rustudio_engine::debugger::StepAction::StepOut);
+                        lloyd_engine::debugger::resume(lloyd_engine::debugger::StepAction::StepOut);
                     }
                     if !snap.locals.is_empty() {
                         let summary: String = snap
@@ -2439,7 +2439,7 @@ impl Editor {
                             .color(pal.danger),
                     );
                     if ui.small_button("⏸ Pause").clicked() {
-                        rustudio_engine::debugger::request_pause_next();
+                        lloyd_engine::debugger::request_pause_next();
                     }
                 }
             });
@@ -2509,7 +2509,7 @@ impl Editor {
                         if let Some(pos) = gutter_resp.interact_pointer_pos() {
                             let clicked_line = (((pos.y - rect.min.y - 2.0) / line_h).floor() as isize + 1)
                                 .clamp(1, lines as isize) as usize;
-                            rustudio_engine::debugger::toggle_breakpoint(&script_path, clicked_line);
+                            lloyd_engine::debugger::toggle_breakpoint(&script_path, clicked_line);
                         }
                     }
                     for &bp_line in &script_bps {

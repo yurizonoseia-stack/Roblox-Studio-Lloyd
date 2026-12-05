@@ -18,7 +18,7 @@ use rbx_dom_weak::InstanceBuilder;
 
 use super::{key, SelfTest, Step};
 use crate::app::Editor;
-use rustudio_engine::runtime::RunMode;
+use lloyd_engine::runtime::RunMode;
 use crate::studio_ui::{run_type_key, RunType};
 
 pub(super) struct UiTest {

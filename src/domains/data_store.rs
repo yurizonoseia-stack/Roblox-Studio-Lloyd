@@ -2,7 +2,7 @@
 //! Studio Play against the explicitly authorized scratch experience (data.md).
 use crate::runtime::{LInst, World};
 use mlua::{Lua, Table};
-use rustudio_account::data::{Context, Request};
+use lloyd_account::data::{Context, Request};
 use std::collections::HashMap;
 use std::sync::{
     mpsc::{self, Receiver, TryRecvError},
@@ -16,10 +16,10 @@ struct Jobs {
 fn error(s: impl Into<String>) -> mlua::Error {
     mlua::Error::RuntimeError(s.into())
 }
-pub(super) fn session() -> Result<Arc<rustudio_account::Session>, String> {
-    static CACHE: Mutex<Option<(String, Arc<rustudio_account::Session>)>> = Mutex::new(None);
-    let config = rustudio_account::AccountConfig::load().map_err(|e| e.to_string())?;
-    let (cookie, _) = rustudio_account::session::load_cookie(!config.signed_out)
+pub(super) fn session() -> Result<Arc<lloyd_account::Session>, String> {
+    static CACHE: Mutex<Option<(String, Arc<lloyd_account::Session>)>> = Mutex::new(None);
+    let config = lloyd_account::AccountConfig::load().map_err(|e| e.to_string())?;
+    let (cookie, _) = lloyd_account::session::load_cookie(!config.signed_out)
         .map_err(|e| e.to_string())?
         .ok_or("signed out")?;
     let key = cookie.cache_key();
@@ -29,7 +29,7 @@ pub(super) fn session() -> Result<Arc<rustudio_account::Session>, String> {
             return Ok(s.clone());
         }
     }
-    let s = Arc::new(rustudio_account::Session::validate(cookie).map_err(|e| e.to_string())?);
+    let s = Arc::new(lloyd_account::Session::validate(cookie).map_err(|e| e.to_string())?);
     *held = Some((key, s.clone()));
     Ok(s)
 }

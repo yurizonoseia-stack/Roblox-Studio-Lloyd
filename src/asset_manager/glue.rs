@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use crate::app::Editor;
 use crate::file_dialog::Purpose;
 use crate::toolbox::insert::Target;
-use rustudio_account::VersionType;
+use lloyd_account::VersionType;
 
 use super::ui::DrawCtx;
 use super::{Action, ImportModal, Scope};

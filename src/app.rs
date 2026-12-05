@@ -11,16 +11,16 @@ use glam::Vec3;
 use rbx_dom_weak::types::Ref;
 use rbx_dom_weak::InstanceBuilder;
 
-use rustudio_core::doc::{self, DocKind, Document};
+use lloyd_core::doc::{self, DocKind, Document};
 use crate::explorer::ExplorerState;
-use rustudio_core::mech;
+use lloyd_core::mech;
 use crate::properties::PropertiesState;
-use rustudio_render::render::MeshKind;
+use lloyd_render::render::MeshKind;
 use crate::selftest::SelfTest;
 use crate::studio_ui::theme;
 use crate::viewport::GizmoDrag;
 
-pub use rustudio_core::log::{Level, LogLine, tee_log};
+pub use lloyd_core::log::{Level, LogLine, tee_log};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tool {
@@ -68,7 +68,7 @@ pub enum Tab {
     /// File Sync (src/file_sync): the project attached to the place.
     FileSync,
     /// View > MicroProfiler (Ctrl+F6): the profiler window
-    /// (crates/rustudio-profiler-ui), its own OS window by default.
+    /// (crates/lloyd-profiler-ui), its own OS window by default.
     Profiler,
     /// A script open in the code editor.
     Script(Ref),
@@ -141,7 +141,7 @@ pub struct Harness {
 use crate::game::Game;
 use crate::run_harness::{RunHarness, frame_grid};
 pub use crate::run_harness::{EXIT_CODE, HarnessAction, save_png};
-use rustudio_render::{camera::Camera, scene::Scene};
+use lloyd_render::{camera::Camera, scene::Scene};
 
 impl Harness {
     /// A plain interactive run: no screenshots, tests or timed actions (the
@@ -154,7 +154,7 @@ impl Harness {
                 input: Default::default(),
                 shot_after: None,
                 log_out: None,
-                started: rustudio_core::sim_clock::now(),
+                started: lloyd_core::sim_clock::now(),
                 screenshot: None,
                 screenshot_requested: false,
                 start_play: false,
@@ -208,7 +208,7 @@ pub struct PlaceTabEntry {
     pub cache_path: PathBuf,
     pub saved_cam: Option<Camera>,
     pub is_start_place: bool,
-    pub cloud_origin: Option<rustudio_account::CloudOrigin>,
+    pub cloud_origin: Option<lloyd_account::CloudOrigin>,
     pub is_team_create: bool,
 }
 
@@ -278,7 +278,7 @@ pub struct Editor {
     /// Studio plugins in the edit DataModel (src/plugin_host).
     pub plugins: crate::plugin_host::PluginHost,
     /// Latched built-in plugin toggle and per-tool native/Roblox choices.
-    pub builtin_tools: rustudio_core::rustudio_settings::BuiltinToolChoices,
+    pub builtin_tools: lloyd_core::rustudio_settings::BuiltinToolChoices,
     /// Plugin toolbars / menus / shortcuts as the editor draws them
     /// (src/plugin_host/ui_ribbon.rs).
     pub plugin_bar: crate::plugin_host::ui_ribbon::PluginUi,
@@ -302,9 +302,9 @@ pub struct Editor {
     pub asset_picker: crate::asset_picker::AssetPicker,
     /// The MicroProfiler window while its tab is open (recording runs while
     /// it exists; dropping it stops recording).
-    pub profiler: Option<rustudio_profiler_ui::ProfilerWindow>,
+    pub profiler: Option<lloyd_profiler_ui::ProfilerWindow>,
     /// This frame's Toolbox preview ViewportFrames (drawn with the GUI's).
-    pub toolbox_vf: std::collections::HashMap<rbx_dom_weak::types::Ref, rustudio_render::render::vf::Request>,
+    pub toolbox_vf: std::collections::HashMap<rbx_dom_weak::types::Ref, lloyd_render::render::vf::Request>,
     /// Physical key positions held (movement keys; src/keys.rs).
     /// Seconds the fly keys have been held / released (speed ramp).
     pub fly_held: f32,
@@ -490,14 +490,14 @@ pub struct RustudioApp {
 /// Studio's starting layout, from the placement table (src/panels.rs):
 /// Explorer right, Properties under it, Output under the 3D view.
 pub fn default_dock() -> DockState<Tab> {
-    default_dock_for(rustudio_core::rustudio_settings::BuiltinToolChoices::default())
+    default_dock_for(lloyd_core::rustudio_settings::BuiltinToolChoices::default())
 }
 
-pub fn default_dock_for(choices: rustudio_core::rustudio_settings::BuiltinToolChoices) -> DockState<Tab> {
+pub fn default_dock_for(choices: lloyd_core::rustudio_settings::BuiltinToolChoices) -> DockState<Tab> {
     let mut dock = DockState::new(vec![Tab::Viewport]);
     let none = HashMap::new();
     crate::panels::place(&mut dock, Tab::Explorer, &none);
-    if choices.use_native(rustudio_core::rustudio_settings::BuiltinTool::Toolbox) {
+    if choices.use_native(lloyd_core::rustudio_settings::BuiltinTool::Toolbox) {
         crate::panels::place(&mut dock, Tab::Toolbox, &none);
     }
     for t in [Tab::Properties, Tab::Output] {
@@ -509,8 +509,8 @@ pub fn default_dock_for(choices: rustudio_core::rustudio_settings::BuiltinToolCh
     dock
 }
 
-fn native_tab_enabled(tab: Tab, choices: rustudio_core::rustudio_settings::BuiltinToolChoices) -> bool {
-    use rustudio_core::rustudio_settings::BuiltinTool;
+fn native_tab_enabled(tab: Tab, choices: lloyd_core::rustudio_settings::BuiltinToolChoices) -> bool {
+    use lloyd_core::rustudio_settings::BuiltinTool;
     match tab {
         Tab::Toolbox => choices.use_native(BuiltinTool::Toolbox),
         Tab::TerrainEditor => choices.use_native(BuiltinTool::TerrainEditor),
@@ -521,7 +521,7 @@ fn native_tab_enabled(tab: Tab, choices: rustudio_core::rustudio_settings::Built
 fn strip_disabled_native_tabs(
     dock: &mut DockState<Tab>,
     panels: &mut crate::panels::Panels,
-    choices: rustudio_core::rustudio_settings::BuiltinToolChoices,
+    choices: lloyd_core::rustudio_settings::BuiltinToolChoices,
 ) {
     for tab in [Tab::Toolbox, Tab::TerrainEditor] {
         if !native_tab_enabled(tab, choices) {
@@ -542,7 +542,7 @@ impl RustudioApp {
         let wayland = cc.window_handle().ok().map(|h| matches!(h.as_raw(), RawWindowHandle::Wayland(_)));
         let mut app = Self::new_in(&cc.egui_ctx, cc.wgpu_render_state.clone(), wayland, open, harness, demo);
         app.ed.plugins.set_repaint_context(cc.egui_ctx.clone());
-        rustudio_core::load_trace::mark("app created");
+        lloyd_core::load_trace::mark("app created");
         app
     }
 
@@ -558,12 +558,12 @@ impl RustudioApp {
         demo: bool,
     ) -> Self {
         crate::studio_hooks::install();
-        rustudio_engine::ti::install(egui_ctx);
+        lloyd_engine::ti::install(egui_ctx);
         theme::init_from_settings();
         theme::apply_to_egui(egui_ctx);
-        rustudio_engine::mouse_lock::note_window(wayland);
-        let builtin_tools = rustudio_core::rustudio_settings::BuiltinToolChoices::from_settings();
-        let initial_tool = if builtin_tools.use_roblox(rustudio_core::rustudio_settings::BuiltinTool::Draggers) {
+        lloyd_engine::mouse_lock::note_window(wayland);
+        let builtin_tools = lloyd_core::rustudio_settings::BuiltinToolChoices::from_settings();
+        let initial_tool = if builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Draggers) {
             Tool::None
         } else {
             Tool::Select
@@ -676,7 +676,7 @@ impl RustudioApp {
             env!("CARGO_PKG_VERSION"),
             doc::db().classes.len()
         ));
-        for line in rustudio_core::crash::unseen_reports() {
+        for line in lloyd_core::crash::unseen_reports() {
             // (and in logcat, where a device run is read)
             #[cfg(target_os = "android")]
             log::error!("{line}");
@@ -715,8 +715,8 @@ impl RustudioApp {
         if let Some(hz) = std::env::var("RUSTUDIO_FIXED_DT").ok().and_then(|v| v.parse::<f32>().ok()).filter(|h| *h > 0.0) {
             ed.game.fixed_dt = Some(1.0 / hz);
         }
-        // --fixed-dt (crates/rustudio-core/src/sim_clock.rs): the same fixed step, every clock on it.
-        if let Some(dt) = rustudio_core::sim_clock::dt() {
+        // --fixed-dt (crates/lloyd-core/src/sim_clock.rs): the same fixed step, every clock on it.
+        if let Some(dt) = lloyd_core::sim_clock::dt() {
             ed.game.fixed_dt = Some(dt);
         }
         if ((ed.harness.selftest.is_none() && ed.harness.run.bench.is_none())
@@ -768,7 +768,7 @@ impl RustudioApp {
         let mut layout = None;
         let mut panels = crate::panels::Panels::default();
         let mut mobile_windows = crate::mobile_windows::MobileWindowManager::new().with_touch_mode(
-            cfg!(target_os = "android") || rustudio_core::rustudio_settings::mobile_floating_windows(),
+            cfg!(target_os = "android") || lloyd_core::rustudio_settings::mobile_floating_windows(),
         );
         if !ed.harness.run.no_ui && crate::layout_store::enabled(&ed.harness) {
             let saved = crate::layout_store::load();
@@ -781,13 +781,13 @@ impl RustudioApp {
                 if !l.floating_windows.is_empty() {
                     mobile_windows = crate::mobile_windows::MobileWindowManager::from_saved(&l.floating_windows);
                     mobile_windows.set_touch_mode(
-                        cfg!(target_os = "android") || rustudio_core::rustudio_settings::mobile_floating_windows(),
+                        cfg!(target_os = "android") || lloyd_core::rustudio_settings::mobile_floating_windows(),
                     );
                 }
             }
             layout = Some(crate::layout_store::Saver::new(saved.as_ref()));
             // (plugin widgets' restore state beside layout.json)
-            crate::plugin_host::widgets_ui::set_persist_dir(Some(rustudio_core::paths::config().join("rustudio")));
+            crate::plugin_host::widgets_ui::set_persist_dir(Some(lloyd_core::paths::config().join("rustudio")));
         }
         strip_disabled_native_tabs(&mut dock, &mut panels, ed.builtin_tools);
         if let Some(rs) = ed.game.render_state.as_ref() {
@@ -822,7 +822,7 @@ impl RustudioApp {
             updater: crate::update::Updater::start(),
             changelog_screen: {
                 let current_ver = env!("CARGO_PKG_VERSION");
-                let last_seen = rustudio_core::rustudio_settings::last_seen_version();
+                let last_seen = lloyd_core::rustudio_settings::last_seen_version();
                 let has_prior = crate::changelog_screen::has_existing_user_data();
                 if !crate::changelog_screen::should_show_post_update_changelog(
                     last_seen.as_deref(),
@@ -830,7 +830,7 @@ impl RustudioApp {
                     has_prior,
                 ) {
                     if last_seen.is_none() {
-                        rustudio_core::rustudio_settings::set_last_seen_version(current_ver);
+                        lloyd_core::rustudio_settings::set_last_seen_version(current_ver);
                     }
                     crate::changelog_screen::ChangelogScreen::hidden()
                 } else {
@@ -867,15 +867,15 @@ impl RustudioApp {
             #[cfg(target_os = "android")]
             ribbon_focused_id: None,
             discord_rpc: crate::discord_rpc::DiscordRpc::default(),
-            discord_prompt_open: !rustudio_core::rustudio_settings::discord_prompt_seen()
-                || (rustudio_core::rustudio_settings::discord_rpc_enabled()
-                    && rustudio_core::rustudio_settings::discord_tokens()
+            discord_prompt_open: !lloyd_core::rustudio_settings::discord_prompt_seen()
+                || (lloyd_core::rustudio_settings::discord_rpc_enabled()
+                    && lloyd_core::rustudio_settings::discord_tokens()
                         .discord_access_token
                         .is_empty()
-                    && rustudio_core::rustudio_settings::discord_tokens()
+                    && lloyd_core::rustudio_settings::discord_tokens()
                         .discord_refresh_token
                         .is_empty()),
-            prev_discord_rpc_enabled: rustudio_core::rustudio_settings::discord_rpc_enabled(),
+            prev_discord_rpc_enabled: lloyd_core::rustudio_settings::discord_rpc_enabled(),
             discord_ui_dirty: true,
             last_discord_ui_sync: None,
             #[cfg(target_os = "android")]
@@ -908,7 +908,7 @@ impl RustudioApp {
             let right = (ins.right.max(0) as f32) / ppp;
             let bottom = (ins.bottom.max(0) as f32) / ppp;
             self.android_insets.0 = [left, top, right, bottom];
-            rustudio_engine::runtime::domains::gui_input::set_device_safe_insets(left, top, right, bottom);
+            lloyd_engine::runtime::domains::gui_input::set_device_safe_insets(left, top, right, bottom);
         }
     }
 }
@@ -1058,7 +1058,7 @@ impl Editor {
     #[cfg(target_os = "android")]
     pub fn textbox_focused(&self) -> bool {
         (self.game.play.is_some()
-            && (self.game.gui.focus.is_some() || rustudio_engine::gui::share().focus.is_some()))
+            && (self.game.gui.focus.is_some() || lloyd_engine::gui::share().focus.is_some()))
             || self.plugin_ui.has_text_focus()
     }
 
@@ -1081,8 +1081,8 @@ impl Editor {
         self.game.reset_place_resources();
         self.toolbox.thumbs.clear_mem();
         self.game.doc = doc;
-        rustudio_engine::bytecode_cache::prewarm(
-            rustudio_engine::bytecode_cache::collect_script_sources(&self.game.doc),
+        lloyd_engine::bytecode_cache::prewarm(
+            lloyd_engine::bytecode_cache::collect_script_sources(&self.game.doc),
         );
         self.game.edit_audio.reset();
         self.game.gui.on_document_changed();
@@ -1099,23 +1099,23 @@ impl Editor {
         // Plugins run in the place that's open: the
         // old place's go, the new place gets them all.
         self.plugin_store.on_place_opened();
-        self.builtin_tools = rustudio_core::rustudio_settings::BuiltinToolChoices::from_settings();
-        if self.builtin_tools.use_roblox(rustudio_core::rustudio_settings::BuiltinTool::Draggers) {
+        self.builtin_tools = lloyd_core::rustudio_settings::BuiltinToolChoices::from_settings();
+        if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Draggers) {
             if matches!(self.tool, Tool::Select | Tool::Move | Tool::Scale | Tool::Rotate) {
                 self.tool = Tool::None;
             }
         } else if self.tool == Tool::None {
             self.tool = Tool::Select;
         }
-        if !self.builtin_tools.use_native(rustudio_core::rustudio_settings::BuiltinTool::RigBuilder) {
+        if !self.builtin_tools.use_native(lloyd_core::rustudio_settings::BuiltinTool::RigBuilder) {
             self.chars.open = false;
         }
-        if !self.builtin_tools.use_native(rustudio_core::rustudio_settings::BuiltinTool::TerrainEditor) {
+        if !self.builtin_tools.use_native(lloyd_core::rustudio_settings::BuiltinTool::TerrainEditor) {
             self.terrain_ed.tool = None;
         }
         if self.harness.plugins_started && !self.harness.no_plugins {
             self.plugins.replace_builtins(self.builtin_tools);
-            if self.builtin_tools.use_roblox(rustudio_core::rustudio_settings::BuiltinTool::ViewSelector) {
+            if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::ViewSelector) {
                 self.plugins.wake_plugin_by_name("ViewSelector");
             }
         }
@@ -1144,7 +1144,7 @@ impl Editor {
                 .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
                 .and_then(|v| v.get("place_id")?.as_u64())
                 .unwrap_or(0);
-            rustudio_account::session::set_place_context(place);
+            lloyd_account::session::set_place_context(place);
         }
         // A project folder, or a project file itself.
         if path.is_dir() {
@@ -1156,12 +1156,12 @@ impl Editor {
         match Document::open(&path) {
             Ok(d) => {
                 let n = d.dom.descendants().count();
-                rustudio_core::load_trace::mark("document built");
+                lloyd_core::load_trace::mark("document built");
                 self.set_document(d);
                 if !harness {
                     self.autosave.check_local_recovery(&path);
                 }
-                rustudio_core::load_trace::mark(&format!("opened ({n} instances)"));
+                lloyd_core::load_trace::mark(&format!("opened ({n} instances)"));
                 self.info(format!("Opened {} ({n} instances)", path.display()));
             }
             Err(e) => self.error(format!("Could not open {}: {e}", path.display())),
@@ -1508,7 +1508,7 @@ impl Editor {
         }
         // A place opened from Roblox: Ctrl+S is Save to Roblox, as in Studio.
         if self.game.doc.cloud.is_some() || self.live_team_create_ids().is_some() {
-            return self.save_cloud(rustudio_account::VersionType::Saved, false);
+            return self.save_cloud(lloyd_account::VersionType::Saved, false);
         }
         match self.game.doc.path.clone() {
             Some(p) => self.save_to(p),
@@ -1549,7 +1549,7 @@ impl Editor {
     }
 
     pub(crate) fn is_model_file(path: &std::path::Path) -> bool {
-        matches!(Document::kind_for(path), Some((rustudio_core::doc::DocKind::Model, _)))
+        matches!(Document::kind_for(path), Some((lloyd_core::doc::DocKind::Model, _)))
     }
 
     pub fn insert_from_file(&mut self) {
@@ -1569,7 +1569,7 @@ impl Editor {
         if bytes.starts_with(b"<roblox") {
             return "rbxm";
         }
-        if rustudio_core::fbx::is_fbx(bytes) {
+        if lloyd_core::fbx::is_fbx(bytes) {
             return "fbx";
         }
         if bytes.starts_with(b"version 1.")
@@ -1658,7 +1658,7 @@ impl Editor {
                 return "stl";
             }
         }
-        if rustudio_core::mesh::parse(bytes).is_ok() {
+        if lloyd_core::mesh::parse(bytes).is_ok() {
             return "mesh";
         }
         ""
@@ -1837,7 +1837,7 @@ impl Editor {
                             .map(|(_, norm)| norm)
                             .unwrap_or_else(|_| data.to_vec())
                     };
-                    rustudio_core::assets::register_generated(&id, bytes_out);
+                    lloyd_core::assets::register_generated(&id, bytes_out);
                     id
                 })
                 .clone()
@@ -1846,7 +1846,7 @@ impl Editor {
             std::collections::HashMap::new();
 
         match fmt {
-            "obj" => match rustudio_core::mesh::parse_obj_scene(&bytes, path.parent()) {
+            "obj" => match lloyd_core::mesh::parse_obj_scene(&bytes, path.parent()) {
                 Ok(parts) if !parts.is_empty() => {
                     let mut min_all = Vec3::splat(f32::MAX);
                     let mut max_all = Vec3::splat(f32::MIN);
@@ -1896,7 +1896,7 @@ impl Editor {
                             &part.mesh.uvs,
                             &colors_u8,
                         );
-                        rustudio_core::assets::register_generated(&mesh_id, v2);
+                        lloyd_core::assets::register_generated(&mesh_id, v2);
                         let part_name = if parts.len() == 1 { stem.clone() } else { part.name.clone() };
                         let default_color = if part.diffuse_texture.is_some() || !part.mesh.colors.is_empty() {
                             [1.0, 1.0, 1.0]
@@ -1975,7 +1975,7 @@ impl Editor {
                         }
                         inserted.push(part_ref);
                     }
-                    rustudio_core::assets::bump_mesh_generation();
+                    lloyd_core::assets::bump_mesh_generation();
                     self.explorer.expanded.insert(parent);
                     if let Some(c) = container {
                         self.explorer.expanded.insert(c);
@@ -1988,15 +1988,15 @@ impl Editor {
                 Ok(_) => self.error(format!("OBJ file {} contains no triangles", path.display())),
                 Err(e) => self.error(format!("Could not import OBJ {}: {e}", path.display())),
             },
-            "mesh" => match rustudio_core::mesh::parse(&bytes) {
+            "mesh" => match lloyd_core::mesh::parse(&bytes) {
                 Ok(m) if m.positions.len() >= 3 => {
                     let raw_size = (m.max - m.min).max(Vec3::splat(0.001));
                     let size = (raw_size * import_scale).max(Vec3::splat(0.001));
                     let centre = (m.max + m.min) * 0.5;
                     let pos = centre * import_scale + placement_offset(m.min, m.max);
                     let mesh_id = format!("rbxtemp://rustudio/import/mesh/{seq}");
-                    rustudio_core::assets::register_generated(&mesh_id, bytes);
-                    rustudio_core::assets::bump_mesh_generation();
+                    lloyd_core::assets::register_generated(&mesh_id, bytes);
+                    lloyd_core::assets::bump_mesh_generation();
                     let has_skin = m.skin.as_ref().is_some_and(|s| !s.bones.is_empty());
                     let container = if has_skin {
                         Some(self.game.doc.insert(parent, InstanceBuilder::new("Model").with_name(stem.clone())))
@@ -2106,7 +2106,7 @@ impl Editor {
                 Ok(_) => self.error(format!("Mesh file {} contains no triangles", path.display())),
                 Err(e) => self.error(format!("Could not import mesh {}: {e}", path.display())),
             },
-            "fbx" => match rustudio_core::fbx::import_with_base_dir(&bytes, path.parent()) {
+            "fbx" => match lloyd_core::fbx::import_with_base_dir(&bytes, path.parent()) {
                 Ok(nodes) => {
                     let mut min_all = Vec3::splat(f32::MAX);
                     let mut max_all = Vec3::splat(f32::MIN);
@@ -2190,7 +2190,7 @@ impl Editor {
                                 let size = ((hi - lo) * import_scale).max(Vec3::splat(0.001));
                                 let centre = (hi + lo) * 0.5;
                                 let pos = centre * import_scale + offset;
-                                let centered_geom = rustudio_core::fbx::Geometry {
+                                let centered_geom = lloyd_core::fbx::Geometry {
                                     positions: g
                                         .positions
                                         .iter()
@@ -2211,11 +2211,11 @@ impl Editor {
                                 };
                                 let mesh_id = format!("rbxtemp://rustudio/import/fbx/{seq}/{i}");
                                 let mesh_bytes = if let Some(skin) = &n.skin {
-                                    let scaled_skin = rustudio_core::fbx::FbxSkin {
+                                    let scaled_skin = lloyd_core::fbx::FbxSkin {
                                         bones: skin
                                             .bones
                                             .iter()
-                                            .map(|bone| rustudio_core::fbx::FbxBone {
+                                            .map(|bone| lloyd_core::fbx::FbxBone {
                                                 name: bone.name.clone(),
                                                 parent: bone.parent,
                                                 rot: bone.rot,
@@ -2225,11 +2225,11 @@ impl Editor {
                                         corner_bones: skin.corner_bones.clone(),
                                         corner_weights: skin.corner_weights.clone(),
                                     };
-                                    rustudio_core::fbx::mesh_v4_skinned(&centered_geom, &scaled_skin)
+                                    lloyd_core::fbx::mesh_v4_skinned(&centered_geom, &scaled_skin)
                                 } else {
-                                    rustudio_core::fbx::mesh_v2(&centered_geom)
+                                    lloyd_core::fbx::mesh_v2(&centered_geom)
                                 };
-                                rustudio_core::assets::register_generated(&mesh_id, mesh_bytes);
+                                lloyd_core::assets::register_generated(&mesh_id, mesh_bytes);
                                 let default_color = if n.texture.is_some() {
                                     [1.0, 1.0, 1.0]
                                 } else {
@@ -2410,7 +2410,7 @@ impl Editor {
                         };
                         made.push(r);
                     }
-                    rustudio_core::assets::bump_mesh_generation();
+                    lloyd_core::assets::bump_mesh_generation();
                     let mut imported_anims = 0usize;
                     if any_skinned {
                         let ac = self.game.doc.insert(
@@ -2535,7 +2535,7 @@ impl Editor {
                                 &m.colors,
                             )
                         };
-                        rustudio_core::assets::register_generated(&mesh_id, mesh_bytes);
+                        lloyd_core::assets::register_generated(&mesh_id, mesh_bytes);
                         let default_color = if m.texture.is_some() || !m.colors.is_empty() {
                             [1.0, 1.0, 1.0]
                         } else {
@@ -2756,7 +2756,7 @@ impl Editor {
                             );
                         }
                     }
-                    rustudio_core::assets::bump_mesh_generation();
+                    lloyd_core::assets::bump_mesh_generation();
                     self.explorer.expanded.insert(parent);
                     let inserted_count = inserted.len();
                     if let Some(c) = container {
@@ -2784,7 +2784,7 @@ impl Editor {
     }
 
     pub fn open_configs_action(&mut self) {
-        let dir = rustudio_core::paths::config().join("rustudio");
+        let dir = lloyd_core::paths::config().join("rustudio");
         let _ = std::fs::create_dir_all(&dir);
         #[cfg(not(target_os = "android"))]
         {
@@ -2814,7 +2814,7 @@ impl Editor {
         if !self.configs_window_open {
             return;
         }
-        let dir = rustudio_core::paths::config().join("rustudio");
+        let dir = lloyd_core::paths::config().join("rustudio");
         let screen = ctx.content_rect();
         let win_w = (screen.width() - 32.0).clamp(300.0, 500.0);
         let win_h = (screen.height() - 28.0).clamp(220.0, 420.0);
@@ -2940,7 +2940,7 @@ impl Editor {
         if !self.beta_features_open {
             return;
         }
-        use rustudio_core::rustudio_settings as rs;
+        use lloyd_core::rustudio_settings as rs;
         let screen = ctx.content_rect();
         let win_w = (screen.width() - 32.0).clamp(300.0, 520.0);
         let win_h = (screen.height() - 28.0).clamp(220.0, 460.0);
@@ -3302,7 +3302,7 @@ impl Editor {
                 .map(|t| ray.at(t))
                 .unwrap_or(self.game.cam.pos + self.game.cam.forward() * 20.0),
         };
-        let snap = |v: f32| rustudio_core::math::snap(v, if self.game.snap_move { self.game.move_inc } else { 0.0 });
+        let snap = |v: f32| lloyd_core::math::snap(v, if self.game.snap_move { self.game.move_inc } else { 0.0 });
         Vec3::new(snap(hit.x), hit.y + size.y / 2.0, snap(hit.z))
     }
 
@@ -3343,7 +3343,7 @@ impl Editor {
                 .with_property(
                     "CFrame",
                     rbx_dom_weak::types::CFrame::new(
-                        rustudio_core::math::rv3(pos),
+                        lloyd_core::math::rv3(pos),
                         rbx_dom_weak::types::Matrix3::identity(),
                     ),
                 );
@@ -3557,7 +3557,7 @@ impl Editor {
     pub fn build_demo(&mut self) {
         let last = build_demo_parts(&mut self.game.doc);
         self.game.doc.selection = vec![last];
-        if self.builtin_tools.use_native(rustudio_core::rustudio_settings::BuiltinTool::Draggers) {
+        if self.builtin_tools.use_native(lloyd_core::rustudio_settings::BuiltinTool::Draggers) {
             self.tool = Tool::Move;
         }
         self.game.cam = Camera::default();
@@ -3696,7 +3696,7 @@ impl Editor {
     /// Puts a line on the system clipboard after a copy: egui-winit only
     /// delivers Ctrl+V when the system clipboard holds text.
     pub fn note_os_clipboard(&self, ctx: &egui::Context) {
-        if self.builtin_tools.use_native(rustudio_core::rustudio_settings::BuiltinTool::TerrainEditor)
+        if self.builtin_tools.use_native(lloyd_core::rustudio_settings::BuiltinTool::TerrainEditor)
             && self.terrain_ed.tool.is_some_and(crate::terrain_editor::Tool::is_region)
         {
             if self.terrain_ed.clipboard.is_some() && self.harness.selftest.is_none() {
@@ -3711,7 +3711,7 @@ impl Editor {
 
     pub fn run_action(&mut self, a: &str) {
         // A Terrain Editor Region tool has Copy, Cut, Paste, Duplicate and Delete.
-        if self.builtin_tools.use_native(rustudio_core::rustudio_settings::BuiltinTool::TerrainEditor)
+        if self.builtin_tools.use_native(lloyd_core::rustudio_settings::BuiltinTool::TerrainEditor)
             && self.terrain_ed.tool.is_some_and(crate::terrain_editor::Tool::is_region)
             && matches!(a, "copy" | "cut" | "paste" | "duplicate" | "delete")
             && self.terrain_region_action(a)
@@ -3804,11 +3804,11 @@ impl Editor {
             }
             PendingAction::Quit => {
                 crate::studio_settings::flush();
-                rustudio_core::rustudio_settings::flush();
+                lloyd_core::rustudio_settings::flush();
                 #[cfg(target_os = "android")]
                 {
                     crate::crash::begin_shutdown();
-                    rustudio_core::crash::begin_shutdown();
+                    lloyd_core::crash::begin_shutdown();
                     crate::android::jni::exit_app();
                     return;
                 }
@@ -3824,7 +3824,7 @@ impl Editor {
     /// and exits this one.
     fn restart(&mut self) {
         crate::studio_settings::flush();
-        rustudio_core::rustudio_settings::flush();
+        lloyd_core::rustudio_settings::flush();
         #[cfg(target_os = "android")]
         {
             crate::android::jni::restart_app();
@@ -3864,7 +3864,7 @@ impl Editor {
                 ui.label(RichText::new(format!("● {s}")).color(theme::current().danger).strong());
                 ui.separator();
             }
-            let tool_label = if self.builtin_tools.use_roblox(rustudio_core::rustudio_settings::BuiltinTool::Draggers)
+            let tool_label = if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Draggers)
                 && self.tool == Tool::None
             {
                 self.active_roblox_dragger_label().unwrap_or(self.tool.label())
@@ -3943,7 +3943,7 @@ impl Editor {
 
     /// Local binary cache path for a place tab snapshot.
     pub fn subplace_cache_path(place_id: u64) -> PathBuf {
-        rustudio_core::paths::data()
+        lloyd_core::paths::data()
             .join("subplace_tabs")
             .join(format!("{place_id}.rbxl"))
     }
@@ -4144,7 +4144,7 @@ impl Editor {
                 Ok(bytes) => match Document::from_place_bytes(&bytes, target.title.clone()) {
                     Ok(mut doc) => {
                         let origin = target.cloud_origin.clone().or_else(|| {
-                            (target.place_id > 0).then(|| rustudio_account::CloudOrigin {
+                            (target.place_id > 0).then(|| lloyd_account::CloudOrigin {
                                 universe_id: target.universe_id.unwrap_or(0),
                                 place_id: target.place_id,
                                 name: target.title.clone(),
@@ -4160,7 +4160,7 @@ impl Editor {
                             self.game.cam = cam;
                         }
                         if target.place_id > 0 {
-                            rustudio_account::session::set_place_context(target.place_id);
+                            lloyd_account::session::set_place_context(target.place_id);
                         }
                         return;
                     }
@@ -4174,7 +4174,7 @@ impl Editor {
             }
         }
         if target.place_id > 0 {
-            rustudio_account::session::set_place_context(target.place_id);
+            lloyd_account::session::set_place_context(target.place_id);
             self.perform_open_cloud(target.place_id, None, false);
         }
     }
@@ -4184,7 +4184,7 @@ impl Editor {
             return;
         };
         let title = match mode {
-            rustudio_engine::runtime::RunMode::Run => "Opening Run…",
+            lloyd_engine::runtime::RunMode::Run => "Opening Run…",
             _ => "Opening Play Test…",
         };
         let mut cancel = false;
@@ -4210,7 +4210,7 @@ impl Editor {
     }
 
     pub(crate) fn studio_content_offline_modal_open(&self) -> bool {
-        use rustudio_core::studio_content::{self, DownloadUiStatus};
+        use lloyd_core::studio_content::{self, DownloadUiStatus};
         matches!(studio_content::download_ui_status(), DownloadUiStatus::OfflineError(_))
             && !STUDIO_CONTENT_OFFLINE_DISMISSED.load(std::sync::atomic::Ordering::Relaxed)
     }
@@ -4259,7 +4259,7 @@ impl Editor {
     }
 
     fn studio_content_offline_modal(&mut self, ctx: &egui::Context) {
-        use rustudio_core::studio_content::{self, DownloadUiStatus};
+        use lloyd_core::studio_content::{self, DownloadUiStatus};
         let status = studio_content::download_ui_status();
         match status {
             DownloadUiStatus::Ready | DownloadUiStatus::Idle => {
@@ -4422,7 +4422,7 @@ struct Viewer<'a> {
 fn tab_title_with_icon(icon_name: &str, text: &str, color_override: Option<egui::Color32>) -> egui::WidgetText {
     let mut job = egui::text::LayoutJob::default();
     let color = color_override.unwrap_or(egui::Color32::PLACEHOLDER);
-    if let Some((ch, family)) = rustudio_engine::ti::glyph(icon_name) {
+    if let Some((ch, family)) = lloyd_engine::ti::glyph(icon_name) {
         let mut buf = [0u8; 4];
         job.append(
             ch.encode_utf8(&mut buf),
@@ -4518,7 +4518,7 @@ impl TabViewer for Viewer<'_> {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, tab: &mut Tab) {
-        let _p = rustudio_core::bench::scope(match tab {
+        let _p = lloyd_core::bench::scope(match tab {
             Tab::Viewport | Tab::Subplace(_) => "viewport",
             Tab::Explorer => "explorer",
             Tab::Properties => "properties",
@@ -4564,7 +4564,7 @@ impl TabViewer for Viewer<'_> {
                 let rect = ui.available_rect_before_wrap();
                 let mut c = ui.new_child(egui::UiBuilder::new().max_rect(rect));
                 c.set_clip_rect(rect);
-                let p = self.ed.profiler.get_or_insert_with(rustudio_profiler_ui::ProfilerWindow::new);
+                let p = self.ed.profiler.get_or_insert_with(lloyd_profiler_ui::ProfilerWindow::new);
                 p.can_open_scripts = true;
                 p.show(&mut c);
                 if let Some((path, line)) = p.take_open_script() {
@@ -4760,7 +4760,7 @@ impl RustudioApp {
             // desktop). That's not fatal: skip the window this frame, and
             // after a run of failures dock its tabs back.
             let builder = w.builder();
-            let shown = rustudio_core::crash::recoverable(std::panic::AssertUnwindSafe(|| ctx.show_viewport_immediate(id, builder, |ui, class| {
+            let shown = lloyd_core::crash::recoverable(std::panic::AssertUnwindSafe(|| ctx.show_viewport_immediate(id, builder, |ui, class| {
                 ed.ui.popped_class = Some(class);
                 let vctx = ui.ctx().clone();
                 w.track(&vctx);
@@ -4787,7 +4787,7 @@ impl RustudioApp {
                     w.fails += 1;
                     eprintln!("rustudio: panel window {} could not be shown ({} frames)", w.key, w.fails);
                     ctx.request_repaint();
-                    w.fails >= rustudio_core::mech::PANEL_WINDOW_MAX_FAILS
+                    w.fails >= lloyd_core::mech::PANEL_WINDOW_MAX_FAILS
                 }
             };
             if close {
@@ -4820,7 +4820,7 @@ impl RustudioApp {
                 _ => None,
             }
         });
-        let use_mobile_float = rustudio_core::rustudio_settings::mobile_floating_windows();
+        let use_mobile_float = lloyd_core::rustudio_settings::mobile_floating_windows();
         // (Tabs dragged out of the main dock stay floating inside it.)
         for mv in std::mem::take(&mut self.ed.ui.dock_moves) {
             match &mv {
@@ -4894,10 +4894,10 @@ impl RustudioApp {
 impl eframe::App for RustudioApp {
     fn on_exit(&mut self) {
         crate::crash::begin_shutdown();
-        rustudio_core::crash::begin_shutdown();
+        lloyd_core::crash::begin_shutdown();
         crate::studio_settings::flush();
-        rustudio_core::rustudio_settings::flush();
-        rustudio_render::pipeline_cache::save(true);
+        lloyd_core::rustudio_settings::flush();
+        lloyd_render::pipeline_cache::save(true);
         crate::plugin_host::widgets_ui::on_exit();
         if !self.ed.game.doc.dirty() {
             crate::autosave::clear_for_doc(&self.ed.game.doc);
@@ -4929,10 +4929,10 @@ impl eframe::App for RustudioApp {
             self.ed.game.textures.trim();
             self.ed.toolbox.thumbs.clear_mem();
         }
-        rustudio_render::pipeline_cache::save(true);
+        lloyd_render::pipeline_cache::save(true);
         // Going to the background: the free heap pages go back now, so the
         // process is judged (and kept) by what it really holds.
-        rustudio_core::heap::trim();
+        lloyd_core::heap::trim();
     }
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         // Fingers: scroll / tap / hold / look, before egui sees them; a
@@ -5006,7 +5006,7 @@ impl eframe::App for RustudioApp {
             u.inject(raw);
         }
         if self.ed.game.play_game_input() && ctx.memory(|m| m.focused().is_none()) {
-            rustudio_player::keys::PhysicalKeys::keep_tab_for_game(raw);
+            lloyd_player::keys::PhysicalKeys::keep_tab_for_game(raw);
         }
         self.ed.game.phys.ingest(raw);
     }
@@ -5032,11 +5032,11 @@ impl eframe::App for RustudioApp {
         if crate::android::gpu_watch(&mut self.ed) {
             return;
         }
-        rustudio_render::gpu_health::check();
+        lloyd_render::gpu_health::check();
         // The driver's pipeline cache goes to disk once a burst of pipeline
         // builds is over (pipeline_cache.rs): the next start skips them.
-        rustudio_render::pipeline_cache::save(false);
-        if let Some(message) = rustudio_render::gpu_health::take_uncaptured() {
+        lloyd_render::pipeline_cache::save(false);
+        if let Some(message) = lloyd_render::gpu_health::take_uncaptured() {
             self.ed.warn(message);
         }
         // (a phone shows black until this frame is presented: logcat
@@ -5047,7 +5047,7 @@ impl eframe::App for RustudioApp {
         let t0 = Instant::now();
         self.last_ui_frame = Some(t0);
         if self.egui_ctx.is_none() {
-            rustudio_core::load_trace::mark("first ui pass");
+            lloyd_core::load_trace::mark("first ui pass");
             self.egui_ctx = Some(ui.ctx().clone());
         }
         self.cpu_usage = frame.info().cpu_usage;
@@ -5056,7 +5056,7 @@ impl eframe::App for RustudioApp {
             eprintln!(
                 "[startup] first frame built in {} ms, {} ms after the engine's start",
                 t0.elapsed().as_millis(),
-                rustudio_engine::runtime::process_start().elapsed().as_millis()
+                lloyd_engine::runtime::process_start().elapsed().as_millis()
             );
         }
     }
@@ -5085,7 +5085,7 @@ impl RustudioApp {
     /// Fixed-step and harness runs stay frame-driven, so they replay the same.
     fn hidden_interval(&self) -> Option<std::time::Duration> {
         let ed = &self.ed;
-        if rustudio_core::rustudio_settings::performance_value("background") == "pause"
+        if lloyd_core::rustudio_settings::performance_value("background") == "pause"
             || ed.game.fixed_dt.is_some()
             || ed.harness.run.screenshot.is_some()
             || ed.harness.run.bench.is_some()
@@ -5106,7 +5106,7 @@ impl RustudioApp {
     fn hidden_tick(&mut self, now: Instant) -> Option<Instant> {
         let interval = self.hidden_interval()?;
         if now >= self.last_hidden_tick + interval {
-            let _p = rustudio_core::bench::scope("hidden_tick");
+            let _p = lloyd_core::bench::scope("hidden_tick");
             self.last_hidden_tick = now;
             self.watchdog.hidden();
             let ed = &mut self.ed;
@@ -5157,7 +5157,7 @@ impl RustudioApp {
     }
 
     fn tick_plugins(ed: &mut Editor, last_tick: &mut Instant, now: Instant) {
-        let _p = rustudio_core::bench::scope("plugin_tick");
+        let _p = lloyd_core::bench::scope("plugin_tick");
         let dt = now.saturating_duration_since(std::mem::replace(last_tick, now)).as_secs_f32();
         let step = ed.game.fixed_dt.map_or_else(|| frame_grid(dt) as f64, f64::from);
         ed.plugin_tick(step);
@@ -5191,11 +5191,11 @@ impl RustudioApp {
         #[cfg(target_os = "android")]
         let native_frames = false;
         if !native_frames {
-            rustudio_core::profiler::frame(rustudio_core::profiler::FrameKind::Render);
+            lloyd_core::profiler::frame(lloyd_core::profiler::FrameKind::Render);
         }
         // (the whole frame, for --bench: the editor's and --no-ui's alike)
-        let _frame_scope = rustudio_core::bench::scope("frame");
-        rustudio_core::sim_clock::advance();
+        let _frame_scope = lloyd_core::bench::scope("frame");
+        lloyd_core::sim_clock::advance();
         {
             let ctx = ui.ctx().clone();
             let place_name = if self.ed.start.visible {
@@ -5221,8 +5221,8 @@ impl RustudioApp {
             if let Some(action) = crate::studio_settings::take_discord_ui_action() {
                 match action {
                     crate::studio_settings::DiscordUiAction::Connect => {
-                        rustudio_core::rustudio_settings::set_discord_rpc_enabled(true);
-                        rustudio_core::rustudio_settings::set_discord_prompt_seen(true);
+                        lloyd_core::rustudio_settings::set_discord_rpc_enabled(true);
+                        lloyd_core::rustudio_settings::set_discord_prompt_seen(true);
                         self.prev_discord_rpc_enabled = true;
                         self.discord_prompt_open = false;
                         self.discord_rpc.begin_authorize();
@@ -5230,15 +5230,15 @@ impl RustudioApp {
                     }
                     crate::studio_settings::DiscordUiAction::Disconnect => {
                         self.discord_rpc.disconnect();
-                        rustudio_core::rustudio_settings::set_discord_rpc_enabled(false);
+                        lloyd_core::rustudio_settings::set_discord_rpc_enabled(false);
                         self.prev_discord_rpc_enabled = false;
                         disconnected_msg = true;
                     }
                 }
             }
-            let rpc_enabled = rustudio_core::rustudio_settings::discord_rpc_enabled();
+            let rpc_enabled = lloyd_core::rustudio_settings::discord_rpc_enabled();
             if rpc_enabled && !self.prev_discord_rpc_enabled {
-                let toks = rustudio_core::rustudio_settings::discord_tokens();
+                let toks = lloyd_core::rustudio_settings::discord_tokens();
                 if toks.discord_access_token.is_empty() && toks.discord_refresh_token.is_empty() {
                     self.discord_rpc.begin_authorize();
                     started_auth = true;
@@ -5258,7 +5258,7 @@ impl RustudioApp {
                 if is_err {
                     self.ed.warn(msg);
                     if self.discord_rpc.auth_failed_without_tokens() {
-                        rustudio_core::rustudio_settings::set_discord_rpc_enabled(false);
+                        lloyd_core::rustudio_settings::set_discord_rpc_enabled(false);
                         self.prev_discord_rpc_enabled = false;
                     }
                 } else {
@@ -5277,7 +5277,7 @@ impl RustudioApp {
             if sync_discord_ui {
                 self.discord_ui_dirty = false;
                 self.last_discord_ui_sync = Some(Instant::now());
-                let toks = rustudio_core::rustudio_settings::discord_tokens();
+                let toks = lloyd_core::rustudio_settings::discord_tokens();
                 let auth_st = self.discord_rpc.auth_state();
                 let busy = matches!(
                     auth_st,
@@ -5377,14 +5377,14 @@ impl RustudioApp {
                         });
                     });
                 if connect {
-                    rustudio_core::rustudio_settings::set_discord_rpc_enabled(true);
-                    rustudio_core::rustudio_settings::set_discord_prompt_seen(true);
+                    lloyd_core::rustudio_settings::set_discord_rpc_enabled(true);
+                    lloyd_core::rustudio_settings::set_discord_prompt_seen(true);
                     self.prev_discord_rpc_enabled = true;
                     self.discord_prompt_open = false;
                     self.discord_rpc.begin_authorize();
                     self.ed.info("Connecting to Discord...");
                 } else if skip {
-                    rustudio_core::rustudio_settings::set_discord_prompt_seen(true);
+                    lloyd_core::rustudio_settings::set_discord_prompt_seen(true);
                     self.discord_prompt_open = false;
                 }
             }
@@ -5430,7 +5430,7 @@ impl RustudioApp {
                 }
             }
             self.poll_android_insets(&ctx);
-            let cutout_mode = rustudio_core::rustudio_settings::display_cutout_mode();
+            let cutout_mode = lloyd_core::rustudio_settings::display_cutout_mode();
             if cutout_mode != self.last_cutout_mode {
                 self.last_cutout_mode = cutout_mode;
                 crate::android::jni::set_display_cutout_mode(cutout_mode == "avoid");
@@ -5527,7 +5527,7 @@ impl RustudioApp {
             if let crate::changelog_screen::ChangelogAction::Finished =
                 self.changelog_screen.show(&ctx)
             {
-                rustudio_core::rustudio_settings::set_last_seen_version(env!("CARGO_PKG_VERSION"));
+                lloyd_core::rustudio_settings::set_last_seen_version(env!("CARGO_PKG_VERSION"));
             }
         }
         ed.game.frame_no += 1;
@@ -5553,7 +5553,7 @@ impl RustudioApp {
         let now = Instant::now();
         let dt = now.duration_since(ed.last_frame).as_secs_f32();
         ed.last_frame = now;
-        rustudio_core::load_trace::frame(ed.game.frame_no.saturating_sub(1) as u64, dt as f64 * 1000.0);
+        lloyd_core::load_trace::frame(ed.game.frame_no.saturating_sub(1) as u64, dt as f64 * 1000.0);
         // The status bar's fps counts the frames that followed the frame
         // before at once — asked for by it, or brought by input — not the
         // ones a timer woke the editor for (a poll, a tooltip, a sway) or
@@ -5583,7 +5583,7 @@ impl RustudioApp {
             if ed.game.fixed_dt.is_some() && ed.harness.run.play_started.is_some() {
                 *ed.harness.run.play_game_time.get_or_insert(0.0) += step;
             }
-            let _p = rustudio_core::bench::scope("play_tick");
+            let _p = lloyd_core::bench::scope("play_tick");
             ed.play_tick(&ctx, step);
         }
         self.watchdog.stage("Play tick", "plugins");
@@ -5601,11 +5601,11 @@ impl RustudioApp {
             ed.file_sync_tick();
             ed.template_preview_tick();
             ed.plugins_tick();
-            if ed.builtin_tools.use_native(rustudio_core::rustudio_settings::BuiltinTool::Toolbox) {
+            if ed.builtin_tools.use_native(lloyd_core::rustudio_settings::BuiltinTool::Toolbox) {
                 ed.toolbox_tick(&ctx);
             }
             ed.asset_manager_tick(&ctx);
-            if ed.builtin_tools.use_native(rustudio_core::rustudio_settings::BuiltinTool::Toolbox) {
+            if ed.builtin_tools.use_native(lloyd_core::rustudio_settings::BuiltinTool::Toolbox) {
                 ed.toolbox_harness_tick();
             }
         }
@@ -5703,7 +5703,7 @@ impl RustudioApp {
         ed.project_windows(&ctx);
         ed.sync_explorer_to_selection();
         {
-            let _p = rustudio_core::bench::scope("scene_sync");
+            let _p = lloyd_core::bench::scope("scene_sync");
             ed.game.scene.sync(&mut ed.game.doc);
             ed.game.scene_synced_frame = ed.game.frame_no;
         }
@@ -5762,7 +5762,7 @@ impl RustudioApp {
             }
         }
         let ed = &mut self.ed;
-        if let Some(scale) = rustudio_core::rustudio_settings::ui_scale() {
+        if let Some(scale) = lloyd_core::rustudio_settings::ui_scale() {
             ed.ui.zoom = scale;
             ed.auto_zoom = false;
         }
@@ -5820,7 +5820,7 @@ impl RustudioApp {
             #[cfg(target_os = "android")]
             let top_notch: i8 = {
                 let screen = ctx.viewport_rect();
-                let mode = rustudio_core::rustudio_settings::display_cutout_mode();
+                let mode = lloyd_core::rustudio_settings::display_cutout_mode();
                 let already_padded = if mode == "safe_pad" {
                     let ppp = ctx.pixels_per_point().max(0.5);
                     (crate::android::jni::display_cutout_insets()[1].max(0) as f32) / ppp
@@ -5883,7 +5883,7 @@ impl RustudioApp {
         let ed = &mut self.ed;
 
         {
-            let _p = rustudio_core::bench::scope("editor_chrome");
+            let _p = lloyd_core::bench::scope("editor_chrome");
             let menu_resp = egui::Panel::top("menu")
                 .frame(
                     egui::Frame::new()
@@ -5891,7 +5891,7 @@ impl RustudioApp {
                         .inner_margin(egui::Margin::symmetric(10, 4)),
                 )
                 .show(ui, |ui| {
-                    let _p = rustudio_core::bench::scope("menu_bar");
+                    let _p = lloyd_core::bench::scope("menu_bar");
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 6.0;
                         crate::icons::logo(ui, 18.0);
@@ -5914,7 +5914,7 @@ impl RustudioApp {
                         .inner_margin(egui::Margin::symmetric(10, 5)),
                 )
                 .show(ui, |ui| {
-                    let _p = rustudio_core::bench::scope("test_toolbar");
+                    let _p = lloyd_core::bench::scope("test_toolbar");
                     ed.studio_top_row(ui);
                 });
             if !hide_ribbon_for_kb {
@@ -5925,7 +5925,7 @@ impl RustudioApp {
                             .inner_margin(egui::Margin::symmetric(8, 4)),
                     )
                     .show(ui, |ui| {
-                        let _p = rustudio_core::bench::scope("ribbon");
+                        let _p = lloyd_core::bench::scope("ribbon");
                         ed.studio_ribbon(ui);
                     });
                 let tr = toolbar_resp.response.rect;
@@ -6071,7 +6071,7 @@ impl RustudioApp {
                                                 egui::pos2(r.min.x + 11.0, r.center().y),
                                                 egui::Vec2::splat(13.0),
                                             );
-                                            rustudio_engine::ti::paint(
+                                            lloyd_engine::ti::paint(
                                                 p,
                                                 icon_r,
                                                 icon,
@@ -6134,7 +6134,7 @@ impl RustudioApp {
                                         egui::Stroke::new(1.0, if resp.hovered() { pal.accent } else { pal.border_subtle }),
                                         egui::StrokeKind::Inside,
                                     );
-                                    rustudio_engine::ti::paint(
+                                    lloyd_engine::ti::paint(
                                         p,
                                         r.shrink(5.0),
                                         icon,
@@ -6189,7 +6189,7 @@ impl RustudioApp {
                                         egui::Stroke::new(1.0, if resp.hovered() { pal.accent } else { pal.border_subtle }),
                                         egui::StrokeKind::Inside,
                                     );
-                                    rustudio_engine::ti::paint(
+                                    lloyd_engine::ti::paint(
                                         p,
                                         r.shrink(5.0),
                                         icon,
@@ -6245,7 +6245,7 @@ impl RustudioApp {
         });
         self.ed.game.touch.zones.direct_drag.clear();
         self.ed.game.touch.zones.direct_drag.extend_from_slice(&self.ed.mobile_drag_rects);
-        let _dock_scope = rustudio_core::bench::scope("dock_panels");
+        let _dock_scope = lloyd_core::bench::scope("dock_panels");
         let windows: Vec<(String, String)> = if self.panels.popped.is_empty() {
             Vec::new()
         } else {
@@ -6253,7 +6253,7 @@ impl RustudioApp {
         };
         let dock_modal_open = self.is_modal_open(&ctx);
         ctx.data_mut(|d| d.insert_temp(egui::Id::new("rustudio_modal_open"), dock_modal_open));
-        rustudio_engine::touch_input::set_modal_open(dock_modal_open);
+        lloyd_engine::touch_input::set_modal_open(dock_modal_open);
         let mut dock_rect = egui::Rect::NOTHING;
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(theme::current().canvas))
@@ -6285,7 +6285,7 @@ impl RustudioApp {
         self.panel_windows(&ctx, &windows, dock_rect);
         // Render touch-friendly in-viewport floating windows (draggable, resizable, click-to-collapse).
         self.mobile_windows.set_touch_mode(
-            cfg!(target_os = "android") || rustudio_core::rustudio_settings::mobile_floating_windows(),
+            cfg!(target_os = "android") || lloyd_core::rustudio_settings::mobile_floating_windows(),
         );
         // Process docked minimize / restore requests.
         let min_reqs = std::mem::take(&mut self.ed.ui.minimize_requests);
@@ -6310,7 +6310,7 @@ impl RustudioApp {
         }
         let modal_open = self.is_modal_open(&ctx);
         ctx.data_mut(|d| d.insert_temp(egui::Id::new("rustudio_modal_open"), modal_open));
-        rustudio_engine::touch_input::set_modal_open(modal_open);
+        lloyd_engine::touch_input::set_modal_open(modal_open);
         let mobile_actions = {
             let mut viewer = Viewer { ed: &mut self.ed, window: None, windows: &windows };
             self.mobile_windows.show(&ctx, dock_rect, modal_open, |ui, tab| viewer.ui(ui, tab))
@@ -6392,7 +6392,7 @@ impl RustudioApp {
                 }
             }
         }
-        if let Some(on) = rustudio_engine::gui::share().microprofiler_req.take() {
+        if let Some(on) = lloyd_engine::gui::share().microprofiler_req.take() {
             self.ed.ui.panel_requests.push((Tab::Profiler, Some(on)));
         }
         for (tab, want) in std::mem::take(&mut self.ed.ui.panel_requests) {
@@ -6547,10 +6547,10 @@ impl RustudioApp {
         ed.graphics_settings_ui(&ctx);
         ed.studio_settings_ui(&ctx);
         ed.user_screenshot_tick(&ctx);
-        rustudio_engine::runtime::domains::assets_cloud::capture::frame_tick(&ctx, ed.game.viewport_rect);
+        lloyd_engine::runtime::domains::assets_cloud::capture::frame_tick(&ctx, ed.game.viewport_rect);
         ed.confirm_ui(&ctx);
         ed.account_window(&ctx);
-        if ed.builtin_tools.use_native(rustudio_core::rustudio_settings::BuiltinTool::RigBuilder) {
+        if ed.builtin_tools.use_native(lloyd_core::rustudio_settings::BuiltinTool::RigBuilder) {
             ed.character_builder_window(&ctx);
         }
         ed.cloud_windows(&ctx);
@@ -6569,7 +6569,7 @@ impl RustudioApp {
         let _ = ed;
         let end_modal_open = self.is_modal_open(&ctx);
         ctx.data_mut(|d| d.insert_temp(egui::Id::new("rustudio_modal_open"), end_modal_open));
-        rustudio_engine::touch_input::set_modal_open(end_modal_open);
+        lloyd_engine::touch_input::set_modal_open(end_modal_open);
         #[cfg(target_os = "android")]
         let (vm_kb_open, vm_safe_rect) = (self.keyboard.height(&ctx) > 0.0, ctx.content_rect());
         #[cfg(not(target_os = "android"))]
@@ -6661,7 +6661,7 @@ impl RustudioApp {
         ed.ui_shots_tick(&ctx);
         let work_ms = frame_start.elapsed().as_secs_f32() * 1000.0;
         ed.last_work_ms = work_ms;
-        if rustudio_core::rustudio_settings::perf_overlay_enabled() {
+        if lloyd_core::rustudio_settings::perf_overlay_enabled() {
             ed.perf_overlay.set_render_target(
                 ed.game.last_render_scale,
                 ed.game.last_render_target[0],
@@ -6671,21 +6671,21 @@ impl RustudioApp {
                 ed.perf_overlay.record_frame_auto_gpu(dt * 1000.0, work_ms);
             }
         }
-        if rustudio_core::profiler::active() {
-            rustudio_player::profiler_counters::sample(&ed.game);
+        if lloyd_core::profiler::active() {
+            lloyd_player::profiler_counters::sample(&ed.game);
             thread_local! { static TC: std::cell::Cell<(u64, u64)> = const { std::cell::Cell::new((0, 0)) }; }
             TC.with(|tc| {
                 let (mut s, mut r) = tc.get();
                 use std::sync::atomic::Ordering::Relaxed;
-                use rustudio_core::profiler::Cat;
-                rustudio_player::profiler_counters::rate_from_total("Team Create sent", Cat::Network, rustudio_net::rtcio::BYTES_SENT.load(Relaxed), &mut s);
-                rustudio_player::profiler_counters::rate_from_total("Team Create received", Cat::Network, rustudio_net::rtcio::BYTES_RECEIVED.load(Relaxed), &mut r);
+                use lloyd_core::profiler::Cat;
+                lloyd_player::profiler_counters::rate_from_total("Team Create sent", Cat::Network, lloyd_net::rtcio::BYTES_SENT.load(Relaxed), &mut s);
+                lloyd_player::profiler_counters::rate_from_total("Team Create received", Cat::Network, lloyd_net::rtcio::BYTES_RECEIVED.load(Relaxed), &mut r);
                 tc.set((s, r));
             });
         }
         // RUSTUDIO_GPU_TIMING: resolve this frame's GPU timestamps, collect finished ones.
         if let Some(rs) = ed.game.render_state.as_ref() {
-            rustudio_render::gpu_timing::end_frame(&rs.device, &rs.queue);
+            lloyd_render::gpu_timing::end_frame(&rs.device, &rs.queue);
         }
         if ed.harness.run.bench_frame(&mut ed.game, &ctx, work_ms, dt) {
             ed.finish_run(&ctx, "bench");
@@ -6745,7 +6745,7 @@ impl RustudioApp {
     fn play_full_frame(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, frame_start: Instant, dt: f32) {
         let ed = &mut self.ed;
         {
-            let _p = rustudio_core::bench::scope("scene_sync");
+            let _p = lloyd_core::bench::scope("scene_sync");
             ed.game.scene.sync(&mut ed.game.doc);
             ed.game.scene_synced_frame = ed.game.frame_no;
         }
@@ -6768,14 +6768,14 @@ impl RustudioApp {
         }
         let modal_open = self.is_modal_open(ctx);
         ctx.data_mut(|d| d.insert_temp(egui::Id::new("rustudio_modal_open"), modal_open));
-        rustudio_engine::touch_input::set_modal_open(modal_open);
+        lloyd_engine::touch_input::set_modal_open(modal_open);
         let ed = &mut self.ed;
         let mut stop = false;
         let mut dock = false;
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(theme::current().canvas))
             .show(ui, |ui| {
-                let _p = rustudio_core::bench::scope("viewport");
+                let _p = lloyd_core::bench::scope("viewport");
                 ed.viewport_ui(ui);
                 stop = ed.play_stop_button(ui);
                 dock = ed.play_full_button(ui, true);
@@ -6789,7 +6789,7 @@ impl RustudioApp {
             ctx.request_repaint();
         }
         ed.user_screenshot_tick(ctx);
-        rustudio_engine::runtime::domains::assets_cloud::capture::frame_tick(ctx, ed.game.viewport_rect);
+        lloyd_engine::runtime::domains::assets_cloud::capture::frame_tick(ctx, ed.game.viewport_rect);
         ed.confirm_ui(ctx);
         ed.account_window(ctx);
         ed.cloud_windows(ctx);
@@ -6846,7 +6846,7 @@ impl RustudioApp {
 
         let modal_open = self.is_modal_open(ctx);
         ctx.data_mut(|d| d.insert_temp(egui::Id::new("rustudio_modal_open"), modal_open));
-        rustudio_engine::touch_input::set_modal_open(modal_open);
+        lloyd_engine::touch_input::set_modal_open(modal_open);
 
         // Detect whether RuANIMATOR is open (docked, popped out, or floating) or has an active rig.
         let anim_tab_open = self.dock.find_tab(&Tab::AnimEditor).is_some()
@@ -6890,7 +6890,7 @@ impl RustudioApp {
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(theme::current().canvas))
             .show(ui, |ui| {
-                let _p = rustudio_core::bench::scope("viewport");
+                let _p = lloyd_core::bench::scope("viewport");
                 dock_rect = ui.max_rect();
                 self.ed.viewport_ui(ui);
             });
@@ -6928,7 +6928,7 @@ impl RustudioApp {
         let ed = &mut self.ed;
         ed.plugins_ui(ctx);
         ed.user_screenshot_tick(ctx);
-        rustudio_engine::runtime::domains::assets_cloud::capture::frame_tick(ctx, ed.game.viewport_rect);
+        lloyd_engine::runtime::domains::assets_cloud::capture::frame_tick(ctx, ed.game.viewport_rect);
         ed.confirm_ui(ctx);
         ed.account_window(ctx);
         ed.cloud_windows(ctx);
@@ -6937,7 +6937,7 @@ impl RustudioApp {
 
         let end_modal_open = self.is_modal_open(ctx);
         ctx.data_mut(|d| d.insert_temp(egui::Id::new("rustudio_modal_open"), end_modal_open));
-        rustudio_engine::touch_input::set_modal_open(end_modal_open);
+        lloyd_engine::touch_input::set_modal_open(end_modal_open);
 
         let esc_exit = ctx.input(|i| i.key_pressed(egui::Key::Escape))
             && !ctx.egui_wants_keyboard_input()
@@ -6996,7 +6996,7 @@ impl RustudioApp {
     fn no_ui_frame(&mut self, ui: &mut egui::Ui, ctx: &egui::Context, frame_start: Instant, dt: f32) {
         let ed = &mut self.ed;
         {
-            let _p = rustudio_core::bench::scope("scene_sync");
+            let _p = lloyd_core::bench::scope("scene_sync");
             ed.game.scene.sync(&mut ed.game.doc);
             ed.game.scene_synced_frame = ed.game.frame_no;
         }
@@ -7031,12 +7031,12 @@ impl RustudioApp {
         self.ed.mobile_window_rects.clear();
         let modal_open = self.is_modal_open(ctx);
         ctx.data_mut(|d| d.insert_temp(egui::Id::new("rustudio_modal_open"), modal_open));
-        rustudio_engine::touch_input::set_modal_open(modal_open);
+        lloyd_engine::touch_input::set_modal_open(modal_open);
         let ed = &mut self.ed;
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(theme::current().canvas))
             .show(ui, |ui| {
-                let _p = rustudio_core::bench::scope("viewport");
+                let _p = lloyd_core::bench::scope("viewport");
                 ed.viewport_ui(ui);
             });
         // Open plugin widgets as fixed panels over the view (no dock here).
@@ -7044,7 +7044,7 @@ impl RustudioApp {
             ed.plugin_noui_widgets(ctx);
         }
         ed.user_screenshot_tick(ctx);
-        rustudio_engine::runtime::domains::assets_cloud::capture::frame_tick(ctx, ed.game.viewport_rect);
+        lloyd_engine::runtime::domains::assets_cloud::capture::frame_tick(ctx, ed.game.viewport_rect);
         self.watchdog.stage("3D view", "harness and screenshot readback");
         self.finish_frame(ctx, frame_start, dt);
     }
@@ -7148,7 +7148,7 @@ impl Editor {
         const GAP: f32 = 12.0; // between the bar's buttons (TopBar Constants Padding)
         const TOP_MARGIN: f32 = BAR_H - BUTTON - 2.0 * BUTTON_PAD; // TopBarTopMargin
         const SIDE: f32 = 16.0; // ScreenSideOffset
-        let [_, raw_t, raw_r, _] = rustudio_engine::runtime::domains::gui_input::device_safe_insets();
+        let [_, raw_t, raw_r, _] = lloyd_engine::runtime::domains::gui_input::device_safe_insets();
         let win = ui.ctx().viewport_rect();
         let st = (win.min.y + raw_t - rect.min.y).max(0.0);
         let sr = (rect.max.x - (win.max.x - raw_r)).max(0.0);
@@ -7206,7 +7206,7 @@ impl Editor {
     /// from Android display cutouts / notches so plugin widgets never bury it.
     pub fn plugin_mode_exit_pill(&mut self, ctx: &egui::Context, ruanim_open: Option<bool>) -> (bool, bool) {
         use egui::{FontId, Sense, Stroke, Vec2};
-        let [_, raw_t, raw_r, _] = rustudio_engine::runtime::domains::gui_input::device_safe_insets();
+        let [_, raw_t, raw_r, _] = lloyd_engine::runtime::domains::gui_input::device_safe_insets();
         let win = ctx.viewport_rect();
         let content = ctx.content_rect();
         let safe_top = (win.min.y + raw_t - content.min.y).max(0.0);
@@ -7258,7 +7258,7 @@ impl Editor {
                             egui::pos2(r.min.x + 15.0, r.center().y),
                             Vec2::splat(13.0),
                         );
-                        rustudio_engine::ti::paint(
+                        lloyd_engine::ti::paint(
                             p,
                             icon_r,
                             if is_open { "movie" } else { "movie-off" },
@@ -7306,7 +7306,7 @@ impl Editor {
                         egui::pos2(r.min.x + 17.0, r.center().y),
                         Vec2::splat(14.0),
                     );
-                    rustudio_engine::ti::paint(p, icon_r, "arrows-minimize", pal.text);
+                    lloyd_engine::ti::paint(p, icon_r, "arrows-minimize", pal.text);
                     p.text(
                         egui::pos2(r.min.x + 29.0, r.center().y),
                         egui::Align2::LEFT_CENTER,
@@ -7351,8 +7351,8 @@ impl Editor {
     fn harness_tick(&mut self, ctx: &egui::Context) {
         if self.harness.run.start_play && self.game.viewport_rect.is_positive() && self.game.frame_no >= 2 && !self.place_loading() {
             self.harness.run.start_play = false;
-            self.start_play(rustudio_engine::runtime::RunMode::Play);
-            self.harness.run.play_started = Some(rustudio_core::sim_clock::now());
+            self.start_play(lloyd_engine::runtime::RunMode::Play);
+            self.harness.run.play_started = Some(lloyd_core::sim_clock::now());
         }
         if let Some(reason) = self.harness.run.tick_before_shot(&mut self.game, self.last_work_ms) {
             self.finish_run(ctx, reason);

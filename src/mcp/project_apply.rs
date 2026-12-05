@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 
 use rbx_dom_weak::types::{Ref, Variant};
 use rbx_dom_weak::{ustr, InstanceBuilder};
-use rustudio_core::doc::Document;
+use lloyd_core::doc::Document;
 use serde_json::{json, Value as J};
 
 use super::tree;

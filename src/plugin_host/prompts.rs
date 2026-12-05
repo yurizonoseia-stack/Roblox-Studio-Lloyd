@@ -244,7 +244,7 @@ pub fn open_url_later(url: String) {
 pub fn model_upload(title: &str, description: &str, user_id: u64) -> (&'static str, String, serde_json::Value) {
     (
         "POST",
-        rustudio_account::plugins::USER_AUTH_ASSETS_URL.to_string(),
+        lloyd_account::plugins::USER_AUTH_ASSETS_URL.to_string(),
         serde_json::json!({
             "assetType": "Model",
             "displayName": title,
@@ -256,7 +256,7 @@ pub fn model_upload(title: &str, description: &str, user_id: u64) -> (&'static s
 
 /// The Asset Configuration windows: Save uploads the selection on a worker
 /// thread (only from a person's click: harness answers never upload).
-fn asset_config_ui(ctx: &egui::Context, doc: &rustudio_core::doc::Document) {
+fn asset_config_ui(ctx: &egui::Context, doc: &lloyd_core::doc::Document) {
     CONFIGS.with(|c| {
         let mut close = Vec::new();
         for cfg in c.borrow_mut().iter_mut() {
@@ -329,11 +329,11 @@ fn asset_config_ui(ctx: &egui::Context, doc: &rustudio_core::doc::Document) {
 /// The upload itself (multipart `request` + `fileContent`, then the
 /// operation is polled). Not run by any check: it publishes to the account.
 fn upload_model(title: &str, description: &str, rbxm: &[u8], is_anim: bool) -> Result<u64, String> {
-    let config = rustudio_account::AccountConfig::load().map_err(|e| e.to_string())?;
-    let c = rustudio_account::Client::open(config).map_err(|e| e.describe())?;
-    let api = rustudio_account::cloud::CloudApi::new(
+    let config = lloyd_account::AccountConfig::load().map_err(|e| e.to_string())?;
+    let c = lloyd_account::Client::open(config).map_err(|e| e.describe())?;
+    let api = lloyd_account::cloud::CloudApi::new(
         c.session,
-        rustudio_account::cloud::Endpoints::default(),
+        lloyd_account::cloud::Endpoints::default(),
         None,
     );
     let asset_type = if is_anim { "Animation" } else { "Model" };
@@ -346,7 +346,7 @@ fn upload_model(title: &str, description: &str, rbxm: &[u8], is_anim: bool) -> R
 /// native (rfd), awaited off the UI thread (on Android rustudio's own
 /// picker, drawn here); the asset-id picker is a window like Studio's
 /// Asset Configuration.
-pub fn ui(ctx: &egui::Context, doc: &rustudio_core::doc::Document) {
+pub fn ui(ctx: &egui::Context, doc: &lloyd_core::doc::Document) {
     use crate::file_dialog::Request;
     for (id, kind) in take_new() {
         match kind {
@@ -494,14 +494,14 @@ fn spawn(ctx: &egui::Context, id: u64, d: crate::file_dialog::Request, pick: Pic
 
 /// Wavefront OBJ of the parts under `refs` (each part as its box; a
 /// MeshPart / union as its bounding box).
-pub fn obj_text(doc: &rustudio_core::doc::Document, refs: &[rbx_dom_weak::types::Ref]) -> String {
+pub fn obj_text(doc: &lloyd_core::doc::Document, refs: &[rbx_dom_weak::types::Ref]) -> String {
     use rbx_dom_weak::types::Variant;
     let mut out = String::from("# Exported by rustudio\n");
     let mut base = 1;
     let mut seen = std::collections::HashSet::new();
     for r in refs {
         for i in doc.dom.descendants_of(*r) {
-            if !seen.insert(i.referent()) || !rustudio_core::doc::is_a(i.class.as_str(), "BasePart") {
+            if !seen.insert(i.referent()) || !lloyd_core::doc::is_a(i.class.as_str(), "BasePart") {
                 continue;
             }
             let (Some(Variant::CFrame(cf)), Some(Variant::Vector3(size))) =

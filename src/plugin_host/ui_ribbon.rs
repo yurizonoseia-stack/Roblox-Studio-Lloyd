@@ -40,7 +40,7 @@ use rbx_dom_weak::types::Ref;
 use crate::app::{Editor, Level, Tool};
 use crate::plugin_host::api::menus::{self, MenuView, OpenMenu};
 use crate::plugin_host::api::toolbar::{self, RibbonButton, RibbonGroup};
-use rustudio_engine::runtime::Side;
+use lloyd_engine::runtime::Side;
 use crate::studio_ui::theme;
 
 use super::{Trigger, UiKind};
@@ -210,21 +210,21 @@ fn load_icon(id: &str) -> Result<egui::ColorImage, String> {
         };
         let tid: u64 = field("id").and_then(|v| v.parse().ok()).ok_or("rbxthumb without an id")?;
         let kind = match field("type").unwrap_or_default().as_str() {
-            "AvatarHeadShot" | "Avatar" | "AvatarBust" => rustudio_account::characters::Thumb::User,
-            "Outfit" => rustudio_account::characters::Thumb::Outfit,
-            _ => rustudio_account::characters::Thumb::Asset,
+            "AvatarHeadShot" | "Avatar" | "AvatarBust" => lloyd_account::characters::Thumb::User,
+            "Outfit" => lloyd_account::characters::Thumb::Outfit,
+            _ => lloyd_account::characters::Thumb::Asset,
         };
-        rustudio_account::characters::thumbnails(kind, &[tid])
+        lloyd_account::characters::thumbnails(kind, &[tid])
             .map_err(|e| e.to_string())?
             .into_iter()
             .next()
             .map(|(_, b)| b)
             .ok_or("thumbnail not ready")?
-    } else if (id.starts_with("http://") || id.starts_with("https://")) && rustudio_core::assets::asset_ref(id).is_none() {
+    } else if (id.starts_with("http://") || id.starts_with("https://")) && lloyd_core::assets::asset_ref(id).is_none() {
         let mut resp = ureq::get(id).call().map_err(|e| e.to_string())?;
         resp.body_mut().with_config().limit(8 << 20).read_to_vec().map_err(|e| e.to_string())?
     } else {
-        rustudio_core::assets::content_blocking(id)?.as_ref().clone()
+        lloyd_core::assets::content_blocking(id)?.as_ref().clone()
     };
     match decode(&bytes) {
         Ok(img) => Ok(img),
@@ -238,7 +238,7 @@ fn load_icon(id: &str) -> Result<egui::ColorImage, String> {
             });
             match inner {
                 Some(n) if text.starts_with("<roblox") => {
-                    let b = rustudio_core::assets::content_blocking(&format!("rbxassetid://{n}"))?;
+                    let b = lloyd_core::assets::content_blocking(&format!("rbxassetid://{n}"))?;
                     decode(&b)
                 }
                 _ => Err(e),
@@ -316,10 +316,10 @@ pub fn is_builtin_plugin_group(plugin_name: &str) -> bool {
 /// Material Picker), returns which `BuiltinTool` owns it.
 pub fn promoted_builtin_tool(
     plugin_name: &str,
-    choices: rustudio_core::rustudio_settings::BuiltinToolChoices,
-) -> Option<rustudio_core::rustudio_settings::BuiltinTool> {
+    choices: lloyd_core::rustudio_settings::BuiltinToolChoices,
+) -> Option<lloyd_core::rustudio_settings::BuiltinTool> {
     let stem = plugin_name.strip_prefix("builtin_")?.trim_end_matches(".rbxm");
-    let tool = rustudio_core::rustudio_settings::BuiltinTool::for_plugin_stem(stem)?;
+    let tool = lloyd_core::rustudio_settings::BuiltinTool::for_plugin_stem(stem)?;
     choices.use_roblox(tool).then_some(tool)
 }
 
@@ -437,7 +437,7 @@ impl Editor {
     /// Switches a Select/Move/Scale/Rotate tool using either Roblox's dragger
     /// plugin or rustudio's native `Tool`.
     pub fn trigger_dragger_or_native(&mut self, tool: Tool, stem: &str) {
-        if self.builtin_tools.use_roblox(rustudio_core::rustudio_settings::BuiltinTool::Draggers) {
+        if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Draggers) {
             self.tool = Tool::None;
             self.trigger_promoted_plugin_button(stem);
         } else {
@@ -487,9 +487,9 @@ impl Editor {
             Where::Play(side) => {
                 self.plugin_bar.last_sync = None;
                 self.game
-                    .with_play_side(side, |rt, _, _| match rustudio_engine::runtime::world(&rt.lua) {
+                    .with_play_side(side, |rt, _, _| match lloyd_engine::runtime::world(&rt.lua) {
                         Ok(w) => {
-                            let d: &rustudio_core::doc::Document = w.d();
+                            let d: &lloyd_core::doc::Document = w.d();
                             snapshot(&rt.lua, d)
                         }
                         Err(_) => UiModel::default(),
@@ -541,7 +541,7 @@ impl Editor {
                     if let Some(t) = self.plugin_bar.saved_tool.take() {
                         let native_ok = !self
                             .builtin_tools
-                            .use_roblox(rustudio_core::rustudio_settings::BuiltinTool::Draggers)
+                            .use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Draggers)
                             || !matches!(t, Tool::Select | Tool::Move | Tool::Scale | Tool::Rotate);
                         if self.tool == Tool::None && native_ok {
                             self.tool = t;
@@ -1308,7 +1308,7 @@ pub fn tool_for_ribbon(name: &str) -> Option<Tool> {
 }
 
 /// The UI model of a VM whose objects live in `doc`.
-pub(super) fn snapshot(lua: &mlua::Lua, doc: &rustudio_core::doc::Document) -> UiModel {
+pub(super) fn snapshot(lua: &mlua::Lua, doc: &lloyd_core::doc::Document) -> UiModel {
     let groups = toolbar::ribbon(lua, doc);
     let s = |r: Ref, k: &str| match doc.prop(r, k) {
         Some(rbx_dom_weak::types::Variant::String(s)) => s,

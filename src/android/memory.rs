@@ -117,7 +117,7 @@ pub fn log_trim(level: i32, critical: bool) {
 pub fn tick(doing: &str) {
     let now = Instant::now();
     if super::lifecycle::take_low_memory() {
-        rustudio_core::heap::trim();
+        lloyd_core::heap::trim();
         log::warn!(
             "memory: the system is low on memory at {} MB resident{}{}",
             resident_mb().unwrap_or(0),

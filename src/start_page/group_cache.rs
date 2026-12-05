@@ -5,8 +5,8 @@
 
 use std::path::PathBuf;
 
-use rustudio_account::cloud::GroupInfo;
-use rustudio_account::Experience;
+use lloyd_account::cloud::GroupInfo;
+use lloyd_account::Experience;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -36,7 +36,7 @@ struct File {
 const VERSION: u32 = 1;
 
 fn path(uid: u64) -> PathBuf {
-    let places = rustudio_account::cloud::PlaceCache::default().root;
+    let places = lloyd_account::cloud::PlaceCache::default().root;
     places
         .parent()
         .map(|p| p.to_path_buf())
@@ -97,7 +97,7 @@ mod tests {
             id,
             name: format!("e{id}"),
             root_place_id: Some(id + 1),
-            creator_type: rustudio_account::CreatorKind::Group,
+            creator_type: lloyd_account::CreatorKind::Group,
             creator_id: 9,
             creator_name: "g".into(),
             updated: String::new(),

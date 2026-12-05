@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use egui::{Color32, FontId, Painter, Pos2, Rect, Shape, Stroke, TouchId, TouchPhase, Vec2 as EguiVec2};
 use glam::{Vec2, Vec3};
-use rustudio_render::camera::Camera;
+use lloyd_render::camera::Camera;
 use serde::{Deserialize, Serialize};
 
 /// Stationary hold time before the hold-to-hide ring and countdown pill appear.

@@ -14,7 +14,7 @@ use super::*;
 pub(crate) fn temp_data() {
     // (the engine's `__rs_…` internals are hidden in the shipped binary and
     // in a non-test build of the engine crate; plugin tests drive them)
-    rustudio_engine::globals_parity::show_internals(true);
+    lloyd_engine::globals_parity::show_internals(true);
     static ONCE: std::sync::Once = std::sync::Once::new();
     ONCE.call_once(|| {
         let dir = std::env::temp_dir().join(format!("rustudio-plugin-test-{}", std::process::id()));
@@ -522,7 +522,7 @@ fn input_object_changed_and_property_signals_fire_once_per_write() {
 
 #[test]
 fn command_identity_gets_plugin_manager_interface() {
-    use rustudio_engine::runtime::security::{with_main_identity, COMMAND};
+    use lloyd_engine::runtime::security::{with_main_identity, COMMAND};
 
     let rt = crate::studio_hooks::new_runtime().unwrap();
     rt.enter(World::new(Document::new_place(), RunMode::Run));
@@ -762,7 +762,7 @@ fn builtin_plugin_round2_apis_and_security_gates() {
             .write_to(&mut std::io::Cursor::new(&mut png_bytes), image::ImageFormat::Png)
             .unwrap();
     }
-    rustudio_core::assets::register_generated("rbxtemp://987654321", png_bytes);
+    lloyd_core::assets::register_generated("rbxtemp://987654321", png_bytes);
 
     let mut doc = Document::new_place();
     let mut h = PluginHost::default();
@@ -782,7 +782,7 @@ fn builtin_plugin_round2_apis_and_security_gates() {
     let out = lines(&mut h);
     assert!(has(&out, "r2_ok"), "{out:#?}");
     assert!(has(&out, "user_gate true true false false"), "{out:#?}");
-    rustudio_core::assets::unregister_generated("rbxtemp://987654321");
+    lloyd_core::assets::unregister_generated("rbxtemp://987654321");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -923,7 +923,7 @@ fn deferred_builtin_plugins_load_on_first_use() {
 
 #[test]
 fn builtin_tool_selector_registers_one_of_each_and_never_materializes_unchosen() {
-    use rustudio_core::rustudio_settings::{BuiltinTool, BuiltinToolChoices, ToolImpl};
+    use lloyd_core::rustudio_settings::{BuiltinTool, BuiltinToolChoices, ToolImpl};
 
     temp_data();
     let dir = std::env::temp_dir().join(format!("rustudio-tool-selector-{}", std::process::id()));
@@ -1143,7 +1143,7 @@ fn builtin_plugins_stay_off_plugins_tab_and_have_studio_icons() {
 
     // On a machine with Studio SVG textures installed, every single built-in
     // icon URI must resolve to an existing PNG file on disk.
-    let has_svg = rustudio_core::assets::resolve(
+    let has_svg = lloyd_core::assets::resolve(
         "rbxasset://studio_svg_textures/Shared/Ribbon/Dark/Medium/RibbonToolbox.png",
         None,
     )
@@ -1151,7 +1151,7 @@ fn builtin_plugins_stay_off_plugins_tab_and_have_studio_icons() {
     if has_svg {
         let mut missing = Vec::new();
         for (p, tb, id, uri) in &icon_uris {
-            let ok = rustudio_core::assets::resolve(uri, None).is_some_and(|path| path.is_file());
+            let ok = lloyd_core::assets::resolve(uri, None).is_some_and(|path| path.is_file());
             if !ok {
                 missing.push(format!("{p} {tb}/{id} -> {uri}"));
             }
@@ -1166,7 +1166,7 @@ fn edit_sound_preview_syncs_dom_properties_and_edit_vm() {
     use rbx_dom_weak::{ustr, InstanceBuilder};
     use std::time::Duration;
 
-    let dir = rustudio_core::assets::content_dir().join("sounds");
+    let dir = lloyd_core::assets::content_dir().join("sounds");
     let _ = std::fs::create_dir_all(&dir);
     // 0.30 s 16-bit mono WAV at 16 kHz.
     let n = 4800u32;
@@ -1191,11 +1191,11 @@ fn edit_sound_preview_syncs_dom_properties_and_edit_vm() {
     let _ = std::fs::write(dir.join("app-edit-preview.wav"), &wav);
     let id = "rbxasset://sounds/app-edit-preview.wav".to_string();
 
-    let mut game = rustudio_player::game::Game::new(None);
+    let mut game = lloyd_player::game::Game::new(None);
     let mut host = PluginHost::default();
     let _ = host.with_edit_vm(&mut game.doc, |_| ());
 
-    let tick = |game: &mut rustudio_player::game::Game, host: &mut PluginHost| {
+    let tick = |game: &mut lloyd_player::game::Game, host: &mut PluginHost| {
         let (cmds, seeks, listener) = host.take_edit_audio_requests();
         let ev = game.edit_audio_tick(cmds, seeks, listener);
         host.deliver_edit_audio_events(&mut game.doc, &ev);

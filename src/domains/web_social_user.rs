@@ -132,7 +132,7 @@ pub fn install_service(lua: &Lua) -> mlua::Result<()> {
         "begin",
         lua.create_function(|lua, (global, universe): (u64, u64)| {
             http::background(lua, move |session, _| {
-                rustudio_account::web_social::resolve_private_user(&session, global, universe)
+                lloyd_account::web_social::resolve_private_user(&session, global, universe)
                     .map_err(|e| e.to_string())
             })
         })?,

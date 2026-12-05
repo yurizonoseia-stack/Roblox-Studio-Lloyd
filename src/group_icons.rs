@@ -12,7 +12,7 @@ use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, SystemTime};
 
 use egui::{CornerRadius, Rect};
-use rustudio_engine::theme;
+use lloyd_engine::theme;
 
 /// Pixels kept per icon: rows are ~28 px, twice that on HiDPI.
 const DECODE: u32 = 64;
@@ -31,7 +31,7 @@ struct State {
 static STATE: LazyLock<Mutex<State>> = LazyLock::new(Default::default);
 
 fn dir() -> PathBuf {
-    rustudio_core::paths::cache().join("rustudio").join("group-icons")
+    lloyd_core::paths::cache().join("rustudio").join("group-icons")
 }
 
 /// Starts loading these groups' icons (each once per run); `thumbnails`

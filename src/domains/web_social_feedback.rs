@@ -17,7 +17,7 @@ pub fn install(lua:&Lua)->mlua::Result<()> {
     })?)?;
     ctx.set("begin",lua.create_function(|lua,(kind,id,comment):(String,u64,Option<String>)| {
         http::background(lua,move|session,scope| {
-            use rustudio_account::web_social::{Read,submit_player_feedback};
+            use lloyd_account::web_social::{Read,submit_player_feedback};
             match kind.as_str() {
                 "root"=>Read::ExperienceDetails(id).fetch_in(&session,&scope),
                 "eligibility"=>Read::FeedbackEligibility(id).fetch_in(&session,&scope),

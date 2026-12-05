@@ -10,9 +10,9 @@ use egui::{Event, Key, Modifiers, PointerButton, Vec2};
 
 use super::{key, SelfTest, Step};
 use crate::app::Editor;
-use rustudio_core::doc::Document;
+use lloyd_core::doc::Document;
 use crate::play::game::game_menu::MenuPage;
-use rustudio_engine::runtime::Side;
+use lloyd_engine::runtime::Side;
 
 /// Every page the hover sweep visits, in order.
 const PAGES: [MenuPage; 7] = [
@@ -44,7 +44,7 @@ impl SelfTest {
         match self.r4.phase {
             254 if self.pmenu.started == 0 => {
                 ed.set_document(Document::new_place());
-                ed.start_play(rustudio_engine::runtime::RunMode::Play);
+                ed.start_play(lloyd_engine::runtime::RunMode::Play);
                 self.pmenu = PauseMenuTest { started: f, ok: true, ..Default::default() };
             }
             // A client script holds LockCenter every frame (Place A does in a round)

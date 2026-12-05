@@ -1,6 +1,6 @@
 //! Per-place background auto-save and crash recovery.
 //!
-//! Snapshots live under `rustudio_core::paths::data().join("AutoSaves")` and
+//! Snapshots live under `lloyd_core::paths::data().join("AutoSaves")` and
 //! are keyed deterministically by the open document's origin:
 //! - Roblox Cloud / Team Create place: `cloud_u{universe_id}_p{place_id}.rbxl` (+ `.meta.json`)
 //! - Local file: `local_{hash64}.rbxl` (+ `.meta.json`)
@@ -12,8 +12,8 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use egui::RichText;
-use rustudio_account::CloudOrigin;
-use rustudio_core::doc::Document;
+use lloyd_account::CloudOrigin;
+use lloyd_core::doc::Document;
 use serde::{Deserialize, Serialize};
 
 use crate::app::Editor;
@@ -26,7 +26,7 @@ static TMP_SEQ: AtomicU64 = AtomicU64::new(1);
 
 /// Directory where per-place auto-recovery snapshots are stored.
 pub fn dir() -> PathBuf {
-    rustudio_core::paths::data().join("AutoSaves")
+    lloyd_core::paths::data().join("AutoSaves")
 }
 
 /// Deterministic 64-bit FNV-1a hash (stable across Rust versions and platforms).
@@ -274,7 +274,7 @@ impl AutoSaveState {
     /// Periodic per-frame tick (called from `RustudioApp::frame()`).
     /// Serializes dirty places and writes recovery files on a background thread.
     pub fn tick(&mut self, doc: &Document, playing: bool) {
-        if !rustudio_core::rustudio_settings::autosave_enabled() {
+        if !lloyd_core::rustudio_settings::autosave_enabled() {
             return;
         }
         if playing || self.pending_recovery.is_some() || !doc.dirty() {
@@ -283,7 +283,7 @@ impl AutoSaveState {
         if (doc.id, doc.revision) == self.last_saved_tuple() {
             return;
         }
-        let interval = Duration::from_secs(rustudio_core::rustudio_settings::autosave_interval_secs());
+        let interval = Duration::from_secs(lloyd_core::rustudio_settings::autosave_interval_secs());
         if self.last_attempt.elapsed() < interval {
             return;
         }
@@ -328,7 +328,7 @@ impl AutoSaveState {
 
     /// Synchronous flush for lifecycle pause / Android `eframe::App::save()`.
     pub fn flush_sync(&mut self, doc: &Document, playing: bool) {
-        if !rustudio_core::rustudio_settings::autosave_enabled() {
+        if !lloyd_core::rustudio_settings::autosave_enabled() {
             return;
         }
         if playing || self.pending_recovery.is_some() || !doc.dirty() {
@@ -356,7 +356,7 @@ impl AutoSaveState {
 
     /// Checks for a matching crash-recovery file after opening a Roblox Cloud place.
     pub fn check_cloud_recovery(&mut self, origin: &CloudOrigin) {
-        if !rustudio_core::rustudio_settings::autosave_enabled() {
+        if !lloyd_core::rustudio_settings::autosave_enabled() {
             return;
         }
         let key = RecoveryKey::Cloud {
@@ -382,7 +382,7 @@ impl AutoSaveState {
 
     /// Checks for a matching crash-recovery file after opening a local place file.
     pub fn check_local_recovery(&mut self, path: &Path) {
-        if !rustudio_core::rustudio_settings::autosave_enabled() {
+        if !lloyd_core::rustudio_settings::autosave_enabled() {
             return;
         }
         let key = RecoveryKey::Local(path.to_path_buf());
@@ -458,7 +458,7 @@ impl Editor {
                         ui.label(
                             RichText::new(format!("Auto-saved {}", format_age(ts)))
                                 .small()
-                                .color(rustudio_engine::theme::TEXT_DIM),
+                                .color(lloyd_engine::theme::TEXT_DIM),
                         );
                     }
                     ui.add_space(6.0);

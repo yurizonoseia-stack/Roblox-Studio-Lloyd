@@ -20,15 +20,15 @@
 use std::sync::{Arc, Mutex};
 
 use rbx_dom_weak::InstanceBuilder;
-use rustudio_account::mock::{MockReply, MockRequest, MockServer};
-use rustudio_account::{
+use lloyd_account::mock::{MockReply, MockRequest, MockServer};
+use lloyd_account::{
     parse_place_ref, CloudApi, CloudOrigin, Cookie, CreatorKind, Endpoints, PlaceCache, Profile,
     Session, VersionType,
 };
 
 use super::{SelfTest, Step};
 use crate::app::Editor;
-use rustudio_core::doc::Document;
+use lloyd_core::doc::Document;
 
 const BASEPLATE: u64 = 95206881;
 const BASEPLATE_UNIVERSE: u64 = 28220420;
@@ -327,7 +327,7 @@ impl SelfTest {
                     ),
                 );
                 self.cloud.mark = ed.game.log.len();
-                ed.start_play(rustudio_engine::runtime::RunMode::Run);
+                ed.start_play(lloyd_engine::runtime::RunMode::Run);
                 self.cloud_next(f, 5);
             }
             5 if since >= 30 => {

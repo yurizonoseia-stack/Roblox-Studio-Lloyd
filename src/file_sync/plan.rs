@@ -25,7 +25,7 @@ use std::path::{Path, PathBuf};
 
 use rbx_dom_weak::types::{Ref, Variant};
 use rbx_dom_weak::ustr;
-use rustudio_core::doc::Document;
+use lloyd_core::doc::Document;
 
 use crate::mcp::project_apply::{clone_snap, count, create};
 use crate::mcp::tree;
@@ -142,7 +142,7 @@ impl Plan {
 }
 
 pub fn is_script(class: &str) -> bool {
-    rustudio_core::doc::is_a(class, "LuaSourceContainer")
+    lloyd_core::doc::is_a(class, "LuaSourceContainer")
 }
 
 /// Whether a snapshot is or holds a script.

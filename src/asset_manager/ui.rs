@@ -43,7 +43,7 @@ fn medium(size: f32) -> FontId {
 }
 
 fn icon(p: &egui::Painter, r: Rect, name: &str, c: Color32) {
-    rustudio_engine::ti::paint(p, r, name, c);
+    lloyd_engine::ti::paint(p, r, name, c);
 }
 
 fn kind_color(k: AssetKind) -> Color32 {
@@ -2238,7 +2238,7 @@ impl AssetManager {
             let uid = modal.universe_id;
             let pid = modal.place_id;
             let name = modal.name.trim().to_string();
-            let patch = rustudio_account::cloud::PlaceUpdate {
+            let patch = lloyd_account::cloud::PlaceUpdate {
                 name: Some(name.clone()),
                 description: Some(modal.description.clone()),
                 max_player_count: Some(modal.max_player_count.clamp(1, 700)),

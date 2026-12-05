@@ -18,7 +18,7 @@
 
 use glam::Vec3;
 
-use rustudio_core::terrain::{occupancy_from_byte, Voxels, VOXEL, WATER};
+use lloyd_core::terrain::{occupancy_from_byte, Voxels, VOXEL, WATER};
 
 pub const VR: f32 = VOXEL;
 /// Constants.MinimumOccupancy / MaximumOccupancy / MinimumSmooth.

@@ -8,7 +8,7 @@
 //! labels, order and defaults are generated into studio_settings_schema.rs.
 //!
 //! One store for the process: the dialog edits it, settings().Studio and
-//! friends read and write it from Luau (crates/rustudio-engine/src/domains/services.rs), and the
+//! friends read and write it from Luau (crates/lloyd-engine/src/domains/services.rs), and the
 //! editor reads the wired ones where it used fixed numbers before (camera
 //! speeds, selection / hover outline, script editor and Output fonts and
 //! colours, script timeout, soft snap margin, physics sleep, main volume…).
@@ -157,7 +157,7 @@ const RUSTUDIO_SUBPAGES: &[RustudioSubPage] = &[
     RustudioSubPage { index: RUSTUDIO_GENERAL_PAGE, label: "ทั่วไปและการซิงค์", icon: "settings" },
 ];
 
-fn rustudio_subpage_for_opt(o: &rustudio_core::rustudio_settings::Opt) -> usize {
+fn rustudio_subpage_for_opt(o: &lloyd_core::rustudio_settings::Opt) -> usize {
     if o.cat == "Performance" {
         RUSTUDIO_PERF_PAGE
     } else if o.cat == "Plugins" || o.cat == "Play" || o.cat == "Physics" {
@@ -225,7 +225,7 @@ impl Def {
 }
 
 fn default_dir(name: &str) -> String {
-    rustudio_core::paths::data().join("rustudio").join(name).display().to_string()
+    lloyd_core::paths::data().join("rustudio").join(name).display().to_string()
 }
 
 /// Index of (class, member) in DEFS.
@@ -259,7 +259,7 @@ fn store() -> &'static RwLock<Store> {
 }
 
 fn default_file() -> PathBuf {
-    rustudio_core::paths::config().join("rustudio").join("studio-settings.json")
+    lloyd_core::paths::config().join("rustudio").join("studio-settings.json")
 }
 
 /// Startup: a run a person drives reads and keeps the user's settings
@@ -278,17 +278,17 @@ pub fn init(persist: bool) {
 
 /// The hooks the code below studio reads this store through, installed once:
 /// the engine's settings() store and ScriptTimeoutLength
-/// (crates/rustudio-engine/src/domains/settings_host.rs) and the flag reader physics and Play use
+/// (crates/lloyd-engine/src/domains/settings_host.rs) and the flag reader physics and Play use
 /// (`rustudio_settings::studio_flag`). Every start-up path that builds a
 /// runtime calls this (through `init`; `#[cfg(test)]` code that builds one
 /// without the app's start-up calls it too).
 pub fn install_hooks() {
     // The engine's view of the store (settings() items and the runtime's
-    // ScriptTimeoutLength, crates/rustudio-engine/src/domains/settings_host.rs): this is that hook.
-    rustudio_engine::runtime::domains::settings_host::install(&HOST);
+    // ScriptTimeoutLength, crates/lloyd-engine/src/domains/settings_host.rs): this is that hook.
+    lloyd_engine::runtime::domains::settings_host::install(&HOST);
     // Physics and Play read Studio Settings from below the engine crate
     // through rustudio_settings (core): this is that reader.
-    rustudio_core::rustudio_settings::install_studio_flag(|class, prop| match get(class, prop) {
+    lloyd_core::rustudio_settings::install_studio_flag(|class, prop| match get(class, prop) {
         Some(Val::Bool(b)) => Some(b),
         _ => None,
     });
@@ -471,21 +471,21 @@ fn apply(i: usize, user_edit: bool) {
     let d = &DEFS[i];
     match (d.class, d.prop) {
         ("Studio", "Main Volume") => {
-            rustudio_engine::audio::set_studio_main(num("Studio", "Main Volume", 1.0) as f32);
+            lloyd_engine::audio::set_studio_main(num("Studio", "Main Volume", 1.0) as f32);
         }
         ("RenderSettings", "EditQualityLevel") => {
             if let Some(Val::Enum(v)) = get("RenderSettings", "EditQualityLevel") {
-                rustudio_core::rustudio_settings::set_edit_quality_level(Some((v.min(21)) as u8));
+                lloyd_core::rustudio_settings::set_edit_quality_level(Some((v.min(21)) as u8));
             }
         }
         ("Studio", "Auto-Recovery Interval (Minutes)") if user_edit => {
             let mins = num("Studio", "Auto-Recovery Interval (Minutes)", 5.0).max(1.0);
             let secs = (mins * 60.0).round() as u64;
-            rustudio_core::rustudio_settings::set_autosave_interval_secs(secs);
+            lloyd_core::rustudio_settings::set_autosave_interval_secs(secs);
         }
         ("Studio", "Show Diagnostics Bar") if user_edit => {
             let on = flag("Studio", "Show Diagnostics Bar", false);
-            rustudio_core::rustudio_settings::set_perf_overlay_enabled(on);
+            lloyd_core::rustudio_settings::set_perf_overlay_enabled(on);
         }
         ("RenderSettings", "GraphicsMode") if user_edit => {
             if let Some(Val::Enum(v)) = get("RenderSettings", "GraphicsMode") {
@@ -494,7 +494,7 @@ fn apply(i: usize, user_edit: bool) {
                     4 => "gl",
                     _ => "auto",
                 };
-                rustudio_core::rustudio_settings::set_choice("graphics_api", api, "auto");
+                lloyd_core::rustudio_settings::set_choice("graphics_api", api, "auto");
             }
         }
         ("RenderSettings", "FrameRateManager") if user_edit => {
@@ -503,7 +503,7 @@ fn apply(i: usize, user_edit: bool) {
                     2 => "high",
                     _ => "automatic",
                 };
-                rustudio_core::rustudio_settings::set_quality_preset(preset);
+                lloyd_core::rustudio_settings::set_quality_preset(preset);
             }
         }
         ("Studio", "Script Editor Color Preset") if user_edit => {
@@ -568,23 +568,23 @@ pub fn studio(prop: &str, or: f64) -> f64 {
 
 /// Studio Settings > Camera > Camera Speed: fly studs/s (mech::FLY_SPEED at 1.5).
 pub fn fly_speed() -> f32 {
-    rustudio_core::mech::FLY_BASE_STEP * studio("Camera Speed", rustudio_core::mech::CAMERA_SPEED as f64) as f32 * rustudio_core::mech::FLY_TICK_HZ
+    lloyd_core::mech::FLY_BASE_STEP * studio("Camera Speed", lloyd_core::mech::CAMERA_SPEED as f64) as f32 * lloyd_core::mech::FLY_TICK_HZ
 }
 
 /// Camera > Shift Speed: the wheel's studs per notch with Shift, and the
 /// fly speed factor with Shift.
 pub fn camera_shift_speed() -> f32 {
-    studio("Camera Shift Speed", rustudio_core::mech::FLY_SHIFT_FACTOR as f64) as f32
+    studio("Camera Shift Speed", lloyd_core::mech::FLY_SHIFT_FACTOR as f64) as f32
 }
 
 /// Camera > Scroll Speed: studs per wheel notch.
 pub fn camera_scroll_speed() -> f32 {
-    studio("Camera Mouse Wheel Speed", rustudio_core::mech::WHEEL_STEP as f64) as f32
+    studio("Camera Mouse Wheel Speed", lloyd_core::mech::WHEEL_STEP as f64) as f32
 }
 
 /// Camera > Scroll Towards Cursor Position.
 pub fn camera_zoom_to_mouse() -> bool {
-    flag("Studio", "Camera Zoom to Mouse Position", rustudio_core::mech::WHEEL_ZOOM_TO_MOUSE)
+    flag("Studio", "Camera Zoom to Mouse Position", lloyd_core::mech::WHEEL_ZOOM_TO_MOUSE)
 }
 
 /// Camera > Pan Speed (a factor, default 1).
@@ -594,8 +594,8 @@ pub fn camera_pan_speed() -> f32 {
 
 /// The Camera page as the camera reads it (camera.rs takes a CameraPrefs:
 /// the store is not reachable from the renderer).
-pub fn camera_prefs() -> rustudio_render::camera::CameraPrefs {
-    rustudio_render::camera::CameraPrefs {
+pub fn camera_prefs() -> lloyd_render::camera::CameraPrefs {
+    lloyd_render::camera::CameraPrefs {
         fly_speed: fly_speed(),
         shift_speed: camera_shift_speed(),
         scroll_speed: camera_scroll_speed(),
@@ -636,12 +636,12 @@ pub fn script_colors() -> ScriptColors {
 
 /// Selection > Selection Line Thickness (2 = mech::SELECTION_OUTLINE_PX).
 pub fn selection_outline_px() -> f32 {
-    (rustudio_core::mech::SELECTION_OUTLINE_PX * studio("Selection Line Thickness", 2.0) as f32 / 2.0).clamp(0.0, 32.0)
+    (lloyd_core::mech::SELECTION_OUTLINE_PX * studio("Selection Line Thickness", 2.0) as f32 / 2.0).clamp(0.0, 32.0)
 }
 
 /// Selection > Hover Line Thickness (4 = mech::HOVER_OUTLINE_PX).
 pub fn hover_outline_px() -> f32 {
-    (rustudio_core::mech::HOVER_OUTLINE_PX * studio("Hover Line Thickness", 4.0) as f32 / 4.0).clamp(0.0, 32.0)
+    (lloyd_core::mech::HOVER_OUTLINE_PX * studio("Hover Line Thickness", 4.0) as f32 / 4.0).clamp(0.0, 32.0)
 }
 
 /// Studio shows Color3 as floor(c × 255).
@@ -818,7 +818,7 @@ impl Dialog {
         }
     }
 
-    fn matches_opt(&self, o: &rustudio_core::rustudio_settings::Opt) -> bool {
+    fn matches_opt(&self, o: &lloyd_core::rustudio_settings::Opt) -> bool {
         let q = self.search.trim().to_lowercase();
         q.is_empty()
             || o.cat.to_lowercase().contains(&q)
@@ -874,7 +874,7 @@ impl Dialog {
             self.open = false;
             self.editing = None;
             flush();
-            rustudio_core::rustudio_settings::flush();
+            lloyd_core::rustudio_settings::flush();
         }
     }
 
@@ -899,7 +899,7 @@ impl Dialog {
         );
         p.rect_filled(sr, 6.0, t.input_bg);
         p.rect_stroke(sr, 6.0, egui::Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
-        rustudio_engine::ti::paint(
+        lloyd_engine::ti::paint(
             &p,
             Rect::from_center_size(Pos2::new(sr.min.x + 15.0, sr.center().y), Vec2::splat(15.0)),
             "search",
@@ -919,7 +919,7 @@ impl Dialog {
         if !search.is_empty() {
             let xr = Rect::from_center_size(Pos2::new(sr.max.x - 14.0, sr.center().y), Vec2::splat(14.0));
             let x = ui.interact(xr, egui::Id::new("studio_settings_search_x"), Sense::click());
-            rustudio_engine::ti::paint(&p, xr, "x", if x.hovered() { t.text } else { t.text_dim });
+            lloyd_engine::ti::paint(&p, xr, "x", if x.hovered() { t.text } else { t.text_dim });
             if x.clicked() {
                 search.clear();
             }
@@ -938,7 +938,7 @@ impl Dialog {
             let has_match = if sp.index == RUSTUDIO_THEMES_PAGE {
                 self.matches_themes()
             } else {
-                rustudio_core::rustudio_settings::OPTS
+                lloyd_core::rustudio_settings::OPTS
                     .iter()
                     .any(|o| rustudio_subpage_for_opt(o) == sp.index && self.matches_opt(o))
             };
@@ -1020,7 +1020,7 @@ impl Dialog {
                     let mut text_x = r.min.x + 10.0;
                     if let Some(icon_name) = page_icon(i) {
                         let ir = Rect::from_center_size(Pos2::new(r.min.x + 18.0, r.center().y), Vec2::splat(15.0));
-                        rustudio_engine::ti::paint(ui.painter(), ir, icon_name, icon_col);
+                        lloyd_engine::ti::paint(ui.painter(), ir, icon_name, icon_col);
                         text_x = r.min.x + 32.0;
                     }
                     ui.painter().text(
@@ -1235,7 +1235,7 @@ impl Dialog {
                 let br = Rect::from_center_size(Pos2::new(vx + 10.0, r.center().y), Vec2::splat(16.0));
                 if *b {
                     p.rect_filled(br, 3.0, t.accent);
-                    rustudio_engine::ti::paint(&p, br.shrink(2.0), "check", t.text_on_accent);
+                    lloyd_engine::ti::paint(&p, br.shrink(2.0), "check", t.text_on_accent);
                 } else {
                     p.rect_filled(br, 3.0, t.checkbox_bg);
                     p.rect_stroke(br, 3.0, egui::Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
@@ -1591,7 +1591,7 @@ impl Dialog {
                                 );
                                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                     let (xr, xresp) = ui.allocate_exact_size(Vec2::splat(16.0), Sense::click());
-                                    rustudio_engine::ti::paint(
+                                    lloyd_engine::ti::paint(
                                         ui.painter(),
                                         xr.shrink(2.0),
                                         "x",
@@ -1668,7 +1668,7 @@ impl Dialog {
                             if selected {
                                 let cr = Rect::from_center_size(Pos2::new(r.max.x - 18.0, r.min.y + 18.0), Vec2::splat(18.0));
                                 p.circle_filled(cr.center(), 9.0, t.accent);
-                                rustudio_engine::ti::paint(p, cr.shrink(3.5), "check", t.text_on_accent);
+                                lloyd_engine::ti::paint(p, cr.shrink(3.5), "check", t.text_on_accent);
                             }
 
                             // Swatch strip (canvas, panel, accent, text)
@@ -1741,7 +1741,7 @@ impl Dialog {
                         if del_resp.hovered() {
                             p.rect_filled(del_r, 5.0, t.danger.gamma_multiply(0.2));
                         }
-                        rustudio_engine::ti::paint(
+                        lloyd_engine::ti::paint(
                             p,
                             del_r.shrink(5.0),
                             "trash",
@@ -1752,7 +1752,7 @@ impl Dialog {
                         if selected {
                             let cr = Rect::from_center_size(Pos2::new(del_r.min.x - 16.0, r.center().y), Vec2::splat(18.0));
                             p.circle_filled(cr.center(), 9.0, t.accent);
-                            rustudio_engine::ti::paint(p, cr.shrink(3.5), "check", t.text_on_accent);
+                            lloyd_engine::ti::paint(p, cr.shrink(3.5), "check", t.text_on_accent);
                         }
 
                         // Name & author/base subtitle
@@ -1808,7 +1808,7 @@ impl Dialog {
 
     /// ของ Lloyd own options filtered to one sub-page.
     fn rustudio_grid(&mut self, ui: &mut egui::Ui, subpage: usize) {
-        use rustudio_core::rustudio_settings::{self as rs, OptKind, Shown, OPTS};
+        use lloyd_core::rustudio_settings::{self as rs, OptKind, Shown, OPTS};
         let t = crate::studio_ui::theme::current();
         let rows: Vec<usize> = (0..OPTS.len())
             .filter(|&i| rustudio_subpage_for_opt(&OPTS[i]) == subpage && self.matches_opt(&OPTS[i]))
@@ -1918,7 +1918,7 @@ impl Dialog {
                     let on = if dim { t.text_dim } else { t.accent };
                     if b {
                         p.rect_filled(br, 3.0, on);
-                        rustudio_engine::ti::paint(&p, br.shrink(2.0), "check", t.text_on_accent);
+                        lloyd_engine::ti::paint(&p, br.shrink(2.0), "check", t.text_on_accent);
                     } else {
                         p.rect_filled(br, 3.0, t.checkbox_bg);
                         p.rect_stroke(br, 3.0, egui::Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
@@ -1974,7 +1974,7 @@ impl Dialog {
                             egui::Popup::open_id(ui.ctx(), id);
                         }
                     }
-                    rustudio_engine::ti::paint(&p, arrow.shrink(3.0), "caret-down-filled", if disabled { t.text_dim } else { tc });
+                    lloyd_engine::ti::paint(&p, arrow.shrink(3.0), "caret-down-filled", if disabled { t.text_dim } else { tc });
                     let width = vr.width().clamp(140.0, 320.0);
                     let mut picked = None;
                     egui::Popup::new(id, ui.ctx().clone(), egui::PopupAnchor::Position(vr.left_bottom()), ui.layer_id())
@@ -2366,7 +2366,7 @@ fn paint_category(ui: &egui::Ui, r: Rect, cat: &str, open: bool) {
     let t = crate::studio_ui::theme::current();
     let p = ui.painter();
     let tri = Rect::from_center_size(Pos2::new(r.min.x + 9.0, r.center().y), Vec2::splat(12.0));
-    rustudio_engine::ti::paint(p, tri, if open { "caret-down-filled" } else { "caret-right-filled" }, t.text_muted);
+    lloyd_engine::ti::paint(p, tri, if open { "caret-down-filled" } else { "caret-right-filled" }, t.text_muted);
     let mut job = egui::text::LayoutJob::default();
     job.append(
         cat,
@@ -2406,11 +2406,11 @@ pub fn lua_get(lua: &mlua::Lua, class: &str, key: &str) -> mlua::Result<Option<m
         // Theme is a StudioTheme object and DisplayLanguage a string in
         // Studio; rustudio has neither object, so they're left unanswered.
         (Kind::Enum(en, _), Val::Enum(_)) if en == "StudioTheme" || en == "Language" => return Ok(None),
-        (Kind::Enum(en, _), Val::Enum(e)) => match rustudio_engine::ltypes::LEnumItem::from_value(en, e) {
-            Some(item) => rustudio_engine::ltypes::enum_value(lua, item)?,
+        (Kind::Enum(en, _), Val::Enum(e)) => match lloyd_engine::ltypes::LEnumItem::from_value(en, e) {
+            Some(item) => lloyd_engine::ltypes::enum_value(lua, item)?,
             None => return Ok(None),
         },
-        (Kind::Color, Val::Color(c)) => Value::UserData(lua.create_userdata(rustudio_engine::ltypes::LColor3(c))?),
+        (Kind::Color, Val::Color(c)) => Value::UserData(lua.create_userdata(lloyd_engine::ltypes::LColor3(c))?),
         (Kind::Str, Val::Str(s)) => Value::String(lua.create_string(s)?),
         _ => return Ok(None),
     }))
@@ -2464,7 +2464,7 @@ pub fn lua_set(class: &str, key: &str, value: &mlua::Value) -> mlua::Result<Opti
             Val::Enum(e)
         }
         Kind::Color => match value {
-            Value::UserData(u) if u.borrow::<rustudio_engine::ltypes::LColor3>().is_ok() => Val::Color(u.borrow::<rustudio_engine::ltypes::LColor3>()?.0),
+            Value::UserData(u) if u.borrow::<lloyd_engine::ltypes::LColor3>().is_ok() => Val::Color(u.borrow::<lloyd_engine::ltypes::LColor3>()?.0),
             _ => return Err(bad("Color3")),
         },
     };
@@ -2472,14 +2472,14 @@ pub fn lua_set(class: &str, key: &str, value: &mlua::Value) -> mlua::Result<Opti
     Ok(Some(changed))
 }
 
-/// The store as the engine sees it (crates/rustudio-engine/src/domains/settings_host.rs): the hook
+/// The store as the engine sees it (crates/lloyd-engine/src/domains/settings_host.rs): the hook
 /// `init` installs, for the settings() items the `services` domain answers
 /// and the runtime's ScriptTimeoutLength. One for the process.
 struct Host;
 
 static HOST: Host = Host;
 
-impl rustudio_engine::runtime::domains::settings_host::StudioSettingsHost for Host {
+impl lloyd_engine::runtime::domains::settings_host::StudioSettingsHost for Host {
     fn lua_get(&self, lua: &mlua::Lua, class: &str, key: &str) -> mlua::Result<Option<mlua::Value>> {
         lua_get(lua, class, key)
     }
@@ -2497,7 +2497,7 @@ impl rustudio_engine::runtime::domains::settings_host::StudioSettingsHost for Ho
 fn enum_from_lua(v: &mlua::Value, en: &str, items: &[(&str, u32, &str)]) -> Option<u32> {
     match v {
         mlua::Value::UserData(u) => {
-            let e = u.borrow::<rustudio_engine::ltypes::LEnumItem>().ok()?;
+            let e = u.borrow::<lloyd_engine::ltypes::LEnumItem>().ok()?;
             (e.enum_type == en).then_some(e.value)
         }
         mlua::Value::Integer(n) => u32::try_from(*n).ok(),
@@ -2528,7 +2528,7 @@ mod tests {
         for d in DEFS {
             assert!(seen.insert((d.class, d.prop)), "{}.{} twice", d.class, d.prop);
             assert!(PAGES.contains(&d.page), "{}", d.page);
-            assert!(rustudio_engine::runtime::domains::settings_host::is_item_class(d.class), "{}", d.class);
+            assert!(lloyd_engine::runtime::domains::settings_host::is_item_class(d.class), "{}", d.class);
         }
         let count = |p: &str| DEFS.iter().filter(|d| d.page == p).count();
         assert_eq!(count("Selection"), 25);
@@ -2562,8 +2562,8 @@ mod tests {
 
     #[test]
     fn explicit_allow_sleep_false_keeps_dynamic_body_awake() {
-        use rustudio_core::doc::Document;
-        use rustudio_physics::physics::Physics;
+        use lloyd_core::doc::Document;
+        use lloyd_physics::physics::Physics;
 
         // The overrides are process-global. Run each case in a fresh store.
         if let Ok(expected) = std::env::var("RUSTUDIO_TEST_EXPECT_AWAKE") {
@@ -2608,10 +2608,10 @@ mod tests {
     /// kept out of settings() altogether.
     #[test]
     fn luau_settings_reads_and_writes_the_store() {
-        use rustudio_engine::runtime::security::{with_main_identity, COMMAND, GAME};
+        use lloyd_engine::runtime::security::{with_main_identity, COMMAND, GAME};
         let rt = crate::studio_hooks::new_runtime().unwrap();
-        let mut w = rustudio_engine::runtime::World::new(rustudio_core::doc::Document::new_place(), rustudio_engine::runtime::RunMode::Run);
-        w.side = rustudio_engine::runtime::Side::Server;
+        let mut w = lloyd_engine::runtime::World::new(lloyd_core::doc::Document::new_place(), lloyd_engine::runtime::RunMode::Run);
+        w.side = lloyd_engine::runtime::Side::Server;
         rt.enter(w);
         rt.bind_globals().unwrap();
         let run = |id: u8, code: &str| -> String {
@@ -2733,19 +2733,19 @@ mod tests {
     #[test]
     fn newly_wired_settings_sync_to_rustudio_settings() {
         set("Studio", "Show Diagnostics Bar", Val::Bool(true));
-        assert!(rustudio_core::rustudio_settings::perf_overlay_enabled());
+        assert!(lloyd_core::rustudio_settings::perf_overlay_enabled());
         set("Studio", "Show Diagnostics Bar", Val::Bool(false));
-        assert!(!rustudio_core::rustudio_settings::perf_overlay_enabled());
+        assert!(!lloyd_core::rustudio_settings::perf_overlay_enabled());
 
         set("RenderSettings", "GraphicsMode", Val::Enum(6)); // Vulkan
-        assert_eq!(rustudio_core::rustudio_settings::graphics_api_choice(), "vulkan");
+        assert_eq!(lloyd_core::rustudio_settings::graphics_api_choice(), "vulkan");
         set("RenderSettings", "GraphicsMode", Val::Enum(1)); // Automatic
-        assert_eq!(rustudio_core::rustudio_settings::graphics_api_choice(), "auto");
+        assert_eq!(lloyd_core::rustudio_settings::graphics_api_choice(), "auto");
 
         set("Studio", "Auto-Recovery Interval (Minutes)", Val::Num(2.0));
-        assert_eq!(rustudio_core::rustudio_settings::autosave_interval_secs(), 120);
-        rustudio_core::rustudio_settings::set_autosave_interval_secs(
-            rustudio_core::rustudio_settings::AUTOSAVE_INTERVAL_DEFAULT_SECS,
+        assert_eq!(lloyd_core::rustudio_settings::autosave_interval_secs(), 120);
+        lloyd_core::rustudio_settings::set_autosave_interval_secs(
+            lloyd_core::rustudio_settings::AUTOSAVE_INTERVAL_DEFAULT_SECS,
         );
         reset_all();
     }
@@ -2758,7 +2758,7 @@ mod tests {
             RUSTUDIO_PLUGINS_PAGE,
             RUSTUDIO_GENERAL_PAGE,
         ];
-        for o in rustudio_core::rustudio_settings::OPTS {
+        for o in lloyd_core::rustudio_settings::OPTS {
             let p = rustudio_subpage_for_opt(o);
             assert!(valid.contains(&p), "option {} mapped to unexpected page {}", o.key, p);
         }

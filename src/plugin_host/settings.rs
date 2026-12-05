@@ -24,7 +24,7 @@ use serde_json::{Map, Value as Json};
 /// The signed-in user's id (0 signed out): the settings folder, and
 /// GetStudioUserId. (It lives in the engine: StudioService.GetUserId reads
 /// it there too.)
-pub use rustudio_engine::runtime::domains::plugin_api::{set_user_id, user_id};
+pub use lloyd_engine::runtime::domains::plugin_api::{set_user_id, user_id};
 
 /// Serializes reads and writes of the settings files (the edit and Play
 /// VMs share them).
@@ -98,7 +98,7 @@ pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
 pub fn data_root() -> PathBuf {
     match std::env::var_os("RUSTUDIO_PLUGIN_DATA") {
         Some(p) if !p.is_empty() => PathBuf::from(p),
-        _ => rustudio_core::paths::data().join("plugin-data"),
+        _ => lloyd_core::paths::data().join("plugin-data"),
     }
 }
 
@@ -251,7 +251,7 @@ pub fn to_json(lua: &Lua, v: &Value, depth: usize) -> Option<Json> {
             let ty = lua_typeof(lua, v);
             match ty.as_str() {
                 "EnumItem" => {
-                    let name = ud.borrow::<rustudio_engine::ltypes::LEnumItem>().map(|e| e.name.clone()).ok();
+                    let name = ud.borrow::<lloyd_engine::ltypes::LEnumItem>().map(|e| e.name.clone()).ok();
                     Json::String(name.unwrap_or_else(|| lua_tostring(lua, v)))
                 }
                 "Instance" | "RBXScriptSignal" | "RBXScriptConnection" => Json::String(ty),

@@ -38,7 +38,7 @@ use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use rustudio_core::log::{Level, LogLine};
+use lloyd_core::log::{Level, LogLine};
 use serde_json::{json, Value as J};
 
 use server::{Job, Server, Shared, ToolResult};
@@ -132,7 +132,7 @@ impl OutputMirror {
 pub(crate) enum Op {
     /// Luau running; `side` None = the edit DataModel.
     /// `done`: the outcome and frames since (prints arrive a frame or two later).
-    Eval { side: Option<rustudio_engine::runtime::Side>, id: u64, out_from: u64, done: Option<(J, u32)> },
+    Eval { side: Option<lloyd_engine::runtime::Side>, id: u64, out_from: u64, done: Option<(J, u32)> },
     Shot { save: Option<PathBuf>, requested: bool, settled: bool, asked: Instant },
     Play { want: bool },
     Input { until: f32 },
@@ -520,7 +520,7 @@ impl crate::app::Editor {
     }
 
     pub(crate) fn mcp_mode(&self) -> &'static str {
-        use rustudio_engine::runtime::RunMode;
+        use lloyd_engine::runtime::RunMode;
         if self.game.is_starting_play() {
             return "starting";
         }

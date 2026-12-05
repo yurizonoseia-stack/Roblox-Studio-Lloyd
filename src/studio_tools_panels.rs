@@ -22,11 +22,11 @@ use std::sync::mpsc::{self, Receiver};
 use egui::{FontId, RichText, Sense, Vec2};
 use rbx_dom_weak::types::{Ref, Tags, Variant};
 use rbx_dom_weak::ustr;
-use rustudio_core::collision_groups::{
+use lloyd_core::collision_groups::{
     self, CollisionGroups, DEFAULT as DEFAULT_COLLISION_GROUP, MAX_GROUPS,
 };
-use rustudio_core::math::{v3, Xform};
-use rustudio_engine::runtime::Side;
+use lloyd_core::math::{v3, Xform};
+use lloyd_engine::runtime::Side;
 fn pal() -> crate::studio_ui::theme::ThemePalette {
     crate::studio_ui::theme::current()
 }
@@ -625,17 +625,17 @@ impl Editor {
 
         match effective_side {
             None => {
-                let identity = rustudio_engine::runtime::security::COMMAND;
+                let identity = lloyd_engine::runtime::security::COMMAND;
                 let ea_len = self.game.edit_audio.lengths.clone();
                 let sync_done = self.plugins.with_edit_vm(&mut self.game.doc, |rt| -> Result<Option<serde_json::Value>, String> {
-                    if let Ok(mut w) = rustudio_engine::runtime::world(&rt.lua) {
+                    if let Ok(mut w) = lloyd_engine::runtime::world(&rt.lua) {
                         for (&r, &len) in &ea_len {
                             w.input.sound_len.insert(r, len);
                         }
                     }
-                    rustudio_player::luau_eval::start(&rt.lua, code, id, identity)?;
+                    lloyd_player::luau_eval::start(&rt.lua, code, id, identity)?;
                     rt.dispatch();
-                    Ok(rustudio_player::luau_eval::poll(&rt.lua, id))
+                    Ok(lloyd_player::luau_eval::poll(&rt.lua, id))
                 })??;
                 if let Some(val) = sync_done {
                     self.game.doc.commit_pending_script_changes(source_label);
@@ -662,7 +662,7 @@ impl Editor {
         for item in pending {
             let polled = match item.side {
                 None => match self.plugins.with_edit_vm(&mut self.game.doc, |rt| {
-                    rustudio_player::luau_eval::poll(&rt.lua, item.id)
+                    lloyd_player::luau_eval::poll(&rt.lua, item.id)
                 }) {
                     Ok(v) => v,
                     Err(e) => Some(serde_json::json!({ "ok": false, "error": e })),
@@ -914,16 +914,16 @@ impl Editor {
                 if !q.is_empty() || self.ui.tools.insert_category == "All" {
                     let meta = class_meta();
                     let mut seen = std::collections::HashSet::new();
-                    let mut classes: Vec<&str> = rustudio_core::doc::db()
+                    let mut classes: Vec<&str> = lloyd_core::doc::db()
                         .classes
                         .keys()
                         .copied()
-                        .filter(|c| rustudio_core::doc::is_creatable(c) && (q.is_empty() || c.to_lowercase().contains(&q)) && seen.insert(*c))
+                        .filter(|c| lloyd_core::doc::is_creatable(c) && (q.is_empty() || c.to_lowercase().contains(&q)) && seen.insert(*c))
                         .collect();
-                    if let Some(api) = rustudio_core::api::get() {
+                    if let Some(api) = lloyd_core::api::get() {
                         for c in api.classes.keys() {
                             let cname = c.as_str();
-                            if rustudio_core::doc::is_creatable(cname) && (q.is_empty() || cname.to_lowercase().contains(&q)) && seen.insert(cname) {
+                            if lloyd_core::doc::is_creatable(cname) && (q.is_empty() || cname.to_lowercase().contains(&q)) && seen.insert(cname) {
                                 classes.push(cname);
                             }
                         }
@@ -967,7 +967,7 @@ impl Editor {
                         ui.add_space(4.0);
                         ui.label(RichText::new(cat_name).small().strong().color(pal().text_muted));
                         for &c in items {
-                            if !rustudio_core::doc::is_creatable(c) {
+                            if !lloyd_core::doc::is_creatable(c) {
                                 continue;
                             }
                             if Self::insert_class_row(ui, c, !playing) {
@@ -1676,8 +1676,8 @@ impl Editor {
             return;
         }
 
-        let api = rustudio_core::api::get();
-        let db = rustudio_core::doc::db();
+        let api = lloyd_core::api::get();
+        let db = lloyd_core::doc::db();
         let q = self.ui.tools.browser_query.trim().to_lowercase();
 
         let mut class_names: Vec<String> = if let Some(a) = api {
@@ -1730,7 +1730,7 @@ impl Editor {
                 ui.horizontal(|ui| {
                     crate::icons::class_icon(ui, &sel, 18.0);
                     ui.label(RichText::new(&sel).strong().size(15.0));
-                    if rustudio_core::doc::is_creatable(&sel) {
+                    if lloyd_core::doc::is_creatable(&sel) {
                         ui.label(RichText::new("Creatable").small().color(pal().success));
                     }
                     if api.and_then(|a| a.classes.get(&sel)).is_some_and(|c| c.service) {
@@ -1806,10 +1806,10 @@ impl Editor {
                                     }
                                     let entry = (mname.clone(), cls.to_string(), m.read_only, m.deprecated, m.security.clone());
                                     match m.kind {
-                                        rustudio_core::api::Kind::Property => props.push(entry),
-                                        rustudio_core::api::Kind::Function => funcs.push(entry),
-                                        rustudio_core::api::Kind::Event => events.push(entry),
-                                        rustudio_core::api::Kind::Callback => callbacks.push(entry),
+                                        lloyd_core::api::Kind::Property => props.push(entry),
+                                        lloyd_core::api::Kind::Function => funcs.push(entry),
+                                        lloyd_core::api::Kind::Event => events.push(entry),
+                                        lloyd_core::api::Kind::Callback => callbacks.push(entry),
                                     }
                                 }
                             }
@@ -1884,8 +1884,8 @@ impl Editor {
 
     fn object_browser_enums_ui(&mut self, ui: &mut egui::Ui) {
         let q = self.ui.tools.browser_query.trim().to_lowercase();
-        let api = rustudio_core::api::get();
-        let db = rustudio_core::doc::db();
+        let api = lloyd_core::api::get();
+        let db = lloyd_core::doc::db();
 
         let mut enum_names: Vec<String> = if let Some(a) = api {
             a.enums.keys().filter(|e| q.is_empty() || e.to_lowercase().contains(&q)).cloned().collect()
@@ -2472,7 +2472,7 @@ impl Editor {
         for inst in self.game.doc.dom.descendants() {
             total_instances += 1;
             let cls = inst.class.as_str();
-            if rustudio_core::doc::is_a(cls, "BasePart") {
+            if lloyd_core::doc::is_a(cls, "BasePart") {
                 part_count += 1;
             }
             if matches!(cls, "Script" | "LocalScript" | "ModuleScript") {
@@ -2606,7 +2606,7 @@ impl Editor {
         let mut edits = vec![(ps, ustr("CollisionGroups"), Variant::String(serialized))];
         if let Some((old_name, new_name)) = part_remap {
             for inst in self.game.doc.dom.descendants() {
-                if !rustudio_core::doc::is_a(inst.class.as_str(), "BasePart") {
+                if !lloyd_core::doc::is_a(inst.class.as_str(), "BasePart") {
                     continue;
                 }
                 if matches!(
@@ -2720,7 +2720,7 @@ impl Editor {
                     .dom
                     .descendants()
                     .filter(|inst| {
-                        if !rustudio_core::doc::is_a(inst.class.as_str(), "BasePart") {
+                        if !lloyd_core::doc::is_a(inst.class.as_str(), "BasePart") {
                             return false;
                         }
                         let cur = match inst.properties.get(&ustr("CollisionGroup")) {
@@ -2912,7 +2912,7 @@ impl Editor {
             .iter()
             .filter(|&&r| {
                 self.game.doc.class_of(r).is_some_and(|c| {
-                    rustudio_core::doc::is_a(&c, "BasePart") || c == "Model"
+                    lloyd_core::doc::is_a(&c, "BasePart") || c == "Model"
                 })
             })
             .count();
@@ -2921,7 +2921,7 @@ impl Editor {
             .rev()
             .find(|&&r| {
                 self.game.doc.class_of(r).is_some_and(|c| {
-                    rustudio_core::doc::is_a(&c, "BasePart") || c == "Model"
+                    lloyd_core::doc::is_a(&c, "BasePart") || c == "Model"
                 })
             })
             .and_then(|&r| self.game.doc.dom.get_by_ref(r).map(|i| i.name.clone()));
@@ -3033,7 +3033,7 @@ impl Editor {
             let Some(cls) = self.game.doc.class_of(r) else {
                 continue;
             };
-            if rustudio_core::doc::is_a(&cls, "BasePart") {
+            if lloyd_core::doc::is_a(&cls, "BasePart") {
                 if let Some((min, max)) = part_world_aabb(&self.game.doc, r) {
                     items.push(AlignItem {
                         min,
@@ -3056,7 +3056,7 @@ impl Editor {
                 }
                 for inst in self.game.doc.dom.descendants_of(r) {
                     let dr = inst.referent();
-                    if rustudio_core::doc::is_a(inst.class.as_str(), "BasePart") {
+                    if lloyd_core::doc::is_a(inst.class.as_str(), "BasePart") {
                         if let Some((pmin, pmax)) = part_world_aabb(&self.game.doc, dr) {
                             lo = lo.min(pmin);
                             hi = hi.max(pmax);
@@ -3184,7 +3184,7 @@ fn serialize_collision_groups(groups: &CollisionGroups) -> String {
 }
 
 fn part_world_aabb(
-    doc: &rustudio_core::doc::Document,
+    doc: &lloyd_core::doc::Document,
     r: Ref,
 ) -> Option<(glam::Vec3, glam::Vec3)> {
     let Variant::CFrame(cf) = doc.prop(r, "CFrame")? else {

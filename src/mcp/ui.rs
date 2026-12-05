@@ -214,7 +214,7 @@ impl Editor {
                 ]
             }).to_string();
 
-            let agent = rustudio_account::http::agent(
+            let agent = lloyd_account::http::agent(
                 ureq::Agent::config_builder()
                     .http_status_as_error(false)
                     .timeout_connect(Some(std::time::Duration::from_secs(15)))

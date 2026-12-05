@@ -29,7 +29,7 @@
 //! VoiceChatService / VRService once they have children.
 
 use rbx_dom_weak::types::{Ref, Variant};
-use rustudio_core::doc::Document;
+use lloyd_core::doc::Document;
 
 /// The Explorer settings that change the list (Studio > Explorer).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -179,7 +179,7 @@ pub fn studio_meta(class: &str) -> Option<Meta> {
 }
 
 pub fn studio_superclass(class: &str) -> Option<String> {
-    if let Some(api) = rustudio_core::api::get() {
+    if let Some(api) = lloyd_core::api::get() {
         if let Some(c) = api.classes.get(class) {
             return c.superclass.clone();
         }
@@ -394,7 +394,7 @@ mod tests {
                     .children()
                     .iter()
                     .filter_map(|r| d.dom.get_by_ref(*r))
-                    .filter(|i| !rustudio_core::doc::UNSAVED_SERVICES.contains(&i.class.as_str()))
+                    .filter(|i| !lloyd_core::doc::UNSAVED_SERVICES.contains(&i.class.as_str()))
                     .map(|i| (i.class.to_string(), i.name.to_string()))
                     .collect();
                 v.sort();

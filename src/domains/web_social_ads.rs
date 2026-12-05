@@ -6,7 +6,7 @@ pub fn install(lua:&Lua)->mlua::Result<()> {
     let ctx=lua.create_table()?;
     ctx.set("client",lua.create_function(|lua,()|Ok(world(lua)?.side==Side::Client))?)?;
     ctx.set("begin",lua.create_function(|lua,universe:u64| {
-        http::background(lua,move|session,scope|rustudio_account::web_social::Read::AdPlacements(universe).fetch_in(&session,&scope).map_err(|e|e.to_string()))
+        http::background(lua,move|session,scope|lloyd_account::web_social::Read::AdPlacements(universe).fetch_in(&session,&scope).map_err(|e|e.to_string()))
     })?)?;
     ctx.set("poll",lua.globals().get::<mlua::Function>("__ws_poll")?)?;
     let module:Table=lua.load(SOURCE).set_name("=rustudio.web_social.ads").call(ctx)?;

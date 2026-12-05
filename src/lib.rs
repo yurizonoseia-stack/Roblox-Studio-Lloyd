@@ -2,12 +2,12 @@
 //!
 //! This crate is the studio: the editor (`app::Editor`), its panels and
 //! viewport, the plugin host and plugin API, the toolbox, the self-test and
-//! project sync, plus the play code until it moves to `rustudio-player`.
-//! Everything it builds on is a crate under `crates/` — `rustudio-core`
-//! (document, math, assets, logging), `rustudio-physics` (solver, bodies,
-//! collision, queries), `rustudio-render` (wgpu renderer, scene, lighting),
-//! `rustudio-engine` (Luau runtime, API domains, replication, GUI, audio,
-//! rigs), `rustudio-account` (the Roblox session) and `rustudio-net` (Team
+//! project sync, plus the play code until it moves to `lloyd-player`.
+//! Everything it builds on is a crate under `crates/` — `lloyd-core`
+//! (document, math, assets, logging), `lloyd-physics` (solver, bodies,
+//! collision, queries), `lloyd-render` (wgpu renderer, scene, lighting),
+//! `lloyd-engine` (Luau runtime, API domains, replication, GUI, audio,
+//! rigs), `lloyd-account` (the Roblox session) and `lloyd-net` (Team
 //! Create) — and every use of them names the crate.
 //!
 //! What is not added here: code that belongs to a crate below (a domain, a
@@ -46,7 +46,7 @@ pub mod graphics_settings;
 pub mod mobile_windows;
 pub mod perf_overlay;
 pub mod browser;
-pub use rustudio_player::{account, asset_report, emote_wheel, game, game_view, keys, offscreen, run_harness, player_app, play};
+pub use lloyd_player::{account, asset_report, emote_wheel, game, game_view, keys, offscreen, run_harness, player_app, play};
 pub mod frame_watchdog;
 pub mod class_icons;
 pub mod bin_dump;
@@ -299,7 +299,7 @@ fn rerun_headless() -> Option<i32> {
     let _ = std::fs::create_dir_all(&tmp);
     let gs_log = tmp.join("gamescope.log");
     let gs_out = std::fs::File::create(&gs_log).ok();
-    rustudio_core::load_trace::mark("headless: starting gamescope");
+    lloyd_core::load_trace::mark("headless: starting gamescope");
     let mut cmd = std::process::Command::new("gamescope");
     let mut pumps = Vec::new();
     if let Some(f) = gs_out {
@@ -694,7 +694,7 @@ pub(crate) fn wgpu_setup(mut setup: egui_wgpu::WgpuSetupCreateNew) -> egui_wgpu:
     // Native graphics driver only (Vulkan or OpenGL ES 3).
     #[cfg(target_os = "android")]
     {
-        match rustudio_core::rustudio_settings::graphics_api_choice() {
+        match lloyd_core::rustudio_settings::graphics_api_choice() {
             "gl" => {
                 log::info!("rustudio: user selected OpenGL ES 3 in Studio Settings");
                 setup.instance_descriptor.backends = egui_wgpu::wgpu::Backends::GL;
@@ -746,7 +746,7 @@ pub fn run() -> eframe::Result<()> {
         }
     }
     restore_parent_fds();
-    rustudio_core::diagnostics::init();
+    lloyd_core::diagnostics::init();
     log::info!(
         "RusTudio {} ({}) on {}/{}",
         env!("CARGO_PKG_VERSION"),
@@ -754,9 +754,9 @@ pub fn run() -> eframe::Result<()> {
         std::env::consts::OS,
         std::env::consts::ARCH
     );
-    rustudio_core::load_trace::init();
+    lloyd_core::load_trace::init();
     // First: a panic or fatal signal from here on leaves a report.
-    rustudio_core::crash::install();
+    lloyd_core::crash::install();
     crate::crash::install();
     // Studio's installations of the engine's start-up hooks (the plugin API
     // domain; see src/studio_hooks.rs). Before any command below makes a
@@ -776,14 +776,14 @@ pub fn run() -> eframe::Result<()> {
         _ => {}
     }
     // os.clock counts from here, as Studio's does from its process start.
-    let _ = rustudio_engine::runtime::process_start();
+    let _ = lloyd_engine::runtime::process_start();
     // Before any thread makes a Luau VM: the flags are process-global.
-    rustudio_engine::runtime::luau_flags();
-    rustudio_render::matpack::init_from_env();
+    lloyd_engine::runtime::luau_flags();
+    lloyd_render::matpack::init_from_env();
     // RUSTUDIO_PLACE_CONTEXT=ID: ask asset delivery in that Roblox place's
     // context for a local file (a copy of a Roblox place).
     if let Some(p) = std::env::var("RUSTUDIO_PLACE_CONTEXT").ok().and_then(|v| v.parse().ok()) {
-        rustudio_account::session::set_place_context(p);
+        lloyd_account::session::set_place_context(p);
     }
     // Plugin store commands (src/plugin_store/cli.rs), no window.
     {
@@ -798,7 +798,7 @@ pub fn run() -> eframe::Result<()> {
     // `--install-studio-content`: download Studio's built-in content from
     // Roblox's CDN into ~/.local/share/rustudio/studio, then exit.
     if std::env::args().any(|a| a == "--install-studio-content") {
-        match rustudio_core::studio_content::install(&|s| eprintln!("studio content: {s}")) {
+        match lloyd_core::studio_content::install(&|s| eprintln!("studio content: {s}")) {
             Ok(_) => std::process::exit(0),
             Err(e) => {
                 eprintln!("studio content: {e}");
@@ -815,7 +815,7 @@ pub fn run() -> eframe::Result<()> {
             "https://assetdelivery.roblox.com/v1/asset/?id=1",
             "https://setup.rbxcdn.com/version",
         ] {
-            match rustudio_account::http::probe(url) {
+            match lloyd_account::http::probe(url) {
                 Ok(s) => eprintln!("network check: {s}"),
                 Err(e) => { failed = true; eprintln!("network check: {e}"); }
             }
@@ -835,11 +835,11 @@ pub fn run() -> eframe::Result<()> {
         }
     }
     // `--solver-ticks SCENE.json [--out FILE]`: one compiled physics scene
-    // stepped tick by tick, every body's state printed (crates/rustudio-physics/src/solver_ticks.rs).
+    // stepped tick by tick, every body's state printed (crates/lloyd-physics/src/solver_ticks.rs).
     if let Some(i) = argv.iter().position(|a| a == "--solver-ticks") {
         let scene = argv.get(i + 1).cloned().unwrap_or_default();
         let out = argv.iter().position(|a| a == "--out").and_then(|j| argv.get(j + 1)).map(|s| s.as_str());
-        match rustudio_physics::solver_ticks::run(&scene, out) {
+        match lloyd_physics::solver_ticks::run(&scene, out) {
             Ok(()) => std::process::exit(0),
             Err(e) => {
                 eprintln!("solver-ticks: {e}");
@@ -864,7 +864,7 @@ pub fn run() -> eframe::Result<()> {
         if let Some(j) = argv.iter().position(|a| a == "--containers") {
             o.containers = argv.get(j + 1).map(|s| s.split(',').map(String::from).collect()).unwrap_or_default();
         }
-        let res = rustudio_core::doc::Document::open(std::path::Path::new(src)).and_then(|d| project_export::export(&d, &out, &o));
+        let res = lloyd_core::doc::Document::open(std::path::Path::new(src)).and_then(|d| project_export::export(&d, &out, &o));
         match res {
             Ok(r) => {
                 for w in &r.warnings {
@@ -949,7 +949,7 @@ pub fn run() -> eframe::Result<()> {
     // in the background (never in test runs, which must be reproducible).
     let test_run = is_test_run(&std::env::args().collect::<Vec<_>>());
     if !test_run {
-        rustudio_core::studio_content::spawn_background_install_if_missing();
+        lloyd_core::studio_content::spawn_background_install_if_missing();
     }
     let mut open: Option<PathBuf> = None;
     let mut screenshot: Option<PathBuf> = None;
@@ -961,7 +961,7 @@ pub fn run() -> eframe::Result<()> {
     let mut profile_capture: Option<PathBuf> = None;
     let mut profile_instr = false;
     let mut camera: Option<[f32; 5]> = None;
-    let mut seconds = rustudio_core::mech::PERF_SECONDS;
+    let mut seconds = lloyd_core::mech::PERF_SECONDS;
     let mut shot_after: Option<f32> = None;
     let mut shots: Vec<f32> = Vec::new();
     let mut from_play = false;
@@ -1140,7 +1140,7 @@ pub fn run() -> eframe::Result<()> {
             "--fail-on-error" => fail_on_error = true,
             "--fixed-dt" => {
                 let v = args.next().unwrap_or_default();
-                match rustudio_core::sim_clock::parse_dt(&v) {
+                match lloyd_core::sim_clock::parse_dt(&v) {
                     Some(dt) => fixed_dt = Some(dt),
                     None => {
                         eprintln!("--fixed-dt: can't read {v:?} (1/60, 0.0166 or 60hz)");
@@ -1165,7 +1165,7 @@ pub fn run() -> eframe::Result<()> {
             "--stats" => {
                 // Counts of what's in a place (no window).
                 let path = args.next().map(PathBuf::from).unwrap_or_default();
-                match rustudio_core::doc::Document::open(&path) {
+                match lloyd_core::doc::Document::open(&path) {
                     Ok(d) => print!("{}", d.stats()),
                     Err(e) => eprintln!("{e}"),
                 }
@@ -1183,9 +1183,9 @@ pub fn run() -> eframe::Result<()> {
                         n => top = n.parse().unwrap_or(top),
                     }
                 }
-                match rustudio_core::profiler::export::open(&path) {
-                    Ok(cap) if json => println!("{}", serde_json::to_string_pretty(&rustudio_core::profiler::report::report_json(&cap, top, spikes)).unwrap_or_default()),
-                    Ok(cap) => print!("{}", rustudio_core::profiler::report::report_text(&cap, top, spikes)),
+                match lloyd_core::profiler::export::open(&path) {
+                    Ok(cap) if json => println!("{}", serde_json::to_string_pretty(&lloyd_core::profiler::report::report_json(&cap, top, spikes)).unwrap_or_default()),
+                    Ok(cap) => print!("{}", lloyd_core::profiler::report::report_text(&cap, top, spikes)),
                     Err(e) => {
                         eprintln!("{e}");
                         std::process::exit(1);
@@ -1204,10 +1204,10 @@ pub fn run() -> eframe::Result<()> {
                         n => top = n.parse().unwrap_or(top),
                     }
                 }
-                let open = |p: &PathBuf| rustudio_core::profiler::export::open(p);
+                let open = |p: &PathBuf| lloyd_core::profiler::export::open(p);
                 match (open(&a), open(&b)) {
-                    (Ok(ca), Ok(cb)) if json => println!("{}", serde_json::to_string_pretty(&rustudio_core::profiler::report::diff_json(&ca, &cb, top)).unwrap_or_default()),
-                    (Ok(ca), Ok(cb)) => print!("{}", rustudio_core::profiler::report::diff_text(&ca, &cb, top)),
+                    (Ok(ca), Ok(cb)) if json => println!("{}", serde_json::to_string_pretty(&lloyd_core::profiler::report::diff_json(&ca, &cb, top)).unwrap_or_default()),
+                    (Ok(ca), Ok(cb)) => print!("{}", lloyd_core::profiler::report::diff_text(&ca, &cb, top)),
                     (Err(e), _) | (_, Err(e)) => {
                         eprintln!("{e}");
                         std::process::exit(1);
@@ -1220,8 +1220,8 @@ pub fn run() -> eframe::Result<()> {
                 // OUT.rsprof native, anything else Chrome trace JSON.
                 let input = args.next().map(PathBuf::from).unwrap_or_default();
                 let out = args.next().map(PathBuf::from).unwrap_or_default();
-                match rustudio_core::profiler::export::open(&input)
-                    .and_then(|cap| rustudio_core::profiler::export::save(&cap, &out).map_err(|e| e.to_string()))
+                match lloyd_core::profiler::export::open(&input)
+                    .and_then(|cap| lloyd_core::profiler::export::save(&cap, &out).map_err(|e| e.to_string()))
                 {
                     Ok(()) => println!("{} -> {}", input.display(), out.display()),
                     Err(e) => eprintln!("{e}"),
@@ -1252,7 +1252,7 @@ pub fn run() -> eframe::Result<()> {
                 // Writes every script's full source under DIR as <Full.Name>.luau (no window).
                 let path = args.next().map(PathBuf::from).unwrap_or_default();
                 let dir = args.next().map(PathBuf::from).unwrap_or_default();
-                match rustudio_core::doc::Document::open(&path) {
+                match lloyd_core::doc::Document::open(&path) {
                     Ok(d) => {
                         let _ = std::fs::create_dir_all(&dir);
                         let mut n = 0;
@@ -1279,7 +1279,7 @@ pub fn run() -> eframe::Result<()> {
                     if !done.insert(id) {
                         continue;
                     }
-                    match rustudio_core::assets::public_cached(id) {
+                    match lloyd_core::assets::public_cached(id) {
                         Ok(b) => {
                             let text = std::str::from_utf8(&b).ok();
                             let ext = if b.starts_with(b"\x89PNG") {
@@ -1291,7 +1291,7 @@ pub fn run() -> eframe::Result<()> {
                             } else {
                                 "bin"
                             };
-                            if let Some(p) = text.and_then(|t| rustudio_core::texture_pack::parse_pack(t).ok()) {
+                            if let Some(p) = text.and_then(|t| lloyd_core::texture_pack::parse_pack(t).ok()) {
                                 queue.extend([p.color, p.normal, p.roughness, p.metalness, p.height].into_iter().flatten());
                             }
                             let out = dir.join(format!("{id}.{ext}"));
@@ -1309,7 +1309,7 @@ pub fn run() -> eframe::Result<()> {
                 // Prints the source of scripts whose full name contains PATTERN (no window).
                 let path = args.next().map(PathBuf::from).unwrap_or_default();
                 let pat = args.next().unwrap_or_default();
-                match rustudio_core::doc::Document::open(&path) {
+                match lloyd_core::doc::Document::open(&path) {
                     Ok(d) => print!("{}", d.script_sources(&pat)),
                     Err(e) => eprintln!("{e}"),
                 }
@@ -1325,7 +1325,7 @@ pub fn run() -> eframe::Result<()> {
             }
             "--open-roblox" => {
                 let v = args.next().unwrap_or_default();
-                match rustudio_account::parse_place_ref(&v) {
+                match lloyd_account::parse_place_ref(&v) {
                     Ok(p) => open_roblox = Some(p.place_id),
                     Err(e) => {
                         eprintln!("--open-roblox: {e}");
@@ -1385,16 +1385,16 @@ pub fn run() -> eframe::Result<()> {
         demo = true;
     }
 
-    // --fixed-dt: simulated clocks from here (crates/rustudio-core/src/sim_clock.rs).
+    // --fixed-dt: simulated clocks from here (crates/lloyd-core/src/sim_clock.rs).
     if let Some(dt) = fixed_dt {
-        rustudio_core::sim_clock::enable(dt);
+        lloyd_core::sim_clock::enable(dt);
     }
     let harness = app::Harness {
         run: run_harness::RunHarness {
             shot_after,
             log_out,
             input: run_harness::HarnessInput { actions, pointer: None, shift: false },
-            started: rustudio_core::sim_clock::now(),
+            started: lloyd_core::sim_clock::now(),
             held: 0.0,
             screenshot,
             screenshot_requested: false,
@@ -1423,9 +1423,9 @@ pub fn run() -> eframe::Result<()> {
                     .as_ref()
                     .map(|p| p.display().to_string())
                     .unwrap_or_else(|| "new place".into());
-                rustudio_core::bench::Bench::new(Some(out), &label, start_play, seconds)
+                lloyd_core::bench::Bench::new(Some(out), &label, start_play, seconds)
             }),
-            profile: profile_capture.map(|out| rustudio_core::profiler::cli::CliCapture::new(out, seconds, start_play, profile_instr)),
+            profile: profile_capture.map(|out| lloyd_core::profiler::cli::CliCapture::new(out, seconds, start_play, profile_instr)),
         },
         selftest: selftest.map(selftest::SelfTest::new),
         ui_shots: ui_shots.map(ui_shots::UiShots::new),
@@ -1443,7 +1443,7 @@ pub fn run() -> eframe::Result<()> {
     };
     // No vsync when measuring, so frame times show the real cost.
     // (--fixed-dt: as fast as the machine allows)
-    let bench_mode = harness.run.bench.is_some() || harness.selftest.is_some() || rustudio_core::sim_clock::on();
+    let bench_mode = harness.run.bench.is_some() || harness.selftest.is_some() || lloyd_core::sim_clock::on();
     let argv: Vec<String> = std::env::args().collect();
     let size = match window_arg(&argv) {
         Some((w, h)) => [w as f32, h as f32],
@@ -1456,11 +1456,11 @@ pub fn run() -> eframe::Result<()> {
     // Studio Settings: the user's for plain runs (src/studio_settings.rs).
     studio_settings::init(layout_store::enabled(&harness));
     // rustudio's own options: likewise only for runs a person drives, never
-    // under RUSTUDIO_DETERMINISTIC (crates/rustudio-core/src/rustudio_settings.rs).
-    rustudio_core::rustudio_settings::init(layout_store::enabled(&harness));
+    // under RUSTUDIO_DETERMINISTIC (crates/lloyd-core/src/rustudio_settings.rs).
+    lloyd_core::rustudio_settings::init(layout_store::enabled(&harness));
     // (a --profile-capture run keeps the settings it chose)
     if harness.run.profile.is_none() {
-        rustudio_core::profiler::load_saved_config();
+        lloyd_core::profiler::load_saved_config();
     }
     // The saved window (src/layout_store.rs), for plain interactive runs.
     let saved_layout = (!harness.run.no_ui && layout_store::enabled(&harness)).then(layout_store::load).flatten();
@@ -1504,14 +1504,14 @@ pub fn run() -> eframe::Result<()> {
             move |ctx, rs| app::RustudioApp::new_in(ctx, rs, None, open, harness, demo),
             app::RustudioApp::frame,
         );
-        rustudio_core::telemetry::flush();
+        lloyd_core::telemetry::flush();
         std::process::exit(code.max(app::EXIT_CODE.load(std::sync::atomic::Ordering::Relaxed)));
     }
     // Pre-warm api-dump.json off the main thread so frame 1 doesn't stall.
     let _ = std::thread::Builder::new()
         .name("api-dump-prewarm".into())
         .spawn(|| {
-            let _ = rustudio_core::api::get();
+            let _ = lloyd_core::api::get();
         });
     let options = eframe::NativeOptions {
         renderer: eframe::Renderer::Wgpu,

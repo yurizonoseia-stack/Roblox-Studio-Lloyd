@@ -4,7 +4,7 @@
 //! Play / Pause / Stop on the left, the ribbon tabs in the middle, the
 //! account at the right) and the ribbon tabs (Home, Model, Avatar, UI,
 //! Script, Plugins). What rustudio can't do yet is shown disabled, never
-//! left out or faked. Names and icons are rustudio's own (Tabler, crates/rustudio-engine/src/ti.rs).
+//! left out or faked. Names and icons are rustudio's own (Tabler, crates/lloyd-engine/src/ti.rs).
 //!
 //! This file: the state and the menus' contents; studio_actions.rs: what
 //! each item does; studio_ribbon.rs: the top row and the ribbon.
@@ -147,13 +147,13 @@ impl Default for UiState {
             popped_class: None,
             zoom: 1.0,
             show_gui: true,
-            show_view_selector: rustudio_core::rustudio_settings::show_view_selector(),
+            show_view_selector: lloyd_core::rustudio_settings::show_view_selector(),
             play_full: match std::env::var("RUSTUDIO_PLAY_FULL").ok().as_deref() {
                 Some("0") => false,
                 Some(_) => true,
                 None => cfg!(target_os = "android"),
             },
-            grid_size: rustudio_core::mech::GRID_SPACING,
+            grid_size: lloyd_core::mech::GRID_SPACING,
             about: false,
             graphics_settings: false,
             studio_settings: Default::default(),
@@ -166,7 +166,7 @@ impl Default for UiState {
 }
 
 fn recent_file() -> PathBuf {
-    let base = rustudio_core::paths::config();
+    let base = lloyd_core::paths::config();
     base.join("rustudio").join("recent.txt")
 }
 

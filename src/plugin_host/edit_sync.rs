@@ -27,9 +27,9 @@ use glam::{Mat3, Vec3};
 use rbx_dom_weak::types::{Ref, Variant};
 use rbx_dom_weak::ustr;
 
-use rustudio_core::doc::{self, Document, Mark, Marks, Reader};
-use rustudio_core::math::Xform;
-use rustudio_engine::runtime::Runtime;
+use lloyd_core::doc::{self, Document, Mark, Marks, Reader};
+use lloyd_core::math::Xform;
+use lloyd_engine::runtime::Runtime;
 
 const EDIT_JOINT_CLASSES: [&str; 7] = [
     "Motor6D",
@@ -76,7 +76,7 @@ fn solve_edit_joints(d: &mut Document, dirty_joints: &HashSet<Ref>) {
         if matches!(d.prop(j, "Enabled"), Some(Variant::Bool(false))) {
             continue;
         }
-        let Some((p0, p1, c0, c1)) = rustudio_core::body::joint_frames_for(d, inst) else {
+        let Some((p0, p1, c0, c1)) = lloyd_core::body::joint_frames_for(d, inst) else {
             continue;
         };
         if p0 == p1 {
@@ -310,9 +310,9 @@ impl EditSync {
                 break;
             };
             if parent == root {
-                return rustudio_core::doc::in_unsaved_service(d, cur);
+                return lloyd_core::doc::in_unsaved_service(d, cur);
             }
-            if rustudio_core::doc::in_unsaved_service(d, parent) {
+            if lloyd_core::doc::in_unsaved_service(d, parent) {
                 return true;
             }
             cur = parent;
@@ -341,7 +341,7 @@ impl EditSync {
                             self.tree_change(d, r, &mut sink);
                             let t = (was_in || sink.trees.len() > before)
                                 && !old_unsaved
-                                && !rustudio_core::doc::in_unsaved_service(d, r);
+                                && !lloyd_core::doc::in_unsaved_service(d, r);
                             if t && std::env::var_os("RUSTUDIO_PLUGIN_DEBUG_MARKS").is_some() {
                                 eprintln!("plugin touched tree {:?} {:?}", d.class_of(r), d.dom.get_by_ref(r).map(|i| i.name.clone()));
                             }
@@ -368,7 +368,7 @@ impl EditSync {
                         let t = !is_current_camera_view_prop
                             && (r == root || self.parents.contains_key(&r))
                             && !self.was_in_unsaved_service(d, r)
-                            && !rustudio_core::doc::in_unsaved_service(d, r);
+                            && !lloyd_core::doc::in_unsaved_service(d, r);
                         if t && std::env::var_os("RUSTUDIO_PLUGIN_DEBUG_MARKS").is_some() {
                             eprintln!("plugin touched {:?}.{name}", d.class_of(r));
                         }
@@ -425,11 +425,11 @@ impl Pending {
         for (r, old, new, below) in self.trees {
             if new.is_none() {
                 let immediate = {
-                    let Ok(mut w) = rustudio_engine::runtime::world(&rt.lua) else { continue };
+                    let Ok(mut w) = lloyd_engine::runtime::world(&rt.lua) else { continue };
                     if w.dm().unlimbo(r) {
                         lent.push(r);
                     }
-                    w.signal_mode == rustudio_engine::runtime::signal_timing::SignalMode::Immediate
+                    w.signal_mode == lloyd_engine::runtime::signal_timing::SignalMode::Immediate
                 };
                 // Immediate signals: DescendantRemoving runs while the
                 // instance is still in place (Studio fires it before the
@@ -437,7 +437,7 @@ impl Pending {
                 // Deferred: they all run later, after the removal (Studio's
                 // handler of an undone insert reads Parent nil).
                 if immediate && old.is_some() {
-                    let back = rustudio_engine::runtime::world(&rt.lua).is_ok_and(|mut w| {
+                    let back = lloyd_engine::runtime::world(&rt.lua).is_ok_and(|mut w| {
                         let ok = w.d().exists(r) && w.d().exists(old);
                         if ok {
                             w.dm().dom.transfer_within(r, old);
@@ -445,16 +445,16 @@ impl Pending {
                         ok
                     });
                     if back {
-                        if let Err(e) = rustudio_engine::runtime::fire_descendant_removing(&rt.lua, old, &below) {
+                        if let Err(e) = lloyd_engine::runtime::fire_descendant_removing(&rt.lua, old, &below) {
                             rt.report_error(&e);
                         }
                         rt.dispatch();
-                        if let Ok(mut w) = rustudio_engine::runtime::world(&rt.lua) {
+                        if let Ok(mut w) = lloyd_engine::runtime::world(&rt.lua) {
                             if w.d().exists(r) {
                                 w.dm().dom.transfer_within(r, Ref::none());
                             }
                         }
-                        if let Err(e) = rustudio_engine::runtime::fire_parent_signals_opts(&rt.lua, r, old, new, below, false) {
+                        if let Err(e) = lloyd_engine::runtime::fire_parent_signals_opts(&rt.lua, r, old, new, below, false) {
                             rt.report_error(&e);
                         }
                         continue;
@@ -467,7 +467,7 @@ impl Pending {
             rt.notify_prop(r, &name);
         }
         if self.selection_changed {
-            let sel = rustudio_engine::runtime::world(&rt.lua).ok().and_then(|w| {
+            let sel = lloyd_engine::runtime::world(&rt.lua).ok().and_then(|w| {
                 let d = w.d();
                 d.find_child(d.dom.root_ref(), "Selection")
             });
