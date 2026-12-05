@@ -1,0 +1,77 @@
+name: iOS builds
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - 'src/**'
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'ios/**'
+      - '.github/workflows/ios-sim.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    name: iOS Simulator (arm64)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios-sim
+      - name: Show Xcode SDK
+        run: xcrun --sdk iphonesimulator --show-sdk-path
+      - name: Build simulator executable
+        run: cargo build --locked --release --target aarch64-apple-ios-sim --bin lloyd
+      - name: Assemble Simulator .app
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/Lloyd Studio.app"
+          mkdir -p "$APP"
+          cp "target/aarch64-apple-ios-sim/release/lloyd" "$APP/LloydStudio"
+          cp ios/Info.plist "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIconFiles array" "$APP/Info.plist" || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIconFiles:0 string LloydIcon" "$APP/Info.plist" || true
+          cp assets/icons/lloyd-1024.png "$APP/LloydIcon.png"
+          plutil -lint "$APP/Info.plist"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "$RUNNER_TEMP/Lloyd-Studio-iOS-Simulator.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lloyd-Studio-iOS-Simulator
+          path: ${{ runner.temp }}/Lloyd-Studio-iOS-Simulator.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  unsigned-ipa:
+    name: Unsigned iOS device package
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - name: Build device executable (unsigned)
+        run: cargo build --locked --release --target aarch64-apple-ios --bin lloyd
+      - name: Assemble unsigned IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/ipa-root"
+          APP="$ROOT/Payload/LloydStudio.app"
+          mkdir -p "$APP"
+          cp target/aarch64-apple-ios/release/lloyd "$APP/LloydStudio"
+          cp ios/Info.plist "$APP/Info.plist"
+          cp assets/icons/lloyd-1024.png "$APP/LloydIcon.png"
+          (cd "$ROOT" && /usr/bin/zip -qry "$RUNNER_TEMP/Lloyd-Studio-iOS-Unsigned.ipa" Payload)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lloyd-Studio-iOS-Unsigned-IPA
+          path: ${{ runner.temp }}/Lloyd-Studio-iOS-Unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14

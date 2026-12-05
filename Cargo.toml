@@ -41,7 +41,7 @@ lloyd-player = { path = "crates/lloyd-player" }
 lloyd-profiler-ui = { path = "crates/lloyd-profiler-ui" }
 lloyd-net = { path = "crates/lloyd-net" }
 libc = "0.2"
-eframe = { version = "0.36", default-features = false, features = ["wgpu", "wayland", "x11", "default_fonts", "links"] }
+eframe = { version = "0.36", default-features = false, features = ["wgpu", "default_fonts", "links"] }
 winit = { version = "0.30", default-features = false }
 egui = "0.36"
 egui-wgpu = "0.36"
@@ -103,6 +103,9 @@ debug = "line-tables-only"
 # aren't implemented there). Android's picker is src/android/storage.rs.
 [target.'cfg(not(target_os = "android"))'.dependencies]
 rfd = "0.15"
+
+[target.'cfg(all(not(target_os = "android"), not(target_os = "ios")))'.dependencies]
+eframe = { version = "0.36", default-features = false, features = ["wgpu", "wayland", "x11", "default_fonts", "links"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 # NativeActivity glue (android_main, the lifecycle, the soft keyboard) comes

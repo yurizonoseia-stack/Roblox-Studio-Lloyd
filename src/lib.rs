@@ -37,7 +37,7 @@ pub mod macos;
 pub mod cloud_ui;
 pub mod join_ui;
 pub mod app;
-#[cfg(not(target_os = "android"))]
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 mod native_loop;
 #[cfg(target_os = "android")]
 pub mod android;
@@ -1540,9 +1540,9 @@ pub fn run() -> eframe::Result<()> {
     // The desktop's own winit loop keeps plugins ticking while the window
     // is hidden (src/native_loop.rs); the Android entry point runs eframe
     // with its AndroidApp (src/android/mod.rs), never this function.
-    #[cfg(not(target_os = "android"))]
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     let r = native_loop::run("rustudio", options, create);
-    #[cfg(target_os = "android")]
+    #[cfg(any(target_os = "android", target_os = "ios"))]
     let r = eframe::run_native(
         "rustudio",
         options,
