@@ -11,6 +11,7 @@ use std::sync::OnceLock;
 
 use egui::{Align2, Color32, FontFamily, FontId, Painter, Rect};
 
+const THAI_FONT: &[u8] = include_bytes!("../../../assets/tabler/NotoSansThai-Regular.ttf");
 const OUTLINE: &[u8] = include_bytes!("../../../assets/tabler/tabler-icons.ttf");
 const FILLED: &[u8] = include_bytes!("../../../assets/tabler/tabler-icons-filled.ttf");
 
@@ -135,6 +136,9 @@ pub fn bundled_fonts() -> egui::FontDefinitions {
         FontFamily::Name("tabler-filled".into()),
         vec!["tabler-filled".into()],
     );
+    defs.font_data.insert("thai-embedded".into(), std::sync::Arc::new(egui::FontData::from_static(THAI_FONT)));
+    defs.families.entry(FontFamily::Proportional).or_default().push("thai-embedded".into());
+    defs.families.entry(FontFamily::Monospace).or_default().push("thai-embedded".into());
     defs
 }
 
