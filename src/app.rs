@@ -5543,7 +5543,7 @@ impl RustudioApp {
         // a phone.)
         #[cfg(target_os = "android")]
         if let Some(cpu) = self.cpu_usage {
-            let hz = if self.refresh_hz > 1.0 { self.refresh_hz } else { 60.0 };
+            let hz = self.refresh_hz.max(144.0);
             crate::android::perf_hint::frame(
                 std::time::Duration::from_secs_f32(cpu.max(0.0)),
                 std::time::Duration::from_secs_f32(1.0 / hz),

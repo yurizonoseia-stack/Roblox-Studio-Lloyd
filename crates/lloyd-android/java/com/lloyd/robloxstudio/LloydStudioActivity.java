@@ -505,7 +505,7 @@ public class LloydStudioActivity extends NativeActivity {
             if (bestMode != null && maxRate > 0.0f) {
                 WindowManager.LayoutParams lp = w.getAttributes();
                 lp.preferredDisplayModeId = bestMode.getModeId();
-                lp.preferredRefreshRate = maxRate;
+                lp.preferredRefreshRate = Math.max(maxRate, 144.0f);
                 w.setAttributes(lp);
             }
         } catch (Throwable ignored) {
