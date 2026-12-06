@@ -167,13 +167,13 @@ pub fn dark_palette() -> ThemePalette {
         is_light: false,
 
         // Core Surfaces
-        canvas: rgb(0x0F, 0x11, 0x17),
-        bar: rgb(0x12, 0x15, 0x1E),
-        chrome: rgb(0x14, 0x17, 0x20),
-        panel: rgb(0x18, 0x1C, 0x26),
+        canvas: rgb(0x0B, 0x0E, 0x15),
+        bar: rgb(0x0F, 0x13, 0x1D),
+        chrome: rgb(0x12, 0x16, 0x22),
+        panel: rgb(0x16, 0x1B, 0x28),
         panel_alt: rgb(0x1F, 0x24, 0x32),
-        card: rgb(0x19, 0x1C, 0x24),
-        card_hover: rgb(0x22, 0x28, 0x36),
+        card: rgb(0x18, 0x1E, 0x2C),
+        card_hover: rgb(0x21, 0x29, 0x3C),
         input_bg: rgb(0x1F, 0x24, 0x32),
         pill_bg: rgb(0x1F, 0x24, 0x32),
         pill_hover: rgb(0x2A, 0x31, 0x44),
@@ -193,8 +193,8 @@ pub fn dark_palette() -> ThemePalette {
         text_on_accent: rgb(0xFF, 0xFF, 0xFF),
 
         // Accents & Semantic
-        accent: rgb(0x1D, 0x63, 0xFF),
-        accent_hover: rgb(0x33, 0x74, 0xFF),
+        accent: rgb(0x2F, 0x74, 0xFF),
+        accent_hover: rgb(0x4B, 0x89, 0xFF),
         accent_soft: rgba(0x1D, 0x63, 0xFF, 0x33),
         accent_secondary: rgb(0x60, 0xA5, 0xFA),
         success: rgb(0x34, 0xD3, 0x99),
@@ -219,9 +219,9 @@ pub fn dark_palette() -> ThemePalette {
 
         // Specialized Panels
         start_sidebar: rgb(0x14, 0x17, 0x20),
-        start_canvas: rgb(0x0F, 0x11, 0x17),
-        start_card: rgb(0x19, 0x1C, 0x24),
-        start_card_hover: rgb(0x22, 0x28, 0x36),
+        start_canvas: rgb(0x0B, 0x0E, 0x15),
+        start_card: rgb(0x18, 0x1E, 0x2C),
+        start_card_hover: rgb(0x21, 0x29, 0x3C),
 
         explorer_row_alt: rgb(0x1B, 0x20, 0x2C),
         explorer_selected: rgb(0x1D, 0x35, 0x66),
@@ -621,8 +621,8 @@ pub fn visuals_for(p: &ThemePalette) -> egui::Visuals {
     v.panel_fill = p.panel;
     v.window_fill = p.popup_bg;
     v.window_stroke = Stroke::new(1.0, p.border);
-    v.window_corner_radius = CornerRadius::same(8);
-    v.menu_corner_radius = CornerRadius::same(6);
+    v.window_corner_radius = CornerRadius::same(14);
+    v.menu_corner_radius = CornerRadius::same(10);
     let shadow_color = p
         .overlay_scrim
         .gamma_multiply(if p.is_light { 0.45 } else { 0.72 });
@@ -674,7 +674,7 @@ pub fn visuals_for(p: &ThemePalette) -> egui::Visuals {
         &mut v.widgets.active,
         &mut v.widgets.open,
     ] {
-        w.corner_radius = CornerRadius::same(5);
+        w.corner_radius = CornerRadius::same(9);
     }
     v
 }
