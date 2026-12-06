@@ -280,11 +280,11 @@ enum Do {
     Copy(String),
 }
 
-const MIN_CARD_W: f32 = 162.0;
-const MAX_CARD_W: f32 = 220.0;
-const THUMB_H: f32 = 118.0;
-const CARD_H: f32 = THUMB_H + 54.0;
-const GAP: f32 = 14.0;
+const MIN_CARD_W: f32 = 220.0;
+const MAX_CARD_W: f32 = 310.0;
+const THUMB_H: f32 = 144.0;
+const CARD_H: f32 = THUMB_H + 58.0;
+const GAP: f32 = 16.0;
 
 // Start Page palette (deep slate chrome + elevated cards + vibrant blue accent).
 
@@ -745,35 +745,27 @@ impl Editor {
         }
 
         let compact = ctx.content_rect().width() < 860.0;
-        let nav_width = if compact { 196.0 } else { 224.0 };
         egui::Panel::top("start_top")
-            .exact_size(52.0)
+            .exact_size(58.0)
             .show_separator_line(false)
-            .frame(egui::Frame::new().fill(theme::current().start_sidebar).inner_margin(egui::Margin::symmetric(16, 0)))
+            .frame(egui::Frame::new().fill(theme::current().start_sidebar).inner_margin(egui::Margin::symmetric(20, 0)))
             .show(ui, |ui| {
                 self.start_top(ui, &mut todo);
                 let r = ui.max_rect();
                 ui.painter().line_segment(
-                    [Pos2::new(r.min.x - 16.0, r.max.y), Pos2::new(r.max.x + 16.0, r.max.y)],
-                    Stroke::new(1.0, theme::current().border),
-                );
-            });
-        egui::Panel::left("start_nav")
-            .exact_size(nav_width)
-            .resizable(false)
-            .show_separator_line(false)
-            .frame(egui::Frame::new().fill(theme::current().start_sidebar).inner_margin(egui::Margin { left: 12, right: 12, top: 14, bottom: 12 }))
-            .show(ui, |ui| {
-                self.start_nav(ui, &mut todo);
-                let r = ui.max_rect();
-                ui.painter().line_segment(
-                    [Pos2::new(r.max.x + 12.0, r.min.y - 14.0), Pos2::new(r.max.x + 12.0, r.max.y + 12.0)],
-                    Stroke::new(1.0, theme::current().border),
+                    [Pos2::new(r.min.x - 20.0, r.max.y), Pos2::new(r.max.x + 20.0, r.max.y)],
+                    Stroke::new(1.0, theme::current().accent.gamma_multiply(0.35)),
                 );
             });
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(theme::current().start_canvas).inner_margin(egui::Margin::same(0)))
-            .show(ui, |ui| self.start_body(ui, compact, &mut todo));
+            .show(ui, |ui| {
+                let cr = ui.max_rect();
+                let p = ui.painter();
+                p.circle_filled(cr.left_top() + Vec2::new(140.0, 90.0), 260.0, Color32::from_rgba_unmultiplied(91, 108, 255, 16));
+                p.circle_filled(cr.right_bottom() - Vec2::new(160.0, 100.0), 280.0, Color32::from_rgba_unmultiplied(56, 189, 248, 12));
+                self.start_body(ui, compact, &mut todo);
+            });
 
         for d in todo {
             match d {
@@ -912,6 +904,7 @@ impl Editor {
         });
     }
 
+    #[allow(dead_code)]
     fn start_nav(&mut self, ui: &mut egui::Ui, todo: &mut Vec<Do>) {
         ui.spacing_mut().item_spacing.y = 0.0;
         let w = ui.available_width();
@@ -1243,6 +1236,28 @@ impl Editor {
                 });
             ui.add_space(16.0);
         }
+        egui::Frame::new()
+            .fill(theme::current().panel.gamma_multiply(0.75))
+            .stroke(Stroke::new(1.0, theme::current().border))
+            .corner_radius(CornerRadius::same(14))
+            .inner_margin(egui::Margin::symmetric(10, 8))
+            .show(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing = Vec2::new(8.0, 6.0);
+                    for (k, lbl) in [
+                        ("home", "หน้าหลัก"),
+                        ("recent", "ล่าสุด"),
+                        ("files", "ไฟล์ล่าสุด"),
+                        ("mine", "ประสบการณ์ของฉัน"),
+                        ("shared", "แชร์กับฉัน"),
+                    ] {
+                        if filter_pill(ui, lbl, self.start.active_nav == k).clicked() {
+                            todo.push(Do::Jump(k.to_string()));
+                        }
+                    }
+                });
+            });
+        ui.add_space(14.0);
         self.start_templates_section(ui, searching, todo);
 
         // Recently opened from Roblox (the download cache's list).
