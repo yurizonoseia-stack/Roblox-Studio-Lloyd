@@ -1075,9 +1075,9 @@ impl Editor {
             )
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("Home").size(24.0).strong().color(theme::current().text));
+                    ui.label(RichText::new("Lloyd Studio Hub").size(24.0).strong().color(theme::current().text));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if top_pill_button(ui, Some("refresh"), "Refresh", !self.start.busy()).clicked() {
+                        if top_pill_button(ui, Some("refresh"), "รีเฟรช", !self.start.busy()).clicked() {
                             todo.push(Do::Refresh);
                         }
                         if self.start.busy() || self.cloud.busy() {
@@ -1118,7 +1118,7 @@ impl Editor {
     fn start_url_row(&mut self, ui: &mut egui::Ui, compact: bool, todo: &mut Vec<Do>) {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 10.0;
-            let prompt = if compact { "Place ID / URL:" } else { "Open by place ID or URL:" };
+            let prompt = if compact { "Place ID / URL:" } else { "เปิดด้วย Place ID / URL:" };
             ui.label(RichText::new(prompt).size(13.5).color(theme::current().text));
             let input_w = (ui.available_width() - 88.0).clamp(130.0, 340.0);
             let r = rounded_icon_input(
@@ -1212,6 +1212,37 @@ impl Editor {
 
     fn start_home(&mut self, ui: &mut egui::Ui, todo: &mut Vec<Do>) {
         let searching = !self.start.search.trim().is_empty();
+        if !searching {
+            let pal = theme::current();
+            egui::Frame::new()
+                .fill(pal.card)
+                .stroke(Stroke::new(1.5, pal.accent.gamma_multiply(0.55)))
+                .corner_radius(CornerRadius::same(18))
+                .inner_margin(egui::Margin::symmetric(20, 16))
+                .show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.horizontal(|ui| {
+                        ui.vertical(|ui| {
+                            ui.label(RichText::new("LLOYD STUDIO WORKSPACE").size(11.0).strong().color(pal.accent_secondary));
+                            ui.add_space(2.0);
+                            ui.label(RichText::new("สร้างโลก 3D และเกมของคุณบนมือถือ").size(19.0).strong().color(pal.text));
+                            ui.add_space(2.0);
+                            ui.label(RichText::new("เริ่มจากเทมเพลตสำเร็จรูป หรือเปิดไฟล์ .rbxl / .rbxlx ของคุณได้ทันที").size(12.5).color(pal.text_muted));
+                        });
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if top_pill_button(ui, Some("folder-open"), "เปิดไฟล์ .rbxlx", true).clicked() {
+                                todo.push(Do::OpenFile(None));
+                            }
+                            if accent_pill_button(ui, "+ สร้างแมปใหม่", !self.start.templates.is_empty(), 132.0, 36.0).clicked() {
+                                if let Some(first) = self.start.templates.first().cloned() {
+                                    todo.push(Do::Template(first));
+                                }
+                            }
+                        });
+                    });
+                });
+            ui.add_space(16.0);
+        }
         self.start_templates_section(ui, searching, todo);
 
         // Recently opened from Roblox (the download cache's list).
@@ -1368,7 +1399,7 @@ impl Editor {
 
         // Title; on the right, Reset once something was hidden or moved.
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Open a Template").size(16.5).strong().color(theme::current().text));
+            ui.label(RichText::new("เทมเพลตเริ่มต้น").size(16.5).strong().color(theme::current().text));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if (hidden_n > 0 || !self.start.tpl.order.is_empty())
                     && ui
@@ -1393,7 +1424,7 @@ impl Editor {
                 });
         } else {
             ui.label(
-                RichText::new("See what's possible on Roblox in popular genres with our ready-made experiences, or start from scratch.")
+                RichText::new("เลือกฉากสำเร็จรูปเพื่อเริ่มสร้างโลก 3D ของคุณใน Lloyd Studio")
                     .size(13.0)
                     .color(theme::current().text_muted),
             );
@@ -2255,12 +2286,11 @@ fn group_id(key: &str) -> Option<u64> {
 /// until it loads.
 fn icon_thumb(p: &egui::Painter, r: Rect, icon: Option<egui::TextureId>, name: &str) {
     p.rect_filled(r, CornerRadius { nw: 10, ne: 10, sw: 0, se: 0 }, theme::current().panel_alt);
-    let side = (r.height() - 18.0).min(r.width() - 20.0).max(40.0);
-    let ir = Rect::from_center_size(r.center(), Vec2::splat(side));
+    let ir = r;
     let uv = Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0));
     match icon {
         Some(t) => {
-            p.add(egui::epaint::RectShape::filled(ir, CornerRadius::same(8), Color32::WHITE).with_texture(t, uv));
+            p.add(egui::epaint::RectShape::filled(ir, CornerRadius { nw: 16, ne: 16, sw: 0, se: 0 }, Color32::WHITE).with_texture(t, uv));
         }
         None => {
             let h = name.bytes().fold(7u32, |a, b| a.wrapping_mul(31).wrapping_add(b as u32));
