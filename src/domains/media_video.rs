@@ -629,6 +629,6 @@ mod tests {
     }
 
     fn dirs_assets() -> Option<std::path::PathBuf> {
-        Some(crate::paths::data().join("rustudio/assets"))
+        Some(crate::paths::data().join("lloyd/assets"))
     }
 }

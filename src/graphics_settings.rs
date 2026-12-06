@@ -120,7 +120,7 @@ impl Editor {
         });
         ui.add_space(4.0);
         if ui.button("Open Studio Settings (Graphics & Display)...").clicked() {
-            self.ui.studio_settings.open_at("rustudio", false);
+            self.ui.studio_settings.open_at("Lloyd Studio", false);
         }
         ui.small(
             RichText::new(

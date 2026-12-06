@@ -858,7 +858,7 @@ pub fn write_gltf(path: &Path, parts: &[ExportPart]) -> Result<(), String> {
             .and_then(|n| n.to_str())
             .unwrap_or("scene.bin");
         let mut doc = serde_json::json!({
-            "asset": { "version": "2.0", "generator": "rustudio" },
+            "asset": { "version": "2.0", "generator": "Lloyd Studio" },
             "scene": 0,
             "scenes": [{ "nodes": node_indices }],
             "nodes": nodes,
@@ -883,7 +883,7 @@ pub fn write_gltf(path: &Path, parts: &[ExportPart]) -> Result<(), String> {
         bin.push(0);
     }
     let mut doc = serde_json::json!({
-        "asset": { "version": "2.0", "generator": "rustudio" },
+        "asset": { "version": "2.0", "generator": "Lloyd Studio" },
         "scene": 0,
         "scenes": [{ "nodes": node_indices }],
         "nodes": nodes,

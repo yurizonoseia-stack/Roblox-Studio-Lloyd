@@ -140,7 +140,7 @@ pub const RUSTUDIO_GENERAL_PAGE: usize = PAGES.len() + 4;
 
 /// Backwards-compatible alias for the first Rustudio settings page.
 pub const RUSTUDIO_PAGE: usize = RUSTUDIO_THEMES_PAGE;
-const RUSTUDIO_PAGE_NAME: &str = "rustudio";
+const RUSTUDIO_PAGE_NAME: &str = "Lloyd Studio";
 
 #[derive(Clone, Copy, Debug)]
 struct RustudioSubPage {
@@ -674,7 +674,7 @@ pub fn live(prop: &str) -> Option<i64> {
 }
 
 pub fn version() -> String {
-    format!("{} (rustudio)", env!("CARGO_PKG_VERSION"))
+    format!("{} (Lloyd Studio)", env!("CARGO_PKG_VERSION"))
 }
 
 /// What a row shows in its value column.

@@ -854,7 +854,7 @@ impl Editor {
                     crate::studio_ui::save_recent(&self.ui);
                 }
                 Do::Account => self.game.account.open = true,
-                Do::Settings => self.ui.studio_settings.open_at("rustudio", false),
+                Do::Settings => self.ui.studio_settings.open_at("Lloyd Studio", false),
                 Do::Copy(s) => ctx.copy_text(s),
             }
         }

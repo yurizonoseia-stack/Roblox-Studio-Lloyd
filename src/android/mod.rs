@@ -258,7 +258,7 @@ pub fn run(app: AndroidApp) {
 
     let options = eframe::NativeOptions {
         renderer: eframe::Renderer::Wgpu,
-        viewport: egui::ViewportBuilder::default().with_title("rustudio").with_app_id("rustudio"),
+        viewport: egui::ViewportBuilder::default().with_title("Lloyd Studio").with_app_id("com.lloyd.robloxstudio"),
         // Vulkan first, GLES 3 where there is no usable Vulkan driver
         // (offscreen::wgpu_options_with, with Turnip's objects where
         // crate::wgpu_setup made them); uncapped (AutoNoVsync) unless the
@@ -284,7 +284,7 @@ pub fn run(app: AndroidApp) {
     // from a close.
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         eframe::run_native(
-            "rustudio",
+            "Lloyd Studio",
             options,
             Box::new(move |cc| {
                 lifecycle::note_context(&cc.egui_ctx);
