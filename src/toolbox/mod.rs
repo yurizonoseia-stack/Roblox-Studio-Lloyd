@@ -383,7 +383,7 @@ fn persist_path() -> std::path::PathBuf {
     if let Some(p) = std::env::var_os("RUSTUDIO_TOOLBOX_STATE") {
         return p.into();
     }
-    lloyd_core::paths::config().join("rustudio").join("toolbox.json")
+    lloyd_core::paths::config().join("lloyd").join("toolbox.json")
 }
 
 fn load_persist() -> Persist {

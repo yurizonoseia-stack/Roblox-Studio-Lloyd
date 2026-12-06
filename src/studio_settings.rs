@@ -225,7 +225,7 @@ impl Def {
 }
 
 fn default_dir(name: &str) -> String {
-    lloyd_core::paths::data().join("rustudio").join(name).display().to_string()
+    lloyd_core::paths::data().join("lloyd").join(name).display().to_string()
 }
 
 /// Index of (class, member) in DEFS.
@@ -259,7 +259,7 @@ fn store() -> &'static RwLock<Store> {
 }
 
 fn default_file() -> PathBuf {
-    lloyd_core::paths::config().join("rustudio").join("studio-settings.json")
+    lloyd_core::paths::config().join("lloyd").join("studio-settings.json")
 }
 
 /// Startup: a run a person drives reads and keeps the user's settings

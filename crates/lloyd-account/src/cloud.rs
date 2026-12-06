@@ -2005,7 +2005,7 @@ impl Default for PlaceCache {
             .unwrap_or_else(|| {
                 dirs::cache_dir()
                     .unwrap_or_else(|| PathBuf::from("."))
-                    .join("rustudio")
+                    .join("lloyd")
             });
         PlaceCache {
             root: base.join("places"),

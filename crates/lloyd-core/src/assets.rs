@@ -91,7 +91,7 @@ pub fn cache_dir() -> PathBuf {
             return PathBuf::from(p);
         }
     }
-    crate::paths::cache().join("rustudio")
+    crate::paths::cache().join("lloyd")
 }
 
 /// An optional local asset store: a folder of `<id>` or `<id>.<ext>` files,

@@ -158,7 +158,7 @@ pub fn path() -> Option<PathBuf> {
     if let Some(p) = std::env::var_os("RUSTUDIO_MCP_SETTINGS") {
         return Some(PathBuf::from(p));
     }
-    Some(dirs::config_dir()?.join("rustudio").join("mcp.json"))
+    Some(dirs::config_dir()?.join("lloyd").join("mcp.json"))
 }
 
 impl McpSettings {

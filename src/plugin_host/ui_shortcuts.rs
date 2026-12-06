@@ -46,7 +46,7 @@ pub fn file() -> PathBuf {
     if let Some(p) = std::env::var_os("RUSTUDIO_PLUGIN_SHORTCUTS") {
         return PathBuf::from(p);
     }
-    lloyd_core::paths::config().join("rustudio").join("plugin-shortcuts.json")
+    lloyd_core::paths::config().join("lloyd").join("plugin-shortcuts.json")
 }
 
 impl Shortcuts {

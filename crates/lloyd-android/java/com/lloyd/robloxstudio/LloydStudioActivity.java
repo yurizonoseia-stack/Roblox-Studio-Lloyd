@@ -687,7 +687,7 @@ public class LloydStudioActivity extends NativeActivity {
                     }
                 } catch (Throwable ignored) {
                 }
-                String fileName = "rustudio-exit-" + (ts / 1000L) + "-r" + reason + ".txt";
+                String fileName = "lloyd-exit-" + (ts / 1000L) + "-r" + reason + ".txt";
                 exportExitInfoToDownloads(fileName, sb.toString());
             }
             if (newestTs > lastSeenTs) {
@@ -725,9 +725,9 @@ public class LloydStudioActivity extends NativeActivity {
             public void run() {
                 harvestHistoricalExitReasons();
             }
-        }, "rustudio-exit-harvester");
+        }, "lloyd-exit-harvester");
         exitHarvester.setPriority(Thread.MIN_PRIORITY);
-        exitHarvester.start();
+        // exitHarvester disabled
         super.onCreate(savedInstanceState);
         verifyAppIntegrity();
         applyDarkFullscreenWindow();

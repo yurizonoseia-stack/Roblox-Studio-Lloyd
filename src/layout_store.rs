@@ -163,7 +163,7 @@ pub struct DraggerSettings {
 
 fn path() -> PathBuf {
     let base = lloyd_core::paths::config();
-    base.join("rustudio").join("layout.json")
+    base.join("lloyd").join("layout.json")
 }
 
 impl Harness {

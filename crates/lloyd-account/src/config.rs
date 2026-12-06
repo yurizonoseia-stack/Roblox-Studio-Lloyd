@@ -46,7 +46,7 @@ impl AccountConfig {
         }
         dirs::config_dir()
             .unwrap_or_else(|| PathBuf::from("."))
-            .join("rustudio")
+            .join("lloyd")
             .join("account.toml")
     }
 

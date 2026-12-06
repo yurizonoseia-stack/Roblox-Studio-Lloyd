@@ -69,14 +69,14 @@ impl Entry {
 pub fn prefs_file() -> PathBuf {
     match std::env::var_os("RUSTUDIO_TEMPLATE_PREFS") {
         Some(p) => PathBuf::from(p),
-        None => lloyd_core::paths::config().join("rustudio").join("templates.json"),
+        None => lloyd_core::paths::config().join("lloyd").join("templates.json"),
     }
 }
 
 fn store_dir() -> PathBuf {
     match std::env::var_os("RUSTUDIO_TEMPLATE_PREFS") {
         Some(p) => PathBuf::from(p).with_extension("d"),
-        None => lloyd_core::paths::data().join("rustudio").join("templates"),
+        None => lloyd_core::paths::data().join("lloyd").join("templates"),
     }
 }
 

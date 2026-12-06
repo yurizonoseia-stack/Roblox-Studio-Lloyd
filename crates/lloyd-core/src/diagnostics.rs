@@ -17,7 +17,7 @@ struct Session {
 }
 
 fn dir() -> PathBuf {
-    crate::paths::cache().join("rustudio").join("logs")
+    crate::paths::cache().join("lloyd").join("logs")
 }
 
 pub fn path() -> Option<&'static Path> {

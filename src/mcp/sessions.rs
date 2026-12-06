@@ -12,7 +12,7 @@ pub fn dir() -> Option<PathBuf> {
     if let Some(d) = std::env::var_os("RUSTUDIO_MCP_SESSIONS") {
         return Some(PathBuf::from(d));
     }
-    Some(dirs::cache_dir()?.join("rustudio").join("mcp").join("sessions"))
+    Some(dirs::cache_dir()?.join("lloyd").join("mcp").join("sessions"))
 }
 
 fn alive(pid: u64) -> bool {

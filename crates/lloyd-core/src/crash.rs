@@ -18,7 +18,7 @@ pub fn dir() -> PathBuf {
     #[cfg(target_os = "android")]
     return crate::android_dirs::data_dir().join("crash");
     #[cfg(not(target_os = "android"))]
-    crate::paths::cache().join("rustudio").join("crash")
+    crate::paths::cache().join("lloyd").join("crash")
 }
 
 /// The report file named for this process (made at install, so the signal

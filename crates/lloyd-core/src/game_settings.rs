@@ -20,7 +20,7 @@ pub struct GameSettings {
 }
 
 fn path() -> std::path::PathBuf {
-    crate::paths::config().join("rustudio").join("game-settings.json")
+    crate::paths::config().join("lloyd").join("game-settings.json")
 }
 
 pub fn load() -> GameSettings {

@@ -1265,7 +1265,7 @@ pub fn generate_xml_documentation() -> String {
 
 /// Directory where imported user XML themes are stored (`<config_dir>/rustudio/themes`).
 pub fn themes_dir() -> PathBuf {
-    lloyd_core::paths::config().join("rustudio").join("themes")
+    lloyd_core::paths::config().join("lloyd").join("themes")
 }
 
 fn load_themes_from_dir(dir: &Path) -> Vec<CustomTheme> {

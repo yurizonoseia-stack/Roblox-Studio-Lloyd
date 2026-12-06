@@ -130,8 +130,8 @@ pub fn has_existing_user_data() -> bool {
     if lloyd_core::rustudio_settings::discord_prompt_seen() {
         return true;
     }
-    let cfg_dir = lloyd_core::paths::config().join("rustudio");
-    cfg_dir.join("rustudio-settings.json").is_file()
+    let cfg_dir = lloyd_core::paths::config().join("lloyd");
+    cfg_dir.join("lloyd-settings.json").is_file()
         || cfg_dir.join("recent.txt").is_file()
         || cfg_dir.join("layout.json").is_file()
 }

@@ -121,7 +121,7 @@ struct Store {
 static STORE: RwLock<Store> = RwLock::new(Store { vals: None, file: None, dirty: None });
 
 fn default_file() -> PathBuf {
-    crate::paths::config().join("rustudio").join("rustudio-settings.json")
+    crate::paths::config().join("lloyd").join("lloyd-settings.json")
 }
 
 /// Which file a run reads, if any: `persist` (a run a person drives) gives

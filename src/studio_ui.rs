@@ -167,7 +167,7 @@ impl Default for UiState {
 
 fn recent_file() -> PathBuf {
     let base = lloyd_core::paths::config();
-    base.join("rustudio").join("recent.txt")
+    base.join("lloyd").join("recent.txt")
 }
 
 fn load_recent() -> Vec<PathBuf> {

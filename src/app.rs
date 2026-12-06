@@ -787,7 +787,7 @@ impl RustudioApp {
             }
             layout = Some(crate::layout_store::Saver::new(saved.as_ref()));
             // (plugin widgets' restore state beside layout.json)
-            crate::plugin_host::widgets_ui::set_persist_dir(Some(lloyd_core::paths::config().join("rustudio")));
+            crate::plugin_host::widgets_ui::set_persist_dir(Some(lloyd_core::paths::config().join("lloyd")));
         }
         strip_disabled_native_tabs(&mut dock, &mut panels, ed.builtin_tools);
         if let Some(rs) = ed.game.render_state.as_ref() {
@@ -2784,7 +2784,7 @@ impl Editor {
     }
 
     pub fn open_configs_action(&mut self) {
-        let dir = lloyd_core::paths::config().join("rustudio");
+        let dir = lloyd_core::paths::config().join("lloyd");
         let _ = std::fs::create_dir_all(&dir);
         #[cfg(not(target_os = "android"))]
         {
@@ -2814,7 +2814,7 @@ impl Editor {
         if !self.configs_window_open {
             return;
         }
-        let dir = lloyd_core::paths::config().join("rustudio");
+        let dir = lloyd_core::paths::config().join("lloyd");
         let screen = ctx.content_rect();
         let win_w = (screen.width() - 32.0).clamp(300.0, 500.0);
         let win_h = (screen.height() - 28.0).clamp(220.0, 420.0);

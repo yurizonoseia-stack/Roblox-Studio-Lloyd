@@ -50,7 +50,7 @@ pub fn dir() -> PathBuf {
     }
     #[cfg(not(target_os = "android"))]
     {
-        lloyd_core::paths::cache().join("rustudio").join("crashes")
+        lloyd_core::paths::cache().join("lloyd").join("crashes")
     }
 }
 
@@ -491,7 +491,7 @@ fn write_pending_panic_report(body: &str) -> Option<PathBuf> {
     let mut f = std::fs::File::create(&pending).ok()?;
     f.write_all(body.as_bytes()).ok()?;
     let _ = f.sync_all();
-    let pub_name = format!("rustudio-crash-{}.txt", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0));
+    let pub_name = format!("lloyd-crash-{}.txt", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0));
     if auto_export_public_crash(&pub_name, body) {
         record_exported_download(&d, &pending, PENDING_PANIC_FILE);
     }
@@ -809,7 +809,7 @@ pub fn load_pending_crash() -> Option<CrashReport> {
                 let _ = std::fs::write(&signal_path, &text);
             }
             if !text.contains(DOWNLOADS_EXPORT_MARKER) {
-                let pub_name = format!("rustudio-signal-crash-{}.txt", stamp_filename());
+                let pub_name = format!("lloyd-signal-crash-{}.txt", stamp_filename());
                 if auto_export_public_crash(&pub_name, &text) {
                     text.push_str(&format!("\n{DOWNLOADS_EXPORT_MARKER}\n"));
                     let _ = std::fs::write(&signal_path, &text);
@@ -1027,14 +1027,14 @@ pub fn sync_unexported_crashes_to_downloads() {
                 }
                 let export_name = if file_name == PENDING_PANIC_FILE || file_name == PENDING_SIGNAL_FILE {
                     format!(
-                        "rustudio-{}-{}.txt",
+                        "lloyd-{}-{}.txt",
                         file_name.trim_end_matches(".txt"),
                         stamp_filename()
                     )
                 } else if file_name.starts_with("rustudio-") {
                     file_name.to_string()
                 } else {
-                    format!("rustudio-crash-{file_name}")
+                    format!("lloyd-crash-{file_name}")
                 };
 
                 match crate::android::crash_export::save_to_downloads_android(&export_name, &bytes) {

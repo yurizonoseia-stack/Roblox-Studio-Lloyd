@@ -160,7 +160,7 @@ pub struct Store {
 pub fn default_root() -> PathBuf {
     std::env::var_os("RUSTUDIO_PLUGIN_ROOT")
         .map(PathBuf::from)
-        .unwrap_or_else(|| lloyd_core::paths::data().join("rustudio"))
+        .unwrap_or_else(|| lloyd_core::paths::data().join("lloyd"))
 }
 
 /// The local Plugins folder: Studio Settings > Plugins Dir (default

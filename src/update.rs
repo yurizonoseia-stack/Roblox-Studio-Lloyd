@@ -928,7 +928,7 @@ fn source_build() -> bool {
 }
 
 fn snooze_file() -> PathBuf {
-    lloyd_core::paths::config().join("rustudio").join("update-dismissed")
+    lloyd_core::paths::config().join("lloyd").join("update-dismissed")
 }
 
 fn now() -> u64 {
