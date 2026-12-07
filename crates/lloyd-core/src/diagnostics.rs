@@ -96,7 +96,7 @@ struct DiagnosticLogger;
 impl ::log::Log for DiagnosticLogger {
     fn enabled(&self, metadata: &::log::Metadata<'_>) -> bool {
         let target = metadata.target();
-        metadata.level() <= ::log::Level::Info && target.starts_with("rustudio")
+        metadata.level() <= ::log::Level::Info && target.starts_with("lloyd")
             // The graphics stack's warnings and errors: a lost device or a
             // refused allocation is otherwise only a panic with no cause.
             || metadata.level() <= ::log::Level::Warn

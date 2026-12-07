@@ -145,7 +145,7 @@ impl SelfTest {
         let watch = |src: &str, from: &str| src.replace(from, &format!("local WATCH = {WATCH_S}"));
         let _ = std::fs::write(dir.join("place-a-server.luau"), watch(SERVER_PROBE, "local WATCH = 60"));
         let _ = std::fs::write(dir.join("place-a-client.luau"), watch(CLIENT_PROBE, "local WATCH = 25"));
-        let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("rustudio"));
+        let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("lloyd"));
         let mut cmd = Command::new(exe);
         cmd.arg(&place)
             .args(["--play", "--from-play", "--window", WINDOW])

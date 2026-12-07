@@ -254,7 +254,7 @@ impl Updater {
                 let bg_resp = ui.allocate_rect(screen, Sense::click_and_drag());
                 ui.painter().rect_filled(bg_resp.rect, 0.0, pal.canvas);
 
-                // Top-left Rustudio brand lockup (own bundled app icon + bold "rustudio").
+                // Top-left Rustudio brand lockup (own bundled app icon + bold "lloyd").
                 let brand_pos = screen.min + Vec2::new(18.0, 14.0);
                 let brand_rect = egui::Rect::from_min_size(brand_pos, Vec2::new(180.0, 28.0));
                 ui.scope_builder(egui::UiBuilder::new().max_rect(brand_rect), |ui| {
@@ -1059,7 +1059,7 @@ fn unpack_and_swap(data: &[u8], name: &str, stage: &Path, root: &Path) -> Result
         .map(|e| e.path())
         .find(|p| p.is_dir())
         .ok_or_else(|| format!("{name} has no folder inside"))?;
-    let exe_name = if cfg!(windows) { "rustudio.exe" } else { "rustudio" };
+    let exe_name = if cfg!(windows) { "rustudio.exe" } else { "lloyd" };
     if !folder.join(exe_name).is_file() {
         return Err(format!("{name} has no {exe_name}"));
     }

@@ -133,7 +133,7 @@ fn warn_stub_once(lua: &Lua, s: &'static Stub) {
         if let Ok(mut w) = world(lua) {
             w.output.push((
                 Level::Warn,
-                format!("rustudio: {}.{} is a stub (it does nothing here)", s.class, s.member),
+                format!("lloyd: {}.{} is a stub (it does nothing here)", s.class, s.member),
             ));
         }
     }

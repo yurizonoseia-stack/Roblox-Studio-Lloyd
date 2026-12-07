@@ -587,7 +587,7 @@ mod tests {
             end
             print("utf8", meta(utf8.graphemes), meta(utf8.nfcnormalize))
             local tb = debug.traceback()
-            print("tb clean", not tb:find("rustudio"), tb:find("ServerScriptService.T:") ~= nil)
+            print("tb clean", not tb:find("lloyd"), tb:find("ServerScriptService.T:") ~= nil)
         "#;
         let out = run(Side::Server, &[("T", src)], &[]);
         for name in [

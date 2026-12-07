@@ -1,4 +1,4 @@
-//! ของ Lloyd own options (File > Studio Settings > "rustudio" page): the
+//! ของ Lloyd own options (File > Studio Settings > "lloyd" page): the
 //! behaviours that were only reachable through `RUSTUDIO_*` environment
 //! variables. Roblox Studio's settings stay in src/studio_settings.rs; these
 //! are ของ Lloyd additions and live in their own file,
@@ -91,13 +91,13 @@ pub enum ToolImpl {
 impl ToolImpl {
     pub fn id(self) -> &'static str {
         match self {
-            ToolImpl::Rustudio => "rustudio",
+            ToolImpl::Rustudio => "lloyd",
             ToolImpl::Roblox => "roblox",
         }
     }
 }
 
-pub const TOOL_IMPLS: &[(&str, &str)] = &[("rustudio", "ของ Lloyd"), ("roblox", "Roblox's")];
+pub const TOOL_IMPLS: &[(&str, &str)] = &[("lloyd", "ของ Lloyd"), ("roblox", "Roblox's")];
 
 /// Duplicated Studio tools that can use either ระบบของ Lloyd
 /// implementation or Roblox's built-in plugin when built-in plugins are on.
@@ -693,7 +693,7 @@ pub fn init(persist: bool) {
         .and_then(|t| match serde_json::from_str::<serde_json::Map<String, Value>>(&t) {
             Ok(m) => Some(m),
             Err(e) => {
-                eprintln!("rustudio: ignoring {}: {e}", f.display());
+                eprintln!("lloyd: ignoring {}: {e}", f.display());
                 None
             }
         })
@@ -914,14 +914,14 @@ pub fn resolve_tool_impl(env: Option<&str>, saved: Option<&Value>) -> ToolImpl {
             {
                 ToolImpl::Roblox
             } else if v.is_empty()
-                || v.eq_ignore_ascii_case("rustudio")
+                || v.eq_ignore_ascii_case("lloyd")
                 || v.eq_ignore_ascii_case("native")
                 || v == "0"
                 || v.eq_ignore_ascii_case("false")
             {
                 ToolImpl::Rustudio
             } else {
-                eprintln!("rustudio: unknown tool choice {v:?} (rustudio|roblox), using rustudio");
+                eprintln!("lloyd: unknown tool choice {v:?} (rustudio|roblox), using rustudio");
                 ToolImpl::Rustudio
             }
         }
@@ -2064,9 +2064,9 @@ mod tests {
         // Built-in tool choices: default rustudio, env beats saved beats default.
         assert_eq!(resolve_tool_impl(None, None), ToolImpl::Rustudio);
         assert_eq!(resolve_tool_impl(None, Some(&json!("roblox"))), ToolImpl::Roblox);
-        assert_eq!(resolve_tool_impl(None, Some(&json!("rustudio"))), ToolImpl::Rustudio);
-        assert_eq!(resolve_tool_impl(Some("roblox"), Some(&json!("rustudio"))), ToolImpl::Roblox);
-        assert_eq!(resolve_tool_impl(Some("rustudio"), Some(&json!("roblox"))), ToolImpl::Rustudio);
+        assert_eq!(resolve_tool_impl(None, Some(&json!("lloyd"))), ToolImpl::Rustudio);
+        assert_eq!(resolve_tool_impl(Some("roblox"), Some(&json!("lloyd"))), ToolImpl::Roblox);
+        assert_eq!(resolve_tool_impl(Some("lloyd"), Some(&json!("roblox"))), ToolImpl::Rustudio);
         assert_eq!(resolve_tool_impl(Some("1"), None), ToolImpl::Roblox);
         assert_eq!(resolve_tool_impl(Some("0"), Some(&json!("roblox"))), ToolImpl::Rustudio);
         assert_eq!(resolve_tool_impl(Some("bogus"), Some(&json!("roblox"))), ToolImpl::Rustudio);

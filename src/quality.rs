@@ -32,7 +32,7 @@
 //! while playing.
 //! `RUSTUDIO_QUALITY=auto|low|medium|high|1..10` and the per-field
 //! `RUSTUDIO_*` switches ([`RenderSettings::with_env`]) override for a
-//! run (on Android through `adb shell setprop debug.rustudio.env`,
+//! run (on Android through `adb shell setprop debug.lloyd.env`,
 //! docs/ANDROID.md).
 //!
 //! What each field costs on a phone's GPU (a tiler with a tenth of a

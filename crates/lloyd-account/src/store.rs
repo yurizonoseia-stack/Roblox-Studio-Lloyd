@@ -60,7 +60,7 @@ mod keyring {
     }
 }
 
-const SERVICE: &str = "rustudio";
+const SERVICE: &str = "lloyd";
 const API_KEY_USER: &str = "roblox-open-cloud-api-key";
 /// Left behind by OAuth sign-in before the cookie session; removed on sight.
 const OLD_OAUTH_USER: &str = "roblox-oauth-tokens";

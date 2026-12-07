@@ -267,7 +267,7 @@ pub struct Meta {
 impl Default for Meta {
     fn default() -> Self {
         Meta {
-            app: format!("rustudio {}", env!("CARGO_PKG_VERSION")),
+            app: format!("lloyd {}", env!("CARGO_PKG_VERSION")),
             platform: format!("{} {}", std::env::consts::OS, std::env::consts::ARCH),
             host: std::env::var("HOSTNAME")
                 .ok()

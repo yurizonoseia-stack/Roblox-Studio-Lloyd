@@ -67,7 +67,7 @@ fn args_line() -> String {
 
 fn header(kind: &str) -> String {
     format!(
-        "rustudio {} ({}) crashed: {kind}\npid {}\nargs: {}\n\n",
+        "lloyd {} ({}) crashed: {kind}\npid {}\nargs: {}\n\n",
         env!("CARGO_PKG_VERSION"),
         option_env!("RUSTUDIO_GIT").unwrap_or("unknown commit"),
         std::process::id(),
@@ -167,7 +167,7 @@ pub fn install() {
                 notes_block()
             );
             if let Some(p) = write_report(&body) {
-                eprintln!("rustudio: crash report written to {}", p.display());
+                eprintln!("lloyd: crash report written to {}", p.display());
             }
         }
         default_hook(info);

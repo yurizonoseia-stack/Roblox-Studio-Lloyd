@@ -22,7 +22,7 @@
 //! advice, the keyboard one API 26–29's sticky flags losing the
 //! navigation bar after the IME).
 //!
-//! `RUSTUDIO_SYSTEM_BARS=1` (`debug.rustudio.env`) keeps the bars, as
+//! `RUSTUDIO_SYSTEM_BARS=1` (`debug.lloyd.env`) keeps the bars, as
 //! before. The display cutout is left as it was: the window stays out of
 //! the camera hole's side in landscape (`layoutInDisplayCutoutMode`
 //! default), since the editor's chrome doesn't pad itself by the cutout

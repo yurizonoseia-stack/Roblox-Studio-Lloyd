@@ -1153,7 +1153,7 @@ impl MaterialArrays {
     fn upload(&self, queue: &wgpu::Queue, layer: u32, maps: &crate::matpack::Pixels) {
         if layer >= self.capacity {
             // (a write past the arrays' layers would be a fatal validation error)
-            eprintln!("rustudio: material layer {layer} past the arrays' {} layers: not uploaded", self.capacity);
+            eprintln!("lloyd: material layer {layer} past the arrays' {} layers: not uploaded", self.capacity);
             return;
         }
         let skip = self.skipped_mips();

@@ -26,7 +26,7 @@ const GREEN: Color32 = Color32::from_rgb(72, 199, 116);
 
 /// Where this rustudio binary is (for the stdio command).
 fn exe() -> String {
-    std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "rustudio".into())
+    std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "lloyd".into())
 }
 
 fn shell_quote(s: &str) -> String {
@@ -56,8 +56,8 @@ pub fn snippets(url: &str, token: Option<&str>) -> Snippets {
     Snippets {
         claude_http: format!("claude mcp add --scope user --transport http rustudio {url}{header}"),
         claude_stdio: format!("claude mcp add --scope user rustudio -- {} mcp", shell_quote(&exe)),
-        json_http: serde_json::to_string_pretty(&serde_json::json!({ "mcpServers": { "rustudio": http } })).unwrap_or_default(),
-        json_stdio: serde_json::to_string_pretty(&serde_json::json!({ "mcpServers": { "rustudio": { "command": exe, "args": ["mcp"] } } })).unwrap_or_default(),
+        json_http: serde_json::to_string_pretty(&serde_json::json!({ "mcpServers": { "lloyd": http } })).unwrap_or_default(),
+        json_stdio: serde_json::to_string_pretty(&serde_json::json!({ "mcpServers": { "lloyd": { "command": exe, "args": ["mcp"] } } })).unwrap_or_default(),
     }
 }
 
@@ -446,7 +446,7 @@ impl Editor {
         copy_row(ui, "claude CLI, any open window (recommended)", "A stdio bridge: finds the rustudio windows with MCP on and talks to the newest (rustudio_use_window picks another).", &sn.claude_stdio);
         ui.horizontal(|ui| {
             if ui.button("Add to the claude CLI").on_hover_text(&sn.claude_stdio).clicked() {
-                let r = std::process::Command::new("claude").args(["mcp", "add", "--scope", "user", "rustudio", "--", &exe(), "mcp"]).output();
+                let r = std::process::Command::new("claude").args(["mcp", "add", "--scope", "user", "lloyd", "--", &exe(), "mcp"]).output();
                 let msg = match r {
                     Ok(o) if o.status.success() => format!("Added: {}", String::from_utf8_lossy(&o.stdout).trim()),
                     Ok(o) => format!("claude said: {}{}", String::from_utf8_lossy(&o.stdout).trim(), String::from_utf8_lossy(&o.stderr).trim()),
@@ -577,7 +577,7 @@ mod tests {
         assert!(s.claude_http.contains("--transport http rustudio http://127.0.0.1:44755/mcp --header \"Authorization: Bearer abc\""), "{}", s.claude_http);
         assert!(s.claude_stdio.ends_with(" mcp") && s.claude_stdio.contains("-- "));
         let j: serde_json::Value = serde_json::from_str(&s.json_http).unwrap();
-        assert_eq!(j["mcpServers"]["rustudio"]["headers"]["Authorization"], "Bearer abc");
+        assert_eq!(j["mcpServers"]["lloyd"]["headers"]["Authorization"], "Bearer abc");
         let n = super::snippets("http://x/mcp", None);
         assert!(!n.claude_http.contains("--header"));
         assert_eq!(super::shell_quote("/a b/c"), "'/a b/c'");

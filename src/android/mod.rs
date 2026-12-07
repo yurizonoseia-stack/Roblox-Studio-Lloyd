@@ -75,7 +75,7 @@ pub use lloyd_core::android_dirs::{cache_dir, config_dir, data_dir, files_dir, p
 /// Hands the core crate the activity's folders (`getFilesDir()`,
 /// `getExternalFilesDir(null)`).
 fn init_dirs(app: &AndroidApp) {
-    let files = app.internal_data_path().unwrap_or_else(|| PathBuf::from("/data/local/tmp/rustudio"));
+    let files = app.internal_data_path().unwrap_or_else(|| PathBuf::from("/data/local/tmp/lloyd"));
     lloyd_core::android_dirs::init(files, app.external_data_path());
 }
 
@@ -104,13 +104,13 @@ fn export_env() {
     let _ = std::fs::create_dir_all(cache.join("tmp"));
     // The editor's RUSTUDIO_* switches, for a device that has no shell
     // environment to launch from:
-    //   adb shell setprop debug.rustudio.env "RUSTUDIO_NO_NATIVE=1 RUSTUDIO_QUALITY_TRACE=1"
+    //   adb shell setprop debug.lloyd.env "RUSTUDIO_NO_NATIVE=1 RUSTUDIO_QUALITY_TRACE=1"
     // (space-separated KEY=VALUE pairs, 91 characters at most; read at
-    // start, so relaunch after; `setprop debug.rustudio.env ""` clears).
-    for pair in system_property("debug.rustudio.env").split_whitespace() {
+    // start, so relaunch after; `setprop debug.lloyd.env ""` clears).
+    for pair in system_property("debug.lloyd.env").split_whitespace() {
         if let Some((k, v)) = pair.split_once('=') {
             if k.starts_with("RUSTUDIO_") {
-                log::info!("env from debug.rustudio.env: {k}={v}");
+                log::info!("env from debug.lloyd.env: {k}={v}");
                 // SAFETY: as above, before any other thread.
                 #[allow(unused_unsafe)]
                 unsafe {
@@ -144,7 +144,7 @@ pub(crate) fn system_property(name: &str) -> String {
 pub fn run(app: AndroidApp) {
     logcat::install();
     log::info!(
-        "rustudio {} starting (Android API {}; {} build, {} {})",
+        "lloyd {} starting (Android API {}; {} build, {} {})",
         env!("CARGO_PKG_VERSION"),
         AndroidApp::sdk_version(),
         if cfg!(debug_assertions) { "debug" } else { "release" },
@@ -199,11 +199,11 @@ pub fn run(app: AndroidApp) {
     crate::studio_hooks::install();
     // Native Android graphics driver only (Vulkan with GLES 3 fallback).
     // Third-party Mesa driver injection (Turnip/PanVK/libadrenotools) is disabled.
-    log::info!("rustudio: using native Android graphics driver (Vulkan / GLES 3 fallback)");
+    log::info!("lloyd: using native Android graphics driver (Vulkan / GLES 3 fallback)");
     if let Err(e) = assets::unpack(&app) {
         log::error!("assets: {e}");
     }
-    let _ = std::thread::Builder::new().name("rustudio-api-dump".into()).spawn(|| {
+    let _ = std::thread::Builder::new().name("lloyd-api-dump".into()).spawn(|| {
         let _ = lloyd_core::api::get();
     });
     // os.clock counts from here; the Luau flags are process-global and set
@@ -301,7 +301,7 @@ pub fn run(app: AndroidApp) {
         Ok(Err(e)) => {
             // (eframe gave up: a surface or device it couldn't make)
             log::error!("eframe: {e}");
-            log::error!("rustudio: the editor's loop ended with an error, leaving the process");
+            log::error!("lloyd: the editor's loop ended with an error, leaving the process");
             crate::crash::record_fatal_message("eframe Error", &format!("{e}"));
             crate::crash::begin_shutdown();
             lloyd_core::crash::begin_shutdown();
@@ -313,9 +313,9 @@ pub fn run(app: AndroidApp) {
                 .map(|s| s.to_string())
                 .or_else(|| payload.downcast_ref::<String>().cloned())
                 .unwrap_or_else(|| "<non-string panic payload>".into());
-            log::error!("rustudio: panic on the editor's thread: {msg}");
+            log::error!("lloyd: panic on the editor's thread: {msg}");
             if let Some(p) = lloyd_core::crash::last_report() {
-                log::error!("rustudio: crash report {} (echoed to Output and logcat at the next start)", p.display());
+                log::error!("lloyd: crash report {} (echoed to Output and logcat at the next start)", p.display());
             }
             crate::crash::begin_shutdown();
             lloyd_core::crash::begin_shutdown();
@@ -328,7 +328,7 @@ pub fn run(app: AndroidApp) {
     // process otherwise.
     crate::crash::begin_shutdown();
     lloyd_core::crash::begin_shutdown();
-    log::info!("rustudio: editor closed, leaving the process cleanly");
+    log::info!("lloyd: editor closed, leaving the process cleanly");
     unsafe { libc::_exit(0) };
 }
 
@@ -358,10 +358,10 @@ pub fn install_gpu_error_handler(device: &egui_wgpu::wgpu::Device) {
             GPU_OOM.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         }
         if n <= GPU_ERRORS_LOGGED {
-            log::error!("rustudio: wgpu error {n} (the frame goes on): {e}");
+            log::error!("lloyd: wgpu error {n} (the frame goes on): {e}");
             lloyd_core::crash::note(format!("wgpu error {n}: {e}"));
         } else if n == GPU_ERRORS_LOGGED + 1 {
-            log::error!("rustudio: wgpu error {n}: {e} — further ones are counted, not logged");
+            log::error!("lloyd: wgpu error {n}: {e} — further ones are counted, not logged");
             lloyd_core::crash::note(format!("wgpu error {n}: {e} (further ones counted)"));
         }
     }));
@@ -369,7 +369,7 @@ pub fn install_gpu_error_handler(device: &egui_wgpu::wgpu::Device) {
     // every call on this device fails from here on. wgpu says so only here.
     device.set_device_lost_callback(|reason, message| {
         let line = format!(
-            "rustudio: the GPU device is lost ({reason:?}: {message}); nothing more can be drawn with it — the open place is saved to the recovery folder and rustudio restarts"
+            "lloyd: the GPU device is lost ({reason:?}: {message}); nothing more can be drawn with it — the open place is saved to the recovery folder and rustudio restarts"
         );
         log::error!("{line}");
         lloyd_core::crash::note(line);
@@ -462,13 +462,13 @@ pub fn gpu_watch(ed: &mut crate::app::Editor) -> bool {
     } else {
         "No place was open".to_string()
     };
-    let line = format!("rustudio: {why}; nothing more can be drawn. {saved}. rustudio restarts; open the saved copy from Recent or the recovery folder.");
+    let line = format!("lloyd: {why}; nothing more can be drawn. {saved}. rustudio restarts; open the saved copy from Recent or the recovery folder.");
     log::error!("{line}");
     eprintln!("{line}");
     let _ = lloyd_core::crash::write_event(&why, &line);
     crate::crash::record_fatal_message("GPU Watchdog", &line);
     if let Err(e) = jni::relaunch() {
-        log::error!("rustudio: relaunch: {e}");
+        log::error!("lloyd: relaunch: {e}");
     }
     // (the report and the save are on disk; the relaunch intent is queued)
     std::thread::sleep(std::time::Duration::from_millis(300));

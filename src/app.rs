@@ -672,7 +672,7 @@ impl RustudioApp {
             import_3d_settings: crate::import_studio::Import3DSettings::default(),
         };
         ed.info(format!(
-            "rustudio {} ready. Reflection database has {} classes.",
+            "lloyd {} ready. Reflection database has {} classes.",
             env!("CARGO_PKG_VERSION"),
             doc::db().classes.len()
         ));
@@ -3700,12 +3700,12 @@ impl Editor {
             && self.terrain_ed.tool.is_some_and(crate::terrain_editor::Tool::is_region)
         {
             if self.terrain_ed.clipboard.is_some() && self.harness.selftest.is_none() {
-                ctx.copy_text("rustudio: terrain region copied".to_string());
+                ctx.copy_text("lloyd: terrain region copied".to_string());
             }
             return;
         }
         if self.clipboard.is_some() && self.harness.selftest.is_none() {
-            ctx.copy_text(format!("rustudio: {} object(s) copied", self.game.doc.selection.len()));
+            ctx.copy_text(format!("lloyd: {} object(s) copied", self.game.doc.selection.len()));
         }
     }
 
@@ -3843,7 +3843,7 @@ impl Editor {
             // After an update the running file was renamed: start the new one.
             let exe = crate::update::installed_exe()
                 .or_else(|| std::env::current_exe().ok())
-                .unwrap_or_else(|| PathBuf::from("rustudio"));
+                .unwrap_or_else(|| PathBuf::from("lloyd"));
             match std::process::Command::new(&exe).args(&args).spawn() {
                 Ok(_) => std::process::exit(0),
                 Err(e) => self.error(format!("Restart failed: couldn't start {}: {e}", exe.display())),
@@ -4785,7 +4785,7 @@ impl RustudioApp {
                 }
                 Err(_) => {
                     w.fails += 1;
-                    eprintln!("rustudio: panel window {} could not be shown ({} frames)", w.key, w.fails);
+                    eprintln!("lloyd: panel window {} could not be shown ({} frames)", w.key, w.fails);
                     ctx.request_repaint();
                     w.fails >= lloyd_core::mech::PANEL_WINDOW_MAX_FAILS
                 }

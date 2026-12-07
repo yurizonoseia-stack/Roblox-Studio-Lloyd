@@ -46,7 +46,7 @@ impl PlayerApp {
         lloyd_engine::mouse_lock::note_window(wayland);
         let mut game = Game::new(rs);
         game.info(format!(
-            "rustudio {} ready. Reflection database has {} classes.",
+            "lloyd {} ready. Reflection database has {} classes.",
             env!("CARGO_PKG_VERSION"),
             lloyd_core::doc::db().classes.len()
         ));

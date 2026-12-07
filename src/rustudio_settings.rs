@@ -1,4 +1,4 @@
-//! rustudio's own options (File > Studio Settings > "rustudio" page): the
+//! rustudio's own options (File > Studio Settings > "lloyd" page): the
 //! behaviours that were only reachable through `RUSTUDIO_*` environment
 //! variables. Roblox Studio's settings stay in src/studio_settings.rs; these
 //! are rustudio's additions and live in their own file,
@@ -147,7 +147,7 @@ pub fn init(persist: bool) {
         .and_then(|t| match serde_json::from_str::<serde_json::Map<String, Value>>(&t) {
             Ok(m) => Some(m),
             Err(e) => {
-                eprintln!("rustudio: ignoring {}: {e}", f.display());
+                eprintln!("lloyd: ignoring {}: {e}", f.display());
                 None
             }
         })

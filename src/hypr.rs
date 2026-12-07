@@ -202,7 +202,7 @@ mod tests {
     #[test]
     fn reads_panel_windows_and_builds_the_restore() {
         let json = r#"[
-            {"address":"0x1","class":"rustudio","mapped":true,"floating":false,"at":[8,8],"size":[2544,1376],"workspace":{"id":3,"name":"3"}},
+            {"address":"0x1","class":"lloyd","mapped":true,"floating":false,"at":[8,8],"size":[2544,1376],"workspace":{"id":3,"name":"3"}},
             {"address":"0x2","class":"rustudio-panel-output","mapped":true,"floating":true,"at":[3767,79],"size":[537,801],"workspace":{"id":2,"name":"2"}}
         ]"#;
         let m = parse_clients(json).unwrap();

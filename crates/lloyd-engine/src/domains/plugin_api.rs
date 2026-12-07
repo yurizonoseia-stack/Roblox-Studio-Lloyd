@@ -45,7 +45,7 @@ pub enum Decision {
 
 /// The error a Pending decision raises: callers that can wait test it with
 /// [`is_pending`] and ask again.
-pub const PENDING: &str = "rustudio: plugin permission pending";
+pub const PENDING: &str = "lloyd: plugin permission pending";
 
 pub fn is_pending(e: &mlua::Error) -> bool {
     e.to_string().contains(PENDING)

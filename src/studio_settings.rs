@@ -299,7 +299,7 @@ fn load_into(s: &mut Store, f: &std::path::Path) {
     let map: serde_json::Map<String, serde_json::Value> = match serde_json::from_str(&text) {
         Ok(m) => m,
         Err(e) => {
-            eprintln!("rustudio: ignoring {}: {e}", f.display());
+            eprintln!("lloyd: ignoring {}: {e}", f.display());
             return;
         }
     };
@@ -783,7 +783,7 @@ impl Dialog {
 
 impl Dialog {
     /// Opens on `page` ("Physics"; "Studio/600": scrolled 600 px down;
-    /// "Studio?speed": searching for "speed"; "rustudio", "themes", "performance",
+    /// "Studio?speed": searching for "speed"; "lloyd", "themes", "performance",
     /// "controls", "plugins", "general").
     pub fn open_at(&mut self, page: &str, fill: bool) {
         self.open = true;

@@ -39,7 +39,7 @@ use std::time::{Duration, Instant};
 use super::jni::ClipboardAnswer;
 
 /// egui-winit's stand-in clipboard text (never shown, never mirrored).
-const SEED: &str = "\u{200b}rustudio-clipboard-seed\u{200b}";
+const SEED: &str = "\u{200b}lloyd-clipboard-seed\u{200b}";
 /// A question the main thread hasn't answered in this long is given up
 /// on (it is busy with a pause or a configuration change) and asked again.
 const GIVE_UP: Duration = Duration::from_secs(2);

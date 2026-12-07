@@ -170,7 +170,7 @@ impl SelfTest {
                 let m = Modifiers::COMMAND | Modifiers::SHIFT;
                 self.modifiers = m;
                 self.queue.push(Event::ModifiersChanged(m));
-                self.queue.push(Event::Paste("rustudio".into()));
+                self.queue.push(Event::Paste("lloyd".into()));
             }
             (102, 5) => {
                 self.modifiers = Modifiers::NONE;
