@@ -28,7 +28,7 @@ pub struct DraftStore {
 impl DraftStore {
     pub fn for_place(place: u64) -> Self {
         let base = lloyd_core::paths::state();
-        Self::new(base.join("rustudio/script-drafts").join(place.to_string()))
+        Self::new(base.join("lloyd/script-drafts").join(place.to_string()))
     }
     fn new(root: PathBuf) -> Self {
         Self {

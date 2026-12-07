@@ -85,7 +85,7 @@ pub fn studio_dir() -> Option<PathBuf> {
         }
     }
     // The person's content link usually points at Studio's own content/.
-    if let Ok(target) = std::fs::canonicalize(crate::paths::data().join("rustudio/content")) {
+    if let Ok(target) = std::fs::canonicalize(crate::paths::data().join("lloyd/content")) {
         if let Some(root) = target.parent() {
             if has(root) {
                 return Some(root.to_path_buf());
@@ -102,7 +102,7 @@ pub fn studio_dir() -> Option<PathBuf> {
             return Some(d);
         }
     }
-    let fallback = crate::paths::data().join("rustudio/studio");
+    let fallback = crate::paths::data().join("lloyd/studio");
     has(&fallback).then_some(fallback)
 }
 

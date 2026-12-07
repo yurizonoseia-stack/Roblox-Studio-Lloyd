@@ -130,11 +130,11 @@ pub fn current() -> Option<Arc<Flags>> {
 }
 
 fn cache_file() -> PathBuf {
-    crate::paths::data().join("rustudio/client-flags/PCDesktopClient.json")
+    crate::paths::data().join("lloyd/client-flags/PCDesktopClient.json")
 }
 
 fn override_file() -> PathBuf {
-    crate::paths::config().join("rustudio/client-flags-override.json")
+    crate::paths::config().join("lloyd/client-flags-override.json")
 }
 
 /// Loads the flags for a Play with Roblox's CoreScripts: the kept copy when

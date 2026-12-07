@@ -638,6 +638,6 @@ mod tests {
     }
 
     fn dirs_assets() -> Option<std::path::PathBuf> {
-        Some(lloyd_core::paths::data().join("rustudio/assets"))
+        Some(lloyd_core::paths::data().join("lloyd/assets"))
     }
 }

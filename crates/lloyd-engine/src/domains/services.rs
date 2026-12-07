@@ -2507,7 +2507,7 @@ fn ugs_settings_path() -> Option<std::path::PathBuf> {
     {
         return None;
     }
-    Some(lloyd_core::paths::config().join("rustudio/user-game-settings.json"))
+    Some(lloyd_core::paths::config().join("lloyd/user-game-settings.json"))
 }
 
 /// UserGameSettings the escape menu saves across Play sessions. MasterVolume,

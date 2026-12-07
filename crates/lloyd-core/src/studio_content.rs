@@ -63,7 +63,7 @@ pub fn install_dir() -> PathBuf {
             return PathBuf::from(p);
         }
     }
-    crate::paths::data().join("rustudio/studio")
+    crate::paths::data().join("lloyd/studio")
 }
 
 /// The downloaded Studio root, when a complete download is there.
@@ -919,7 +919,7 @@ const CLASSIC_OOF_PKG: &str = "version-58ed123c874e44c1-content-sounds.zip";
 /// Where rustudio keeps the classic Oof it fetched from Roblox's CDN (its own
 /// data folder: never inside a Studio install, never in the repo).
 pub fn classic_oof() -> PathBuf {
-    crate::paths::data().join("rustudio/classic-sounds/uuhhh.mp3")
+    crate::paths::data().join("lloyd/classic-sounds/uuhhh.mp3")
 }
 
 /// Fetch the classic Oof in the background, once, unless it is already here.
