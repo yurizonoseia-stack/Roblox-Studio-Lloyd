@@ -13,7 +13,7 @@
 //! device here); every pipeline descriptor passes [`current`] as its
 //! `cache`. wgpu checks the blob's header (adapter, driver version) and
 //! starts empty when it doesn't match (`fallback`), so a driver update
-//! costs one slow start, not a crash. `RUSTUDIO_NO_PIPELINE_CACHE=1`
+//! costs one slow start, not a crash. `LLOYD_NO_PIPELINE_CACHE=1`
 //! turns it off.
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
@@ -88,7 +88,7 @@ fn file_for(dir: &std::path::Path, info: &wgpu::AdapterInfo) -> Option<PathBuf> 
 /// it: offscreen.rs `wgpu_options`), or a second time.
 pub fn init(device: &wgpu::Device, info: &wgpu::AdapterInfo, dir: PathBuf) {
     let _ = CACHE.get_or_init(|| {
-        if std::env::var_os("RUSTUDIO_NO_PIPELINE_CACHE").is_some() {
+        if std::env::var_os("LLOYD_NO_PIPELINE_CACHE").is_some() {
             return None;
         }
         if !device.features().contains(wgpu::Features::PIPELINE_CACHE) {
@@ -104,7 +104,7 @@ pub fn init(device: &wgpu::Device, info: &wgpu::AdapterInfo, dir: PathBuf) {
         // of using a blob it doesn't recognise.
         let cache = unsafe {
             device.create_pipeline_cache(&wgpu::PipelineCacheDescriptor {
-                label: Some("rustudio pipeline cache"),
+                label: Some("lloyd pipeline cache"),
                 data: data.as_deref(),
                 fallback: true,
             })
@@ -191,7 +191,7 @@ pub fn save(force: bool) {
         write_sync();
     } else if !SAVING.swap(true, Ordering::AcqRel) {
         if std::thread::Builder::new()
-            .name("rustudio-pcache".into())
+            .name("lloyd-pcache".into())
             .spawn(move || {
                 write_sync();
                 SAVING.store(false, Ordering::Release);

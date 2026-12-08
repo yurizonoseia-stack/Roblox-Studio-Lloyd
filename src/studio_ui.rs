@@ -3,8 +3,8 @@
 //! Help with Studio's items, order and shortcuts), the top row (run type,
 //! Play / Pause / Stop on the left, the ribbon tabs in the middle, the
 //! account at the right) and the ribbon tabs (Home, Model, Avatar, UI,
-//! Script, Plugins). What rustudio can't do yet is shown disabled, never
-//! left out or faked. Names and icons are rustudio's own (Tabler, crates/lloyd-engine/src/ti.rs).
+//! Script, Plugins). What lloyd can't do yet is shown disabled, never
+//! left out or faked. Names and icons are lloyd's own (Tabler, crates/lloyd-engine/src/ti.rs).
 //!
 //! This file: the state and the menus' contents; studio_actions.rs: what
 //! each item does; studio_ribbon.rs: the top row and the ribbon.
@@ -69,7 +69,7 @@ impl RunType {
             RunType::ServerClients => "Server & Clients",
         }
     }
-    /// Server & Clients needs several client processes: not in rustudio yet.
+    /// Server & Clients needs several client processes: not in lloyd yet.
     pub fn available(self) -> bool {
         self != RunType::ServerClients
     }
@@ -113,8 +113,8 @@ pub struct UiState {
     pub show_gui: bool,
     pub show_view_selector: bool,
     /// View > Play Fills the Screen: a played game alone over the window
-    /// (RustudioApp::play_fills_screen); on by default on a phone or
-    /// tablet, RUSTUDIO_PLAY_FULL=1 / 0 sets it.
+    /// (Lloyd StudioApp::play_fills_screen); on by default on a phone or
+    /// tablet, LLOYD_PLAY_FULL=1 / 0 sets it.
     pub play_full: bool,
     pub grid_size: f32,
     pub about: bool,
@@ -148,7 +148,7 @@ impl Default for UiState {
             zoom: 1.0,
             show_gui: true,
             show_view_selector: lloyd_core::rustudio_settings::show_view_selector(),
-            play_full: match std::env::var("RUSTUDIO_PLAY_FULL").ok().as_deref() {
+            play_full: match std::env::var("LLOYD_PLAY_FULL").ok().as_deref() {
                 Some("0") => false,
                 Some(_) => true,
                 None => cfg!(target_os = "android"),
@@ -181,9 +181,9 @@ fn load_recent() -> Vec<PathBuf> {
 }
 
 /// Remembers an opened file or folder for File > Recent (newest first).
-/// Test runs (RUSTUDIO_NO_RECENT; the harness sets it) don't.
+/// Test runs (LLOYD_NO_RECENT; the harness sets it) don't.
 pub fn remember_recent(ui: &mut UiState, p: &std::path::Path) {
-    if std::env::var_os("RUSTUDIO_NO_RECENT").is_some() {
+    if std::env::var_os("LLOYD_NO_RECENT").is_some() {
         return;
     }
     let p = p.to_path_buf();
@@ -195,7 +195,7 @@ pub fn remember_recent(ui: &mut UiState, p: &std::path::Path) {
 
 /// Writes File > Recent (the Start Page's Remove from Recent too).
 pub fn save_recent(ui: &UiState) {
-    if std::env::var_os("RUSTUDIO_NO_RECENT").is_some() {
+    if std::env::var_os("LLOYD_NO_RECENT").is_some() {
         return;
     }
     let f = recent_file();
@@ -296,7 +296,7 @@ pub const VIEW: &[M] = &[
     I("Play Fills the Screen", "", "play_full"),
     // Which adapter and driver draw the 3D view; on Android the Mesa
     // driver switch (src/graphics_settings.rs). The quality settings are
-    // File > Studio Settings > rustudio > Performance.
+    // File > Studio Settings > lloyd > Performance.
     I("GPU & Display Info...", "", "graphics_settings"),
     I("Performance Overlay", "", "perf_overlay"),
     I("Editor Virtual Joystick", "", "editor_joystick"),

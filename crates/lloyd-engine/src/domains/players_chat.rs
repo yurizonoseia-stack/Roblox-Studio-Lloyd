@@ -1318,13 +1318,13 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
         "load_ui",
         lua.create_function(move |lua, api: Value| {
             lua.load(LUAU_UI)
-                .set_name("=rustudio.players_chat_ui")
+                .set_name("=lloyd.players_chat_ui")
                 .call::<Value>((r_ui.clone(), api))
         })?,
     )?;
     let methods: Table = lua.globals().get("__rs_lua_methods")?;
     lua.load(LUAU)
-        .set_name("=rustudio.players_chat")
+        .set_name("=lloyd.players_chat")
         .call::<()>((methods.clone(), r))?;
     // LocalizationService's translators (yield in Roblox: one frame here).
     let loc_fn = lua.create_function(|lua, (scope, locale): (Value, String)| {
@@ -1364,7 +1364,7 @@ M.GetCountryRegionForPlayerAsync = function(self, player)
 end
 "#,
     )
-    .set_name("=rustudio.players_chat.loc")
+    .set_name("=lloyd.players_chat.loc")
     .exec()?;
     Ok(())
 }

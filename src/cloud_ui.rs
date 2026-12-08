@@ -610,7 +610,7 @@ fn disconnect_reason(error: &str) -> String {
     let text = match code {
         Some(0x102) => "unsupported version",
         Some(0x103) => "protocol mismatch",
-        Some(0x104) => "the server could not read an edit rustudio sent (Error while receiving data)",
+        Some(0x104) => "the server could not read an edit lloyd sent (Error while receiving data)",
         Some(0x105) => "Error while streaming data",
         Some(0x106) => "Error while sending data",
         Some(0x109) => "Error processing ticket",
@@ -2613,14 +2613,14 @@ impl Editor {
         while live.sent.front().is_some_and(|(at, _)| at.elapsed() > UNCONFIRMED_WINDOW) { live.sent.pop_front(); }
     }
 
-    /// Instances the server sent under one referent: rustudio can't name
+    /// Instances the server sent under one referent: lloyd can't name
     /// either, so it won't edit or delete them (a delete by that referent
     /// could remove the other one).
     fn report_live_conflicts(&mut self, live: &mut LiveView) {
         for (id, first, second) in live.model.take_conflicts() {
             let (a, b) = (crate::live_sync::path(&self.game.doc, first), crate::live_sync::path(&self.game.doc, second));
             log::warn!("Team Create (place={}): referent {id:#x} is used by both {a} and {b}", live.place);
-            self.error(format!("Team Create: the server holds two instances under one referent ({a} and {b}); rustudio will not edit or delete either. Change them in Roblox Studio"));
+            self.error(format!("Team Create: the server holds two instances under one referent ({a} and {b}); lloyd will not edit or delete either. Change them in Roblox Studio"));
         }
     }
 
@@ -2990,7 +2990,7 @@ impl Editor {
                         for r in live.model.take_resolved() {
                             live_marks.push(lloyd_core::doc::Mark::Prop(r, rbx_dom_weak::ustr("SolidMeshHolder")));
                         }
-                        // The time of day as the server sends it (2026-11-05: rustudio
+                        // The time of day as the server sends it (2026-11-05: lloyd
                         // joined Place B at ~02:xx while the place saves 14:00).
                         if let Some((id, Some(prop))) = &touched {
                             if prop == "TimeOfDay" || prop == "ClockTime" {
@@ -3375,12 +3375,12 @@ impl Editor {
         }
     }
 
-    /// Test/visual-check hook: `RUSTUDIO_DEBUG_COLLABORATORS` injects fake
+    /// Test/visual-check hook: `LLOYD_DEBUG_COLLABORATORS` injects fake
     /// collaborators without a live Team Create session.
     /// Format (semicolon-separated entries):
     /// `name,x,y,z,yaw_deg,pitch_deg,r,g,b[,idle[,select_part_name]]`
     fn collect_debug_collaborators(&mut self) {
-        let Ok(spec) = std::env::var("RUSTUDIO_DEBUG_COLLABORATORS") else { return; };
+        let Ok(spec) = std::env::var("LLOYD_DEBUG_COLLABORATORS") else { return; };
         if spec.trim().is_empty() {
             return;
         }
@@ -6192,7 +6192,7 @@ impl Editor {
                                 };
                                 if let Err(err) = a.update_place(root_place_id, &place_patch) {
                                     eprintln!(
-                                        "[rustudio] Failed to sync root place {root_place_id} name for universe {u}: {err}"
+                                        "[lloyd] Failed to sync root place {root_place_id} name for universe {u}: {err}"
                                     );
                                 }
                             }

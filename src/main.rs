@@ -1,4 +1,4 @@
-//! rustudio's entry point. The program itself is the library (`src/lib.rs`),
+//! lloyd's entry point. The program itself is the library (`src/lib.rs`),
 //! so `tests/` and `examples/` can use `lloyd::…` instead of including
 //! source files by path, and the Android `cdylib` (crates/lloyd-android)
 //! shares it.
@@ -17,7 +17,7 @@ static ALLOC: lloyd_core::profiler::alloc::CountingAlloc = lloyd_core::profiler:
 
 fn main() -> eframe::Result<()> {
     lloyd_core::profiler::alloc::CountingAlloc::mark_installed();
-    lloyd_core::profiler::set_build(option_env!("RUSTUDIO_GIT_SHA").unwrap_or(""));
+    lloyd_core::profiler::set_build(option_env!("LLOYD_GIT_SHA").unwrap_or(""));
     let result = lloyd::run();
     match &result {
         Ok(()) => log::info!("RusTudio exited"),

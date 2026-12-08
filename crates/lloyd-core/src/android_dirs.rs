@@ -47,7 +47,7 @@ fn dirs() -> &'static Dirs {
 }
 
 fn is_writable(dir: &Path) -> bool {
-    let probe = dir.join(".rustudio-write-test");
+    let probe = dir.join(".lloyd-write-test");
     let ok = std::fs::write(&probe, b"").is_ok();
     let _ = std::fs::remove_file(&probe);
     ok

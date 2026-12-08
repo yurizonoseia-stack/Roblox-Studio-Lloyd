@@ -29,7 +29,7 @@
 //! every paste then arrives as `Paste(marker)` and is swapped for the
 //! system clipboard's text here (`before_frame` runs before the menu's and
 //! the bar's, whose pastes come with their text). Every read and write is
-//! logged (`adb logcat -s rustudio`: "clipboard: ..."); Android 10+ lets
+//! logged (`adb logcat -s lloyd`: "clipboard: ..."); Android 10+ lets
 //! only the focused app read.
 
 use std::sync::atomic::{AtomicBool, Ordering};

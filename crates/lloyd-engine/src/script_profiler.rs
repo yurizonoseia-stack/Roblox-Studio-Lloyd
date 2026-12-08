@@ -142,17 +142,17 @@ pub fn sample_hz() -> u32 {
     SAMPLE_HZ.load(Relaxed)
 }
 
-/// RUSTUDIO_SCRIPT_PROFILE=1|live|exact|<hz>: start at launch (headless
+/// LLOYD_SCRIPT_PROFILE=1|live|exact|<hz>: start at launch (headless
 /// captures, benches: `--bench` adds a "scripts" summary to its report and
-/// RUSTUDIO_SCRIPT_PROFILE_OUT=PATH writes PATH.json + PATH.folded). Reads
-/// the env once. With RUSTUDIO_BENCH_INSTR=1, script and callback
+/// LLOYD_SCRIPT_PROFILE_OUT=PATH writes PATH.json + PATH.folded). Reads
+/// the env once. With LLOYD_BENCH_INSTR=1, script and callback
 /// rows also count self work (instructions on Linux, cycles on Windows).
 pub fn init_from_env() {
     static ONCE: std::sync::Once = std::sync::Once::new();
     ONCE.call_once(|| {
-        let Some(v) = std::env::var_os("RUSTUDIO_SCRIPT_PROFILE") else { return };
+        let Some(v) = std::env::var_os("LLOYD_SCRIPT_PROFILE") else { return };
         let v = v.to_string_lossy().to_string();
-        PROFILE_WORK.store(std::env::var_os("RUSTUDIO_BENCH_INSTR").is_some(), Relaxed);
+        PROFILE_WORK.store(std::env::var_os("LLOYD_BENCH_INSTR").is_some(), Relaxed);
         match v.as_str() {
             "" | "0" => {}
             "live" => set_live(true),
@@ -572,10 +572,10 @@ pub fn source_is_native(src: &str) -> bool {
     false
 }
 
-/// "@Workspace.Script" → "Workspace.Script"; "=rustudio.x" → "[engine] x".
+/// "@Workspace.Script" → "Workspace.Script"; "=lloyd.x" → "[engine] x".
 fn chunk_display(src: &[u8]) -> (String, bool) {
     let s = String::from_utf8_lossy(src);
-    if let Some(rest) = s.strip_prefix("=rustudio.") {
+    if let Some(rest) = s.strip_prefix("=lloyd.") {
         return (format!("[engine] {rest}"), true);
     }
     (s.trim_start_matches(['@', '=']).to_string(), false)
@@ -982,7 +982,7 @@ mod sampler {
                 // display string.
                 let raw = std::str::from_utf8(src).unwrap_or("");
                 match s.names.index.get(raw).copied() {
-                    Some(n) => (n, raw.starts_with("=rustudio.")),
+                    Some(n) => (n, raw.starts_with("=lloyd.")),
                     None => {
                         let (disp, engine) = chunk_display(src);
                         let d = s.names.get(&disp);
@@ -2000,12 +2000,12 @@ impl Snapshot {
 }
 
 /// The bench report's "scripts" entry (None when nothing was profiled);
-/// writes RUSTUDIO_SCRIPT_PROFILE_OUT when set.
+/// writes LLOYD_SCRIPT_PROFILE_OUT when set.
 pub fn bench_report() -> Option<serde_json::Value> {
     if FLAGS.load(Relaxed) == 0 {
         return None;
     }
-    if let Some(out) = std::env::var_os("RUSTUDIO_SCRIPT_PROFILE_OUT") {
+    if let Some(out) = std::env::var_os("LLOYD_SCRIPT_PROFILE_OUT") {
         if let Err(e) = write_capture(std::path::Path::new(&out)) {
             eprintln!("script profile: can't write {}: {e}", out.to_string_lossy());
         }

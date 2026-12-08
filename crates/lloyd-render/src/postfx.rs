@@ -705,7 +705,7 @@ impl PostFx {
             dof_pipes: None,
             depth_pipes: [None, None],
             is_powervr: crate::gpu_caps::is_powervr(&device.adapter_info()),
-            powervr_full_postfx: std::env::var("RUSTUDIO_POWERVR_POSTFX").ok().as_deref() == Some("1"),
+            powervr_full_postfx: std::env::var("LLOYD_POWERVR_POSTFX").ok().as_deref() == Some("1"),
             targets: None,
         }
     }
@@ -1175,7 +1175,7 @@ impl PostFx {
             .iter()
             .map(|t| t.create_view(&Default::default()))
             .collect();
-        let bloom_bright_capture = std::env::var_os("RUSTUDIO_DUMP_HDR").map(|_| {
+        let bloom_bright_capture = std::env::var_os("LLOYD_DUMP_HDR").map(|_| {
             device.create_texture(&wgpu::TextureDescriptor {
                 label: Some("postfx bloom bright capture"),
                 size: wgpu::Extent3d {

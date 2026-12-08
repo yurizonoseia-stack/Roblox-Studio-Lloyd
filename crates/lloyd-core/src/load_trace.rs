@@ -1,7 +1,7 @@
-//! RUSTUDIO_LOAD_TRACE=1: where a (headless) load spends its time. Prints
-//! `LOADTRACE <seconds since the first rustudio process started> <what>` to
+//! LLOYD_LOAD_TRACE=1: where a (headless) load spends its time. Prints
+//! `LOADTRACE <seconds since the first lloyd process started> <what>` to
 //! stderr: process starts (the headless wrapper hands its start time to the
-//! child in RUSTUDIO_LOAD_T0), the place read / parsed / opened, the first
+//! child in LLOYD_LOAD_T0), the place read / parsed / opened, the first
 //! frame, Play's DataModels, every frame over 100 ms with its biggest bench
 //! sections, and the asset queues each time they change.
 
@@ -11,7 +11,7 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 pub fn on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("RUSTUDIO_LOAD_TRACE").is_some_and(|v| v != "0"))
+    *ON.get_or_init(|| std::env::var_os("LLOYD_LOAD_TRACE").is_some_and(|v| v != "0"))
 }
 
 fn epoch() -> f64 {
@@ -22,7 +22,7 @@ fn epoch() -> f64 {
 fn t0() -> f64 {
     static T0: OnceLock<f64> = OnceLock::new();
     *T0.get_or_init(|| {
-        std::env::var("RUSTUDIO_LOAD_T0").ok().and_then(|s| s.parse().ok()).unwrap_or_else(epoch)
+        std::env::var("LLOYD_LOAD_T0").ok().and_then(|s| s.parse().ok()).unwrap_or_else(epoch)
     })
 }
 
@@ -33,8 +33,8 @@ pub fn init() {
     }
     let t = t0();
     // SAFETY: set before any other thread starts (first thing in main).
-    std::env::set_var("RUSTUDIO_LOAD_T0", format!("{t:.6}"));
-    let who = if std::env::var_os("RUSTUDIO_HEADLESS_CHILD").is_some() { "child" } else { "main" };
+    std::env::set_var("LLOYD_LOAD_T0", format!("{t:.6}"));
+    let who = if std::env::var_os("LLOYD_HEADLESS_CHILD").is_some() { "child" } else { "main" };
     mark(&format!("process start ({who}, pid {})", std::process::id()));
 }
 
@@ -47,12 +47,12 @@ pub fn mark(what: &str) {
     }
 }
 
-/// Android (logcat `RustStdoutStderr`), or RUSTUDIO_STARTUP_TRACE: the
+/// Android (logcat `RustStdoutStderr`), or LLOYD_STARTUP_TRACE: the
 /// `[startup]` lines (the renderer, the pipelines, the first frame, and
 /// Play's start below) without the full trace.
 pub fn startup_trace() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| cfg!(target_os = "android") || std::env::var_os("RUSTUDIO_STARTUP_TRACE").is_some())
+    *ON.get_or_init(|| cfg!(target_os = "android") || std::env::var_os("LLOYD_STARTUP_TRACE").is_some())
 }
 
 /// Play's start under way: when it was asked, when the last step ended,

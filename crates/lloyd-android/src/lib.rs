@@ -1,4 +1,4 @@
-//! The Android app around the rustudio library.
+//! The Android app around the lloyd library.
 //!
 //! `NativeActivity` (declared in manifest.yaml, `android.app.lib_name` =
 //! `lloyd_android`) dlopens this library and calls the entry point its

@@ -394,7 +394,7 @@ fn handles_and_archandles_adornments_connect_and_fire_drag_events() {
 #[test]
 fn plugin_touch_hits_3d_target_allows_sky_and_locked_baseplate_look() {
     let ctx = egui::Context::default();
-    let mut app = crate::app::RustudioApp::new_in(&ctx, None, Some(false), None, crate::app::Harness::interactive(), false);
+    let mut app = crate::app::Lloyd StudioApp::new_in(&ctx, None, Some(false), None, crate::app::Harness::interactive(), false);
     let ed = &mut app.ed;
     let ws = ed.game.doc.workspace().unwrap();
     // Baseplate (Locked = true) sits under the camera; unlocked RigPart sits in front of it.
@@ -636,7 +636,7 @@ fn plugin_motor6d_c0_and_transform_pose_part1_and_children_in_edit_mode() {
 #[test]
 fn plugin_touch_hits_3d_target_detects_offset_cone_handle_adornment() {
     let ctx = egui::Context::default();
-    let mut app = crate::app::RustudioApp::new_in(&ctx, None, Some(false), None, crate::app::Harness::interactive(), false);
+    let mut app = crate::app::Lloyd StudioApp::new_in(&ctx, None, Some(false), None, crate::app::Harness::interactive(), false);
     let ed = &mut app.ed;
     let ws = ed.game.doc.workspace().unwrap();
     let anchor = ed.game.doc.dom.insert(
@@ -689,8 +689,8 @@ fn atomic_settings_recover_from_corrupt_json_and_allow_toolbar_creation() {
     std::fs::write(&settings_file, r#"{ "theme": "dark", "broken":"#).unwrap();
 
     // Point settings at our isolated temp directory.
-    let prev = std::env::var_os("RUSTUDIO_PLUGIN_DATA");
-    unsafe { std::env::set_var("RUSTUDIO_PLUGIN_DATA", &tmp) };
+    let prev = std::env::var_os("LLOYD_PLUGIN_DATA");
+    unsafe { std::env::set_var("LLOYD_PLUGIN_DATA", &tmp) };
     let _ = settings::take_warnings();
 
     // Direct settings::get recovers gracefully and records a warning.
@@ -738,8 +738,8 @@ fn atomic_settings_recover_from_corrupt_json_and_allow_toolbar_creation() {
     assert!(leftovers.is_empty(), "atomic write must not leave temp files: {leftovers:?}");
 
     match prev {
-        Some(v) => unsafe { std::env::set_var("RUSTUDIO_PLUGIN_DATA", v) },
-        None => unsafe { std::env::remove_var("RUSTUDIO_PLUGIN_DATA") },
+        Some(v) => unsafe { std::env::set_var("LLOYD_PLUGIN_DATA", v) },
+        None => unsafe { std::env::remove_var("LLOYD_PLUGIN_DATA") },
     }
     let _ = std::fs::remove_dir_all(&tmp);
 }

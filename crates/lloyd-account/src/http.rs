@@ -1,4 +1,4 @@
-//! The HTTP agents rustudio makes, built one way: ureq with a resolver
+//! The HTTP agents lloyd makes, built one way: ureq with a resolver
 //! that puts a host's IPv4 addresses before its IPv6 ones, plus mobile-safe
 //! connection pool defaults and bounded transient retry helpers.
 //!
@@ -324,7 +324,7 @@ pub fn probe(url: &str) -> Result<String, String> {
         .timeout_connect(Some(CONNECT_TIMEOUT))
         .max_idle_connections_per_host(MAX_IDLE_CONNECTIONS_PER_HOST)
         .max_idle_connections(MAX_IDLE_CONNECTIONS)
-        .user_agent(concat!("rustudio/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("lloyd/", env!("CARGO_PKG_VERSION")))
         .build();
     let t = Instant::now();
     match agent(config).get(url).call() {

@@ -205,7 +205,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "${DISCORD_SDK_TOKEN:-}" ]; then
-            git -c http.userAgent="rustudio-ci" clone --depth 1 "https://x-access-token:${DISCORD_SDK_TOKEN}@github.com/GoyDevv/rustudio-discord-sdk.git" /tmp/discord-sdk
+            git -c http.userAgent="lloyd-ci" clone --depth 1 "https://x-access-token:${DISCORD_SDK_TOKEN}@github.com/GoyDevv/rustudio-discord-sdk.git" /tmp/discord-sdk
             mkdir -p crates/lloyd-android/discord_sdk
             cp -r /tmp/discord-sdk/arm64-v8a /tmp/discord-sdk/x86_64 /tmp/discord-sdk/*.jar crates/lloyd-android/discord_sdk/
             rm -rf /tmp/discord-sdk
@@ -412,9 +412,9 @@ jobs:
           if [ -n "${SIGNING_PEM:-}" ]; then
             printf '%s\n' "$SIGNING_PEM" > /tmp/signing.pem
             openssl pkcs12 -export -in /tmp/signing.pem -inkey /tmp/signing.pem \
-              -out /tmp/signing.p12 -name rustudio -passout pass:rustudio_ci
+              -out /tmp/signing.p12 -name lloyd -passout pass:lloyd_ci
             "$APKSIGNER" sign --ks /tmp/signing.p12 --ks-type PKCS12 \
-              --ks-pass pass:rustudio_ci --key-pass pass:rustudio_ci \
+              --ks-pass pass:lloyd_ci --key-pass pass:lloyd_ci \
               --v1-signing-enabled true --v2-signing-enabled true "$FINAL"
             rm -f /tmp/signing.pem /tmp/signing.p12
           elif [[ "${GITHUB_REF:-}" == refs/tags/v* ]]; then
@@ -424,7 +424,7 @@ jobs:
             echo "::warning::ANDROID_SIGNING_PEM not set; signing non-release CI build with ephemeral test key"
             keytool -genkeypair -v -keystore /tmp/ci-test.jks -storepass android \
               -keypass android -alias ci -keyalg RSA -keysize 2048 -validity 365 \
-              -dname "CN=Rustudio CI Test"
+              -dname "CN=Lloyd Studio CI Test"
             "$APKSIGNER" sign --ks /tmp/ci-test.jks --ks-pass pass:android \
               --key-pass pass:android --v1-signing-enabled true --v2-signing-enabled true "$FINAL"
             rm -f /tmp/ci-test.jks
@@ -497,22 +497,22 @@ jobs:
       - name: Download Universal Release APK
         uses: actions/download-artifact@v4
         with:
-          name: rustudio-v${{ steps.ver.outputs.version }}-universal-release
+          name: lloyd-studio-v${{ steps.ver.outputs.version }}-universal-release
           path: dist
       - name: Generate SHA256SUMS-android
         run: |
           cd dist
-          sha256sum "rustudio-v${{ steps.ver.outputs.version }}-universal-release.apk" > SHA256SUMS-android.txt
+          sha256sum "lloyd-studio-v${{ steps.ver.outputs.version }}-universal-release.apk" > SHA256SUMS-android.txt
           cat SHA256SUMS-android.txt
       - name: Upload APK to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          APK="dist/rustudio-v${{ steps.ver.outputs.version }}-universal-release.apk"
+          APK="dist/lloyd-studio-v${{ steps.ver.outputs.version }}-universal-release.apk"
           SUMS="dist/SHA256SUMS-android.txt"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" "$SUMS" --clobber
           else
-            gh release create "$TAG" "$APK" "$SUMS" --title "Rustudio $TAG" --generate-notes
+            gh release create "$TAG" "$APK" "$SUMS" --title "Lloyd Studio $TAG" --generate-notes
           fi

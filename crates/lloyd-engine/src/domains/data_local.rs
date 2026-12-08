@@ -153,7 +153,7 @@ end
 local function get_store(name, scope)
     if not warned_store then
         warned_store = true
-        warn("DataStores in rustudio keep data in memory for this play session only")
+        warn("DataStores in lloyd keep data in memory for this play session only")
     end
     local key = tostring(name) .. "/" .. tostring(scope or "global")
     stores[key] = stores[key] or setmetatable({ name = name, data = {} }, DataStore)

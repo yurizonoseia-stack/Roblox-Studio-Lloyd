@@ -128,7 +128,7 @@ pub enum RigSource {
     Place,
     /// The signed-in person's avatar (playerAvatarType).
     Avatar,
-    /// Nothing chose: rustudio's default.
+    /// Nothing chose: lloyd's default.
     Default,
 }
 
@@ -444,7 +444,7 @@ pub struct PlaySession {
     /// engine itself took out of the tree (fallen) for it to free.
     gc_at: f64,
     engine_orphans: Vec<Ref>,
-    /// RUSTUDIO_MEMSTATS: when the last line was printed, and frames since.
+    /// LLOYD_MEMSTATS: when the last line was printed, and frames since.
     memstats_at: f64,
     memstats_frames: u32,
     memstats_worst: f32,
@@ -916,8 +916,8 @@ impl Game {
                 live_ids
             }
         };
-        // rustudio's per-session physics options (solver, spin guard, client
-        // link): RUSTUDIO_* env, else the saved option, read once per Play.
+        // lloyd's per-session physics options (solver, spin guard, client
+        // link): LLOYD_* env, else the saved option, read once per Play.
         let solver = lloyd_core::rustudio_settings::latch_for_play();
         // Studio Settings > Output > Clear Output On Start, for runs a person
         // drives (harness logs and --log keep everything).
@@ -959,7 +959,7 @@ impl Game {
                 lloyd_core::log::Level::Warn,
                 format!(
                     "DataStores, MemoryStores and Messaging stay in memory for this Play \
-                     (universe {universe} is a published game; Studio Settings > rustudio > \
+                     (universe {universe} is a published game; Studio Settings > lloyd > \
                      Use live DataStores uses its real data)"
                 ),
             );
@@ -1530,7 +1530,7 @@ impl Game {
     /// Creates Players.Player1 on the server with Backpack and PlayerGui
     /// filled from StarterPack / StarterGui (both replicate to the client).
     /// Steps the server for 6 Heartbeat/PostSimulation ticks before client join
-    /// (matching upstream TouseefX/rustudio 5daf91f) so instances created by
+    /// (matching upstream TouseefX/lloyd 5daf91f) so instances created by
     /// server scripts in task.spawn / task.wait exist before LocalScripts run.
     fn server_head_start(&mut self) {
         const FRAMES: u32 = 6;
@@ -1932,7 +1932,7 @@ impl Game {
                 .map(|w| std::mem::take(&mut w.outbox))
                 .unwrap_or_default();
             lloyd_engine::runtime::domains::services::perf::remotes(false, &to_server);
-            if std::env::var_os("RUSTUDIO_GUI_DEBUG").is_some() {
+            if std::env::var_os("LLOYD_GUI_DEBUG").is_some() {
                 for m in &to_server {
                     let name = self
                         .play_other_doc()
@@ -2217,9 +2217,9 @@ impl Game {
                 // three ways at once; say which one it is.
                 if meshes == 0 && lloyd_core::default_scripts::studio_dir().is_none() {
                     self.warn(concat!(
-                        "Studio's content isn't installed yet, so this character is rustudio's stand-in: ",
+                        "Studio's content isn't installed yet, so this character is lloyd's stand-in: ",
                         "no face, no animations, and no camera or movement scripts follow it. ",
-                        "The download that starts with rustudio ends with a \"Studio content … installed\" line above ",
+                        "The download that starts with lloyd ends with a \"Studio content … installed\" line above ",
                         "(or says what failed); stop and press Play again after it.",
                     ));
                 }
@@ -2308,7 +2308,7 @@ impl Game {
             .unwrap_or_else(Ref::none);
         // Which parts collide, as on Studio's spawned character (round 22,
         // movement_probe: R15 HumanoidRootPart, UpperTorso, LowerTorso, Head;
-        // R6 Torso, Head; limbs and R6's root don't). rustudio's controller
+        // R6 Torso, Head; limbs and R6's root don't). lloyd's controller
         // moves the body itself; scripts read these.
         let body: Vec<(Ref, bool)> = self
             .doc
@@ -4928,7 +4928,7 @@ impl Game {
                 // and carries the character standing on it). Here the server's world
                 // is the one simulation: they go there. (Replicated parts the client
                 // does not own stay as they were: Studio ignores those writes.)
-                // (RUSTUDIO_SOLVER=studio only: the rapier path keeps its behaviour.)
+                // (LLOYD_SOLVER=studio only: the rapier path keeps its behaviour.)
                 let player = s.player;
                 let roots: Vec<Ref> = if studio_path() {
                     lloyd_engine::runtime::domains::world::part::player_owned_roots_of(server_doc, player)
@@ -5079,7 +5079,7 @@ impl Game {
             self.cam.ortho = None;
             self.cam.stretch = 1.0;
         }
-        // RUSTUDIO_FEEL_TRACE: what this frame draws (the view's camera and
+        // LLOYD_FEEL_TRACE: what this frame draws (the view's camera and
         // the character's root as they are when the tick ends), for
         // checks/humanoid-physics/feel.
         if feel_trace() {
@@ -5241,10 +5241,10 @@ impl Game {
     }
 }
 
-/// `RUSTUDIO_FEEL_TRACE` is set (the per-frame FEELR lines, with RUSTUDIO_LOG_TEE).
+/// `LLOYD_FEEL_TRACE` is set (the per-frame FEELR lines, with LLOYD_LOG_TEE).
 fn feel_trace() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("RUSTUDIO_FEEL_TRACE").is_some())
+    *ON.get_or_init(|| std::env::var_os("LLOYD_FEEL_TRACE").is_some())
 }
 
 fn script_enabled(d: &Document, r: Ref) -> bool {
@@ -5405,7 +5405,7 @@ fn hum_shape(doc: &Document, model: Ref, root_lift: f32) -> lloyd_physics::physi
     lloyd_physics::physics::HumShape { hip, root_size: size, box_lo: lo, box_hi: hi, root_lift, mass, parts, r6 }
 }
 
-/// RUSTUDIO_SOLVER=studio (or studio-nextgen): the Play-side changes that came with the
+/// LLOYD_SOLVER=studio (or studio-nextgen): the Play-side changes that came with the
 /// Studio solver port (client-owned assemblies' script velocities, shift lock's turn
 /// before the frame is drawn) apply; the default rapier path keeps its old behaviour.
 fn studio_path() -> bool {
@@ -5485,7 +5485,7 @@ mod client_start_order_tests {
     /// Studio Play: a ReplicatedFirst LocalScript runs before the
     /// StarterPlayerScripts and StarterGui ones. A Future test place's
     /// boot cover (made in ReplicatedFirst, found and removed by a
-    /// StarterPlayerScripts script) stayed black because rustudio ran the
+    /// StarterPlayerScripts script) stayed black because lloyd ran the
     /// PlayerScripts first, which made a second cover nobody removed.
     #[test]
     fn replicated_first_local_scripts_run_first() {
@@ -5929,7 +5929,7 @@ mod spawn_script_order_tests {
 
     /// Studio Play: on each spawn the client
     /// runs CharacterAdded, then the new ResetOnSpawn GUI's LocalScript, then the
-    /// new character's LocalScript (StarterCharacterScripts). rustudio started the
+    /// new character's LocalScript (StarterCharacterScripts). lloyd started the
     /// character's scripts with CharacterAdded, before the GUI's.
     #[test]
     fn gui_local_scripts_start_before_the_characters() {
@@ -6065,7 +6065,7 @@ mod respawn_gui_tests {
     /// Studio 0.748 (a test place's HP bar): on each
     /// spawn after the first, PlayerGui's ResetOnSpawn children are destroyed and
     /// StarterGui's copied in again, with Player.Character already the new model, so
-    /// the copy's LocalScript reads the new Humanoid (100 / 100). rustudio kept the
+    /// the copy's LocalScript reads the new Humanoid (100 / 100). lloyd kept the
     /// first copy, still bound to the dead Humanoid (HP 0 / 100).
     #[test]
     fn respawn_recopies_reset_on_spawn_guis_bound_to_the_new_humanoid() {
@@ -6519,7 +6519,7 @@ mod character_set_tests {
     /// goes; CharacterAdded for the rig on both sides; the client's
     /// Player.Character the rig, the camera on its Humanoid, its own
     /// LocalScript started; and the player's input moves it from where it
-    /// stood. rustudio stored the property and nothing more: the controller
+    /// stood. lloyd stored the property and nothing more: the controller
     /// went on driving the old model (which the game then destroyed) and the
     /// rig stood in Workspace as an NPC, dead to input.
     #[test]

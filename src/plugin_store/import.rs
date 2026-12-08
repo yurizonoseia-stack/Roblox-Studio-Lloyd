@@ -1,5 +1,5 @@
 //! One-step import from a real Studio install: its local plugins, its
-//! installed plugins and their settings files, copied into rustudio's store.
+//! installed plugins and their settings files, copied into lloyd's store.
 //! The source is only read.
 //!
 //! Where Studio keeps them:

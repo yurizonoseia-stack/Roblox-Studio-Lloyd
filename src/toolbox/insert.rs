@@ -70,7 +70,7 @@ pub struct DragIn {
     /// The inserted roots and everything under them as inserted (what a
     /// drag-out takes back: `Document::retract_inserted`).
     pub made: Vec<Ref>,
-    /// No plugin held the mouse on entering: rustudio's own dragger moves it.
+    /// No plugin held the mouse on entering: lloyd's own dragger moves it.
     pub builtin: bool,
     /// The built-in dragger's live changes: property values before the drag
     /// (recorded as one step at the release).
@@ -190,9 +190,9 @@ pub fn prepare(h: &dyn Http, job: u64, mut asset: Asset, target: Target, cancel:
         _ if asset.type_id == 4 => wrap_raw_mesh(asset.id, &asset.name),
         _ => {
             stage(1);
-            // Test seam: RUSTUDIO_TOOLBOX_INSERT_DELAY_MS holds the download
+            // Test seam: LLOYD_TOOLBOX_INSERT_DELAY_MS holds the download
             // (cancellable) so a check can drag out while it is loading.
-            if let Some(ms) = std::env::var("RUSTUDIO_TOOLBOX_INSERT_DELAY_MS").ok().and_then(|v| v.parse::<u64>().ok()) {
+            if let Some(ms) = std::env::var("LLOYD_TOOLBOX_INSERT_DELAY_MS").ok().and_then(|v| v.parse::<u64>().ok()) {
                 let until = std::time::Instant::now() + std::time::Duration::from_millis(ms);
                 while std::time::Instant::now() < until {
                     if cancel() {

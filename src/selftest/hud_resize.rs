@@ -1,6 +1,6 @@
 //! Self-test step for screen-fitted GUIs across a resize (a live place Map 1,
 //! 2026-11-06: Place A's HUD is a 720-unit canvas scaled by a UIScale that it
-//! refits on ScreenGui.AbsoluteSize changes; rustudio never fired those, so
+//! refits on ScreenGui.AbsoluteSize changes; lloyd never fired those, so
 //! after the 3D view grew the points / round tally / perks sat mid-screen
 //! instead of bottom-left). A client script builds the same canvas and a
 //! bottom-left box, the UI zoom changes (the 3D view changes size),

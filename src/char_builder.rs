@@ -2,7 +2,7 @@
 //! from Roblox outfits and avatars. Studio's Rig Builder plugin is a list of
 //! outfit ids (RigPresets: GetHumanoidDescriptionFromOutfitId →
 //! CreateHumanoidModelFromDescription, grey 0.5 body, prebaked animations
-//! cleared, model "Rig" dropped where the screen centre hits). rustudio's
+//! cleared, model "Rig" dropped where the screen centre hits). lloyd's
 //! keeps those presets and adds thumbnails, the person's own saved outfits,
 //! friends and player search, options (anchored, clothing, real colours,
 //! Animate script) and inserting as StarterPlayer.StarterCharacter.

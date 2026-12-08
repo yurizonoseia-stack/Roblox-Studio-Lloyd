@@ -1,7 +1,7 @@
 //! The plugin host: runs Roblox Studio plugins against the live edit
 //! DataModel (and gives each Play DataModel its own copies, as Studio
 //! does). This module documents the
-//! API other parts of rustudio use; this header is the design.
+//! API other parts of lloyd use; this header is the design.
 //!
 //! **One edit VM.** All plugins of the edit DataModel share one Luau VM
 //! (as Studio's one ScriptContext per DataModel: `_G` and `shared` are
@@ -57,7 +57,7 @@ pub use vm::{EditorRequest, UiItem, UiKind};
 
 pub(crate) type PlaytestCompletion = std::sync::Arc<std::sync::OnceLock<Result<String, String>>>;
 
-/// A plugin's id in this rustudio session (stable across reloads).
+/// A plugin's id in this lloyd session (stable across reloads).
 /// (The type lives in the engine: engine code names it.)
 pub use lloyd_engine::runtime::domains::plugin_api::PluginId;
 
@@ -236,9 +236,9 @@ impl Default for PluginHost {
     }
 }
 
-/// RUSTUDIO_NO_PLUGINS=1 (or --no-plugins): no plugin loads at all.
+/// LLOYD_NO_PLUGINS=1 (or --no-plugins): no plugin loads at all.
 pub fn disabled_by_env() -> bool {
-    std::env::var_os("RUSTUDIO_NO_PLUGINS").is_some_and(|v| !v.is_empty() && v != "0")
+    std::env::var_os("LLOYD_NO_PLUGINS").is_some_and(|v| !v.is_empty() && v != "0")
 }
 
 impl PluginHost {
@@ -312,7 +312,7 @@ impl PluginHost {
         manifest: &'static builtin_lazy::LazyManifest,
     ) -> Result<PluginId, String> {
         if !self.enabled {
-            return Err("plugins are turned off (--no-plugins / RUSTUDIO_NO_PLUGINS)".into());
+            return Err("plugins are turned off (--no-plugins / LLOYD_NO_PLUGINS)".into());
         }
         let id = PluginId(self.next);
         self.next += 1;
@@ -353,7 +353,7 @@ impl PluginHost {
     /// is listed in `loaded()`).
     pub fn load(&mut self, source: PluginSource) -> Result<PluginId, String> {
         if !self.enabled {
-            return Err("plugins are turned off (--no-plugins / RUSTUDIO_NO_PLUGINS)".into());
+            return Err("plugins are turned off (--no-plugins / LLOYD_NO_PLUGINS)".into());
         }
         // Drop any stale non-running/failed spec for the exact same source so
         // dynamic retries or reinstalls never accumulate duplicate error entries.
@@ -403,7 +403,7 @@ impl PluginHost {
     }
 
     /// Loads Roblox Studio's built-in plugins from `dir` (`Optimized_Embedded_Signature`).
-    /// Unless an explicit `filter` or `RUSTUDIO_BUILTIN_PLUGINS_EAGER=1` is set,
+    /// Unless an explicit `filter` or `LLOYD_BUILTIN_PLUGINS_EAGER=1` is set,
     /// plugins with a deferred manifest register lightweight ribbon/action stubs
     /// and materialize from disk only on first use.
     pub fn load_builtin_dir(&mut self, dir: &std::path::Path, filter: Option<&[String]>) -> Vec<Result<PluginId, String>> {
@@ -415,8 +415,8 @@ impl PluginHost {
     }
 
     /// Loads Roblox Studio's built-in plugins from `dir`, skipping any
-    /// duplicated tool plugin whose choice is `ToolImpl::Rustudio` (when not
-    /// overridden by an explicit `filter` or `RUSTUDIO_BUILTIN_PLUGINS_EAGER=1`).
+    /// duplicated tool plugin whose choice is `ToolImpl::Lloyd Studio` (when not
+    /// overridden by an explicit `filter` or `LLOYD_BUILTIN_PLUGINS_EAGER=1`).
     pub fn load_builtin_dir_with_choices(
         &mut self,
         dir: &std::path::Path,
@@ -456,7 +456,7 @@ impl PluginHost {
     }
 
     /// Loads Studio's built-in plugins from the Studio install (honoring
-    /// `RUSTUDIO_BUILTIN_PLUGINS_DIR`, `RUSTUDIO_BUILTIN_PLUGINS` filter, and
+    /// `LLOYD_BUILTIN_PLUGINS_DIR`, `LLOYD_BUILTIN_PLUGINS` filter, and
     /// per-tool native/Roblox choices).
     pub fn load_builtins(&mut self) -> Vec<Result<PluginId, String>> {
         self.load_builtins_with_choices(lloyd_core::rustudio_settings::BuiltinToolChoices::from_settings())
@@ -1092,7 +1092,7 @@ impl PluginHost {
                 e.rt.dispatch();
             }
         }
-        // The person switched rustudio's theme: settings().Studio.ThemeChanged.
+        // The person switched lloyd's theme: settings().Studio.ThemeChanged.
         match crate::plugin_host::api::theme::watch_theme(&e.rt.lua) {
             Ok(true) => e.rt.dispatch(),
             Ok(false) => {}
@@ -1641,9 +1641,9 @@ fn fire_trigger(rt: &Runtime, t: &Trigger, log: &mut Vec<(Level, String)>) {
         return;
     }
     if let Trigger::Fire(r, ev) = t {
-        // RUSTUDIO_PLUGIN_TRACE: each UI fire and whether anything listens
+        // LLOYD_PLUGIN_TRACE: each UI fire and whether anything listens
         // on the object (checks/plugins/ui/check.py's corpus clicks).
-        if std::env::var_os("RUSTUDIO_PLUGIN_TRACE").is_some() {
+        if std::env::var_os("LLOYD_PLUGIN_TRACE").is_some() {
             let listening = lloyd_engine::runtime::world(&rt.lua).is_ok_and(|w| w.listening.contains(r));
             log.push((Level::Info, format!("plugin-ui: {ev} {r:?} listening {listening}")));
         }

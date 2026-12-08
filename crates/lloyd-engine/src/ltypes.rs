@@ -2532,7 +2532,7 @@ impl LRandom {
     fn from_entropy(lua: &mlua::Lua) -> Self {
         use std::sync::atomic::{AtomicU64, Ordering};
         static COUNTER: AtomicU64 = AtomicU64::new(0);
-        // RUSTUDIO_DETERMINISTIC (test runs): seeds by creation order only.
+        // LLOYD_DETERMINISTIC (test runs): seeds by creation order only.
         let t = if rbx_dom_weak::deterministic() {
             0
         } else {
@@ -3627,7 +3627,7 @@ pub fn datatype_to_variant(v: &mlua::Value) -> Option<rbx_types::Variant> {
 /// SecurityCapabilities' bits (the wire's and the file's u64), by
 /// capability: not the Enum.SecurityCapability values. Measured 2026-11-21:
 /// Studio set each capability alone on a folder in a Team Create place and
-/// rustudio read the bit it received (every one a plugin may set; Avatar and
+/// lloyd read the bit it received (every one a plugin may set; Avatar and
 /// AssetRequire are AvatarAppearance and LoadUnownedAsset there). The ones a
 /// plugin can't set (Plugin, LocalUser, RobloxScript …) read as their bit's
 /// number.

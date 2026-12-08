@@ -248,9 +248,9 @@ fn write_content_uri(uri_str: &str, bytes: &[u8]) -> super::jni::Result<()> {
     })
 }
 
-/// Writes `bytes` into the public `Download/Rustudio/crashes/` folder via
+/// Writes `bytes` into the public `Download/Lloyd Studio/crashes/` folder via
 /// `MediaStore.Downloads` (API 29+, no storage permission required), falling
-/// back to `/storage/emulated/0/Download/Rustudio/crashes`.
+/// back to `/storage/emulated/0/Download/Lloyd Studio/crashes`.
 #[cfg(target_os = "android")]
 pub fn save_to_downloads_android(file_name: &str, bytes: &[u8]) -> super::jni::Result<String> {
     if super::jni::sdk_int() >= 29 {

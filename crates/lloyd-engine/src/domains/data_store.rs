@@ -158,7 +158,7 @@ pub fn install(lua: &Lua, local_mode: bool) -> mlua::Result<()> {
     )?;
     lua.set_named_registry_value("rustudio_data_wire", wire.clone())?;
     lua.load(SOURCE)
-        .set_name("=rustudio.data.store")
+        .set_name("=lloyd.data.store")
         .call::<()>((local_mode, wire))
 }
 pub const SOURCE: &str = r###"
@@ -374,11 +374,11 @@ wrap('OrderedDataStore','GetSortedAsync',function(self,ascending,n,min,max)
 end)
 "###;
 
-/// The headless harness already accepts RUSTUDIO_PLACE_CONTEXT for asset
+/// The headless harness already accepts LLOYD_PLACE_CONTEXT for asset
 /// delivery. Resolve that explicit published context before scripts start,
 /// rather than requiring an upload merely to attach an existing place id.
 pub fn bind_context(lua: &Lua) -> mlua::Result<()> {
-    let Some(place) = std::env::var("RUSTUDIO_PLACE_CONTEXT")
+    let Some(place) = std::env::var("LLOYD_PLACE_CONTEXT")
         .ok()
         .and_then(|s| s.parse::<u64>().ok())
         .filter(|p| *p != 0)
@@ -545,9 +545,9 @@ assert(game.GameId==10000000007 and game.PlaceId==10000000000008)
 local name='rustudio_rt_'..os.time();shared.testStore=name
 local d=game:GetService('DataStoreService'):GetDataStore(name)
 local observed={};local watch=d:OnUpdate('roundtrip',function(value)table.insert(observed,value and value.n or'gone')end)
-local options=Instance.new('DataStoreSetOptions');options:SetMetadata({origin='rustudio-live'})
+local options=Instance.new('DataStoreSetOptions');options:SetMetadata({origin='lloyd-live'})
 local version=d:SetAsync('roundtrip',{n=1},{10000000001},options);assert(type(version)=='string')
-local value,info=d:GetAsync('roundtrip');assert(value.n==1 and info.Version==version and info:GetMetadata().origin=='rustudio-live' and info:GetUserIds()[1]==10000000001)
+local value,info=d:GetAsync('roundtrip');assert(value.n==1 and info.Version==version and info:GetMetadata().origin=='lloyd-live' and info:GetUserIds()[1]==10000000001)
 local updated,newInfo=d:UpdateAsync('roundtrip',function(old,keyInfo)assert(old.n==1 and keyInfo.Version==version);return {n=2},nil,{origin='updated'}end);assert(updated.n==2 and newInfo:GetMetadata().origin=='updated')
 local noCache=Instance.new('DataStoreGetOptions');noCache.UseCache=false;local wireValue,wireInfo=d:GetAsync('roundtrip',noCache);assert(wireValue.n==2 and wireInfo.Version==newInfo.Version)
 local atTime=d:GetVersionAtTimeAsync('roundtrip',DateTime.now().UnixTimestampMillis);assert(atTime.n==2)

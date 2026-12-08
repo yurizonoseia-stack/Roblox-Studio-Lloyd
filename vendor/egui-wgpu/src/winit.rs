@@ -13,12 +13,12 @@ use egui::{Context, Event, UserData, ViewportId, ViewportIdMap, ViewportIdSet};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-// rustudio: whether the root window surface actually configured Mailbox
+// lloyd: whether the root window surface actually configured Mailbox
 // (false when the surface lacked Mailbox and fell back to Fifo, e.g. Metal
 // or OpenGL, so native_loop.rs doesn't double-pace Fifo with a software timer).
 static ROOT_SURFACE_MAILBOX: AtomicBool = AtomicBool::new(false);
 
-/// rustudio: returns whether the root window's configured surface is actually
+/// lloyd: returns whether the root window's configured surface is actually
 /// presenting in `PresentMode::Mailbox` (as opposed to falling back to `Fifo`).
 pub fn root_surface_uses_mailbox() -> bool {
     ROOT_SURFACE_MAILBOX.load(Ordering::Relaxed)
@@ -27,7 +27,7 @@ pub fn root_surface_uses_mailbox() -> bool {
 struct SurfaceState {
     surface: wgpu::Surface<'static>,
     alpha_mode: wgpu::CompositeAlphaMode,
-    // rustudio: the surface's present modes, so a Mailbox request falls back
+    // lloyd: the surface's present modes, so a Mailbox request falls back
     // to Fifo where the surface has no mailbox (wgpu refuses a mode the
     // surface doesn't list unless it is one of the Auto modes).
     present_modes: Vec<wgpu::PresentMode>,
@@ -136,7 +136,7 @@ impl Painter {
         if width == 0 || height == 0 {
             return;
         }
-        // rustudio: Mailbox where the surface offers it, otherwise Fifo.
+        // lloyd: Mailbox where the surface offers it, otherwise Fifo.
         let present_mode = if present_mode == wgpu::PresentMode::Mailbox
             && !surface_state.present_modes.contains(&wgpu::PresentMode::Mailbox)
         {
@@ -153,7 +153,7 @@ impl Painter {
         static SHOWN: std::sync::Once = std::sync::Once::new();
         SHOWN.call_once(|| {
             eprintln!(
-                "rustudio: present mode {present_mode:?} (surface offers {:?})",
+                "lloyd: present mode {present_mode:?} (surface offers {:?})",
                 surface_state.present_modes
             );
         });

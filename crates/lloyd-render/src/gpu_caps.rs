@@ -1,4 +1,4 @@
-//! What the GPU can do and what rustudio asks of it: the device limits
+//! What the GPU can do and what lloyd asks of it: the device limits
 //! (only what the adapter offers), whether the renderer builds its reduced
 //! binding set (adapters under 24 sampled textures per stage, and OpenGL),
 //! weak-GPU mode (software adapters, OpenGL, old Intel graphics, or
@@ -169,7 +169,7 @@ impl GpuCaps {
     }
 
     /// Why this adapter runs in weak-GPU mode, if it does (before the
-    /// RUSTUDIO_LOWEND override).
+    /// LLOYD_LOWEND override).
     pub fn weak_reason(&self) -> Option<String> {
         if self.device_type == wgpu::DeviceType::Cpu {
             return Some("software adapter".into());
@@ -229,7 +229,7 @@ pub fn old_intel(vendor: u32, name: &str) -> bool {
     }
 }
 
-/// The limits rustudio asks of `adapter`: wgpu's defaults with 24 sampled
+/// The limits lloyd asks of `adapter`: wgpu's defaults with 24 sampled
 /// textures per stage and 8192-pixel textures where the adapter has them
 /// (every Vulkan / DX12 / Metal GPU of the last decade: unchanged), else
 /// the same with each limit lowered to what the adapter offers, so the
@@ -247,45 +247,45 @@ pub fn required_limits(adapter_limits: &wgpu::Limits) -> wgpu::Limits {
     }
 }
 
-/// RUSTUDIO_LOWEND=1 forces weak-GPU mode, =0 turns it off.
+/// LLOYD_LOWEND=1 forces weak-GPU mode, =0 turns it off.
 pub fn lowend_override() -> Option<bool> {
-    match std::env::var("RUSTUDIO_LOWEND").ok()?.trim() {
+    match std::env::var("LLOYD_LOWEND").ok()?.trim() {
         "1" | "true" | "on" | "yes" => Some(true),
         "0" | "false" | "off" | "no" => Some(false),
         _ => None,
     }
 }
 
-/// Decide weak-GPU mode for this device and log it under `rustudio::gpu`.
+/// Decide weak-GPU mode for this device and log it under `lloyd::gpu`.
 /// Returns whether it is on.
 pub fn decide_lowend(caps: &GpuCaps) -> bool {
     let reason = caps.weak_reason();
     let forced = lowend_override();
     let on = forced.unwrap_or(reason.is_some());
     let why = match (forced, &reason) {
-        (Some(true), _) => "RUSTUDIO_LOWEND=1".to_string(),
-        (Some(false), Some(r)) => format!("RUSTUDIO_LOWEND=0 (would be on: {r})"),
-        (Some(false), None) => "RUSTUDIO_LOWEND=0".to_string(),
+        (Some(true), _) => "LLOYD_LOWEND=1".to_string(),
+        (Some(false), Some(r)) => format!("LLOYD_LOWEND=0 (would be on: {r})"),
+        (Some(false), None) => "LLOYD_LOWEND=0".to_string(),
         (None, Some(r)) => r.clone(),
         (None, None) => "capable GPU".to_string(),
     };
     if on {
         log::info!(
-            target: "rustudio::gpu",
-            "weak-GPU mode on ({why}): Automatic quality from level 1 (no HBAO, sun or light shadows, clouds, grass, depth of field, bloom or scene probe until frame times allow); RUSTUDIO_LOWEND=0 turns it off"
+            target: "lloyd::gpu",
+            "weak-GPU mode on ({why}): Automatic quality from level 1 (no HBAO, sun or light shadows, clouds, grass, depth of field, bloom or scene probe until frame times allow); LLOYD_LOWEND=0 turns it off"
         );
     } else {
-        log::info!(target: "rustudio::gpu", "weak-GPU mode off ({why})");
+        log::info!(target: "lloyd::gpu", "weak-GPU mode off ({why})");
     }
     if !caps.sampled_msaa() {
-        log::info!(target: "rustudio::gpu", "no sampled multisample textures ({:?}): 3D view without MSAA", caps.backend);
+        log::info!(target: "lloyd::gpu", "no sampled multisample textures ({:?}): 3D view without MSAA", caps.backend);
     }
     if !caps.compute() {
-        log::info!(target: "rustudio::gpu", "no compute shaders: skinned meshes drawn at rest");
+        log::info!(target: "lloyd::gpu", "no compute shaders: skinned meshes drawn at rest");
     }
     if caps.reduced_bindings() {
         log::info!(
-            target: "rustudio::gpu",
+            target: "lloyd::gpu",
             "reduced shader bindings ({:?}, {} sampled textures per stage): no local light shadows, scene probe blending or BRDF table (analytic fit)",
             caps.backend, caps.limits.max_sampled_textures_per_shader_stage
         );

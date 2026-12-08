@@ -101,7 +101,7 @@ pub enum LiveEvent {
     /// created. Saving stays blocked, as for `EditRejected`.
     EditFailed { id: u64, error: String },
     /// Instance `id` was created without property `name`, which this server
-    /// cannot take from rustudio (`reason`). The rest of it was sent.
+    /// cannot take from lloyd (`reason`). The rest of it was sent.
     PropertySkipped { id: u64, name: String, reason: String },
     Error(String),
     Disconnected(String),
@@ -478,7 +478,7 @@ impl LiveSession {
         let worker_progress = progress.clone();
         let worker_diag = diag.clone();
         std::thread::Builder::new()
-            .name("rustudio-team-create".into())
+            .name("lloyd-team-create".into())
             .spawn(move || {
                 log::info!("Team Create join started (place={place}, universe={universe})");
                 worker_diag.log_line(format!(
@@ -1142,7 +1142,7 @@ async fn receive_lane(
     let mut schema_frame = Vec::new();
     let mut warned_terrain = false;
     let mut capture = if primary {
-        std::env::var("RUSTUDIO_TC_STREAM_OUT")
+        std::env::var("LLOYD_TC_STREAM_OUT")
             .ok()
             .and_then(|path| {
                 use std::io::Write;
@@ -1160,12 +1160,12 @@ async fn receive_lane(
     } else {
         None
     };
-    // RUSTUDIO_TC_LANES_OUT=DIR: every other lane's frames too, one file per
+    // LLOYD_TC_LANES_OUT=DIR: every other lane's frames too, one file per
     // channel and lane (same format), for offline decoding.
     let mut lane_capture = if primary {
         None
     } else {
-        std::env::var("RUSTUDIO_TC_LANES_OUT").ok().and_then(|dir| {
+        std::env::var("LLOYD_TC_LANES_OUT").ok().and_then(|dir| {
             use std::io::Write;
             let name = format!("ch{channel}-{}.stream", tag.iter().map(|b| format!("{b:02x}")).collect::<String>());
             let mut options = std::fs::OpenOptions::new();
@@ -1308,7 +1308,7 @@ async fn receive_lane(
                     &tx,
                     &cancel,
                     LiveEvent::Notice(format!(
-                        "skipped a live update rustudio can't read yet (item {}); the session continues, but a change from a collaborator may be missing",
+                        "skipped a live update lloyd can't read yet (item {}); the session continues, but a change from a collaborator may be missing",
                         kinds.join(", ")
                     )),
                 )
@@ -1359,7 +1359,7 @@ async fn receive_lane(
                             );
                         }
                     }
-                    if let Ok(path) = std::env::var("RUSTUDIO_TC_BAD_FRAME") {
+                    if let Ok(path) = std::env::var("LLOYD_TC_BAD_FRAME") {
                         use std::io::Write;
                         let mut options = std::fs::OpenOptions::new();
                         options.write(true).create(true).truncate(true);
@@ -1631,7 +1631,7 @@ async fn run(
     // The last edits written, logged if the server ends the session, so a
     // reset ("Error while receiving data") can be traced to an item.
     let mut recent: std::collections::VecDeque<(Instant, String)> = Default::default();
-    let mut dgram_capture = std::env::var("RUSTUDIO_TC_LANES_OUT").ok().and_then(|dir| {
+    let mut dgram_capture = std::env::var("LLOYD_TC_LANES_OUT").ok().and_then(|dir| {
         std::fs::File::create(std::path::Path::new(&dir).join("datagrams.bin")).ok()
     });
     let mut dgram_open = true;
@@ -2629,11 +2629,11 @@ mod tests {
 }
 
 /// Writes a message with an unknown item (after its schema message, in the
-/// `RUSTUDIO_TC_BAD_FRAME` format) to `<cache>/rustudio/tc-unknown/` so the
+/// `LLOYD_TC_BAD_FRAME` format) to `<cache>/lloyd/tc-unknown/` so the
 /// item can be decoded later. Keeps the newest 20.
 fn save_unknown_frame(schema: &[u8], frame: &[u8], kinds: &str) -> Option<std::path::PathBuf> {
     use std::io::Write;
-    let dir = std::env::var("RUSTUDIO_CACHE_DIR")
+    let dir = std::env::var("LLOYD_CACHE_DIR")
         .ok()
         .filter(|s| !s.is_empty())
         .map(std::path::PathBuf::from)

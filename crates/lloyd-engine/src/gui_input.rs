@@ -15,21 +15,21 @@ use lloyd_render::scene::{vec3_of, xform_of};
 /// The GUI's debugging switches (read once).
 #[derive(Clone, Copy)]
 enum DebugEnv {
-    /// RUSTUDIO_GUI_CACHE_WHY: say why each GUI was walked.
+    /// LLOYD_GUI_CACHE_WHY: say why each GUI was walked.
     Why,
-    /// RUSTUDIO_GUI_CACHE_VERIFY: walk kept GUIs anyway (and once more
+    /// LLOYD_GUI_CACHE_VERIFY: walk kept GUIs anyway (and once more
     /// without memos) and compare.
     Verify,
-    /// RUSTUDIO_GUI_LAYOUT_VERIFY: compare the kept layout with a fresh one.
+    /// LLOYD_GUI_LAYOUT_VERIFY: compare the kept layout with a fresh one.
     LayoutVerify,
-    /// RUSTUDIO_GUI_BLACK_BG: ScreenGuis over black (GUI-only captures).
+    /// LLOYD_GUI_BLACK_BG: ScreenGuis over black (GUI-only captures).
     BlackBg,
 }
 
 fn debug_env(e: DebugEnv) -> bool {
     static ON: std::sync::OnceLock<[bool; 4]> = std::sync::OnceLock::new();
     ON.get_or_init(|| {
-        ["RUSTUDIO_GUI_CACHE_WHY", "RUSTUDIO_GUI_CACHE_VERIFY", "RUSTUDIO_GUI_LAYOUT_VERIFY", "RUSTUDIO_GUI_BLACK_BG"]
+        ["LLOYD_GUI_CACHE_WHY", "LLOYD_GUI_CACHE_VERIFY", "LLOYD_GUI_LAYOUT_VERIFY", "LLOYD_GUI_BLACK_BG"]
             .map(|n| std::env::var_os(n).is_some())
     })[e as usize]
 }
@@ -536,7 +536,7 @@ impl Gui {
         }
     }
 
-    /// RUSTUDIO_GUI_CACHE_VERIFY: GUI `g` walked again (`shapes` / `hits` on
+    /// LLOYD_GUI_CACHE_VERIFY: GUI `g` walked again (`shapes` / `hits` on
     /// the screen, `citems` / `lhits` in its canvas) against what was kept.
     #[allow(clippy::too_many_arguments)]
     fn cache_verify(
@@ -830,7 +830,7 @@ impl Gui {
             && ppp == was.ppp;
         if grew {
             lloyd_core::bench::add("gui_atlas_grow", 0.0, 1);
-            if std::env::var_os("RUSTUDIO_ATLAS_TRACE").is_some() {
+            if std::env::var_os("LLOYD_ATLAS_TRACE").is_some() {
                 eprintln!("[atlas] grew {:?} -> {:?}: kept GUIs rescaled", was.atlas, atlas);
             }
             self.rescale_font_uvs(was.atlas[1] as f32 / atlas[1] as f32);
@@ -845,7 +845,7 @@ impl Gui {
         // (egui's atlas grew wider, or started over: glyph UVs moved)
         if !grew && (atlas != was.atlas || fill < was.fill || fonts != was.fonts || ppp != was.ppp) {
             lloyd_core::bench::add("gui_atlas_reset", 0.0, 1);
-            if std::env::var_os("RUSTUDIO_ATLAS_TRACE").is_some() {
+            if std::env::var_os("LLOYD_ATLAS_TRACE").is_some() {
                 eprintln!("[atlas] {:?} -> {:?} fill {} -> {} fonts {:?} -> {:?}", was.atlas, atlas, was.fill, fill, was.fonts, fonts);
             }
             if fonts != was.fonts || ppp != was.ppp {
@@ -1612,7 +1612,7 @@ impl Gui {
         let mut cached_roots = 0;
         let mut triangle_counts = [0, 0, 0];
         let mut drawn_roots: Vec<Ref> = Vec::with_capacity(roots.len());
-        // (RUSTUDIO_GUI_CACHE_WHY: say why each GUI was walked)
+        // (LLOYD_GUI_CACHE_WHY: say why each GUI was walked)
         let why_on = debug_env(DebugEnv::Why);
         for root in roots {
             let g = root.gui;
@@ -1729,7 +1729,7 @@ impl Gui {
                 ]
                 .map(f32::to_bits)
             };
-            // (RUSTUDIO_GUI_CACHE_VERIFY: walk it anyway and compare)
+            // (LLOYD_GUI_CACHE_VERIFY: walk it anyway and compare)
             if !verify && matches!(root.target, Target::Billboard(..)) {
                 self.reuse_billboard_canvas(g, key);
             }
@@ -2256,10 +2256,10 @@ impl Gui {
                 }
             }
         }
-        // (RUSTUDIO_GUI_BATCH_HASH: print a hash of the frame's world GUI
+        // (LLOYD_GUI_BATCH_HASH: print a hash of the frame's world GUI
         // triangles, to compare builds frame by frame without the 3D view)
         static BATCH_HASH: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        if *BATCH_HASH.get_or_init(|| std::env::var_os("RUSTUDIO_GUI_BATCH_HASH").is_some()) {
+        if *BATCH_HASH.get_or_init(|| std::env::var_os("LLOYD_GUI_BATCH_HASH").is_some()) {
             use std::hash::{Hash, Hasher};
             let mut h = std::collections::hash_map::DefaultHasher::new();
             for b in &self.world_batches {
@@ -2324,7 +2324,7 @@ impl Gui {
         }
         let _paint = lloyd_core::bench::scope("gui_paint");
         let clipped = painter.with_clip_rect(rect);
-        // (RUSTUDIO_GUI_BLACK_BG: ScreenGuis over black, to compare GUI
+        // (LLOYD_GUI_BLACK_BG: ScreenGuis over black, to compare GUI
         // captures without the 3D view's frame-to-frame differences)
         if debug_env(DebugEnv::BlackBg) {
             clipped.rect_filled(rect, 0.0, Color32::BLACK);
@@ -2910,7 +2910,7 @@ impl Gui {
                 y,
             };
             if pressed {
-                if std::env::var_os("RUSTUDIO_GUI_TRACE").is_some() {
+                if std::env::var_os("LLOYD_GUI_TRACE").is_some() {
                     let q = |h: &Hit| format!("{:?}{} {:.0},{:.0} {:.0}x{:.0}", h.r, if h.textbox { " textbox" } else if h.button { " button" } else { "" }, h.quad[0].x, h.quad[0].y, h.quad[2].x - h.quad[0].x, h.quad[2].y - h.quad[0].y);
                     eprintln!(
                         "[gui] press {b} at {x:.0},{y:.0}: top {:?}; sinks under: [{}]",
@@ -4275,16 +4275,16 @@ impl SurfaceView {
     /// runs of about equal vertex counts over a few threads when the frame
     /// has many (each job's output is the same either way).
     fn project_all(&self, jobs: &[SurfaceJob]) -> Vec<SurfaceOut> {
-        // (RUSTUDIO_GUI_THREAD_VERTS: another share per thread, for tests)
+        // (LLOYD_GUI_THREAD_VERTS: another share per thread, for tests)
         static PER_THREAD: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
         let per_thread = *PER_THREAD.get_or_init(|| {
-            std::env::var("RUSTUDIO_GUI_THREAD_VERTS").ok().and_then(|v| v.parse().ok()).filter(|v| *v > 0).unwrap_or(8192)
+            std::env::var("LLOYD_GUI_THREAD_VERTS").ok().and_then(|v| v.parse().ok()).filter(|v| *v > 0).unwrap_or(8192)
         });
         let verts: Vec<usize> = jobs.iter().map(|j| j.items.iter().map(|(_, m)| m.vertices.len()).sum()).collect();
         let total: usize = verts.iter().sum();
         let threads = std::thread::available_parallelism().map_or(1, |n| n.get()).saturating_sub(1).clamp(1, 4);
         let parts = (total / per_thread).clamp(1, threads);
-        if parts == 1 || std::env::var_os("RUSTUDIO_GUI_ONE_THREAD").is_some() {
+        if parts == 1 || std::env::var_os("LLOYD_GUI_ONE_THREAD").is_some() {
             return jobs.iter().map(|j| self.project(j)).collect();
         }
         // Contiguous runs of jobs, cut where the running vertex count passes

@@ -533,7 +533,7 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
     })?;
     let m: Table = lua
         .load(BUILTIN_LUA)
-        .set_name("=rustudio.plugin_builtin")
+        .set_name("=lloyd.plugin_builtin")
         .call((make_qwidget, get_uri))?;
     lua.set_named_registry_value("rs_plugin_builtin", m)
 }

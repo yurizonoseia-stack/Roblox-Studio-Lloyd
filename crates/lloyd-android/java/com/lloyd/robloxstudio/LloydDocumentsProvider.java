@@ -27,7 +27,7 @@ import java.util.Comparator;
 import java.util.Locale;
 
 /**
- * Storage Access Framework (SAF) DocumentsProvider exposing Rustudio's app data
+ * Storage Access Framework (SAF) DocumentsProvider exposing Lloyd Studio's app data
  * directories to the Android Files app and any SAF-compatible file manager
  * (ZArchiver, Material Files, MT Manager, MiXplorer, etc.) without root or ADB.
  *

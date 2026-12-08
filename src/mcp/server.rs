@@ -281,7 +281,7 @@ fn handle(req: &Request, out: &mut TcpStream, tx: &Sender<Job>, shared: &Arc<Mut
             out,
             "401 Unauthorized",
             &[("Content-Type", "application/json".into()), ("WWW-Authenticate", "Bearer".into())],
-            br#"{"error":"rustudio MCP: missing or wrong token (Authorization: Bearer <token>; the MCP panel in rustudio's top bar shows it)"}"#,
+            br#"{"error":"lloyd MCP: missing or wrong token (Authorization: Bearer <token>; the MCP panel in lloyd's top bar shows it)"}"#,
         );
     }
     if path != "/mcp" && path != "/" {
@@ -344,12 +344,12 @@ fn call_editor(tx: &Sender<Job>, shared: &Arc<Mutex<Shared>>, tool: &str, args: 
     }
     let (reply, rx) = channel();
     if tx.send(Job { tool: tool.to_string(), args, client: client.to_string(), reply }).is_err() {
-        return ToolResult::error("rustudio's MCP server stopped");
+        return ToolResult::error("lloyd's MCP server stopped");
     }
     if let Some(ctx) = shared.lock().unwrap().ctx.clone() {
         ctx.request_repaint();
     }
-    rx.recv_timeout(CALL_TIMEOUT).unwrap_or_else(|_| ToolResult::error("rustudio didn't answer the call (the window closed, or its frame loop is stuck)"))
+    rx.recv_timeout(CALL_TIMEOUT).unwrap_or_else(|_| ToolResult::error("lloyd didn't answer the call (the window closed, or its frame loop is stuck)"))
 }
 
 pub struct Reply {
@@ -421,7 +421,7 @@ fn instructions(info: &J) -> String {
          screenshots, and a live Team Create session when one is open. Paths are GetFullName paths (\"Workspace.Map.Door\"). \
          Writes are undoable (undo). On a live Team Create place, writes reach every collaborator and script edits become \
          drafts to commit (team_create_commit_drafts), then team_create_wait. Tool groups the person turned off fail with a \
-         message saying so. session_info lists the other rustudio windows.",
+         message saying so. session_info lists the other lloyd windows.",
         info.get("pid").and_then(|p| p.as_u64()).unwrap_or(0)
     )
 }

@@ -12,7 +12,7 @@
 //! SensitiveText (223, 106, 247) — with types above Information DemiBold
 //! (Builder Mono has no semi-bold face: Bold). The context bar
 //! is one &nbsp; on #00CC67 (server) or #349AD5 (client),
-//! then one more &nbsp;; lines 15 px apart. Log lines keep rustudio's
+//! then one more &nbsp;; lines 15 px apart. Log lines keep lloyd's
 //! stored form ("[Server] msg  —  Path.To.Script:12", which the harnesses
 //! read); this only draws them.
 
@@ -232,7 +232,7 @@ pub fn parse(l: &LogLine) -> Shown<'_> {
         return Shown { kind: Kind::Info, context: Context::None, message, source, source_full };
     }
     // Script output (from a side, or with a source) prints in the normal
-    // colour; rustudio's own lines are Studio's blue info lines.
+    // colour; lloyd's own lines are Studio's blue info lines.
     let kind = match l.level {
         Level::Warn => Kind::Warn,
         Level::Error => Kind::Error,

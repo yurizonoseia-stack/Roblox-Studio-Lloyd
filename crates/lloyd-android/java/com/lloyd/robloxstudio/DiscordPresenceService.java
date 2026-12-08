@@ -18,7 +18,7 @@ import android.util.Log;
 
 /**
  * Lightweight Foreground Service that keeps the Rust Discord Rich Presence
- * background worker alive while Rustudio is backgrounded or the screen is locked.
+ * background worker alive while Lloyd Studio is backgrounded or the screen is locked.
  *
  * All Android 12+/13+/14+ foreground-service, notification, and network-callback
  * calls are guarded in try/catch blocks so missing notification permissions or

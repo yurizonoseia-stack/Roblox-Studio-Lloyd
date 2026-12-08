@@ -1,4 +1,4 @@
-//! RUSTUDIO_SOLVER=studio: the player's character and the client's own loose parts
+//! LLOYD_SOLVER=studio: the player's character and the client's own loose parts
 //! (round HANG, Studio observations).
 //!
 //! A LocalScript that clones a part, destroys the original and unanchors the clone
@@ -7,7 +7,7 @@
 //! as its character: the character stands on it, pushes it and is pushed back, and
 //! the original it destroyed is gone from that world.
 //!
-//! rustudio steps the character in the server's world and those parts in the
+//! lloyd steps the character in the server's world and those parts in the
 //! client's (`client::ClientSim`). Before, the two never met: the character stood on
 //! the server's original (still there, anchored), the clone hung beside it untouched
 //! (a board on a rope shorter than its gap rose 1.01 stud and the character's feet
@@ -46,10 +46,10 @@ const NEAR_MARGIN: f32 = 4.0;
 
 fn debug() -> bool {
     static D: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *D.get_or_init(|| std::env::var_os("RUSTUDIO_LINK_DEBUG").is_some())
+    *D.get_or_init(|| std::env::var_os("LLOYD_LINK_DEBUG").is_some())
 }
 
-/// RUSTUDIO_NO_CLIENT_LINK=1 or the rustudio option: off (A/B and perf
+/// LLOYD_NO_CLIENT_LINK=1 or the lloyd option: off (A/B and perf
 /// checks; the studio path as before).
 pub fn off() -> bool {
     !lloyd_core::rustudio_settings::client_link()

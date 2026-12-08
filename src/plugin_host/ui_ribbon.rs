@@ -311,7 +311,7 @@ pub fn is_builtin_plugin_group(plugin_name: &str) -> bool {
 }
 
 /// If a plugin ribbon group belongs to a Roblox built-in plugin that is
-/// promoted into rustudio's own ribbon / menus via the duplicated-tool
+/// promoted into lloyd's own ribbon / menus via the duplicated-tool
 /// selector (Toolbox, Terrain Editor, Draggers, View Selector, Rig Builder,
 /// Material Picker), returns which `BuiltinTool` owns it.
 pub fn promoted_builtin_tool(
@@ -435,7 +435,7 @@ impl Editor {
     }
 
     /// Switches a Select/Move/Scale/Rotate tool using either Roblox's dragger
-    /// plugin or rustudio's native `Tool`.
+    /// plugin or lloyd's native `Tool`.
     pub fn trigger_dragger_or_native(&mut self, tool: Tool, stem: &str) {
         if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Draggers) {
             self.tool = Tool::None;
@@ -1132,7 +1132,7 @@ impl Editor {
     }
 
     fn harness_tooltips(&self) -> bool {
-        std::env::var_os("RUSTUDIO_PLUGIN_TIPS").is_some()
+        std::env::var_os("LLOYD_PLUGIN_TIPS").is_some()
     }
 
     // ------------------------------------------------------- Plugins menu

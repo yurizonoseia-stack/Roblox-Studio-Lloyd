@@ -9,8 +9,8 @@
 //! ("Grass"), anything else (an Instance, a function) as its type name.
 //! GetSetting of a missing key is nil.
 //!
-//! The files live under rustudio's own data folder (paths::data()/
-//! plugin-data; RUSTUDIO_PLUGIN_DATA moves it, for tests), never in a
+//! The files live under lloyd's own data folder (paths::data()/
+//! plugin-data; LLOYD_PLUGIN_DATA moves it, for tests), never in a
 //! Studio or Vinegar folder.
 
 use std::io::Write;
@@ -96,7 +96,7 @@ pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
 }
 
 pub fn data_root() -> PathBuf {
-    match std::env::var_os("RUSTUDIO_PLUGIN_DATA") {
+    match std::env::var_os("LLOYD_PLUGIN_DATA") {
         Some(p) if !p.is_empty() => PathBuf::from(p),
         _ => lloyd_core::paths::data().join("plugin-data"),
     }
@@ -200,7 +200,7 @@ fn studio_json(v: &Json, top: bool) -> String {
 /// part (`{1,2,x=3}` → `[1,2]`, `{[1]=1,[3]=3}` → `[1]`); otherwise its
 /// keys become strings (`{[10]="a"}` → `{"10":"a"}`). NaN and infinities:
 /// Studio writes a bare `NAN` / `INF` that makes the whole shared file
-/// unreadable (F25, every setting lost); rustudio stores nothing for that
+/// unreadable (F25, every setting lost); lloyd stores nothing for that
 /// key instead, so the other plugins' settings survive.
 pub fn to_json(lua: &Lua, v: &Value, depth: usize) -> Option<Json> {
     Some(match v {

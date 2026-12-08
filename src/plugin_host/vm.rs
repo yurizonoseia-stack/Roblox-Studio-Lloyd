@@ -224,7 +224,7 @@ pub fn running_asset_id(lua: &Lua) -> i64 {
 }
 
 /// Warns once per VM that a plugin API member has no behaviour in
-/// rustudio yet (hook points), in Output.
+/// lloyd yet (hook points), in Output.
 pub fn todo(lua: &Lua, what: &str) {
     let first = vm(lua).is_some_and(|mut v| v.warned.insert(what.to_string()));
     if first {

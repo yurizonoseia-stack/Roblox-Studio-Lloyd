@@ -1,6 +1,6 @@
 //! Fullscreen post-update GitHub Changelog screen.
 //!
-//! Shown once after the user upgrades Rustudio to a newer version (never on
+//! Shown once after the user upgrades Lloyd Studio to a newer version (never on
 //! brand-new fresh installs). Fetches the matching GitHub Release body in a
 //! background thread and renders its Markdown cleanly in a touch-friendly
 //! fullscreen overlay. If no matching release exists, the release body is
@@ -123,7 +123,7 @@ pub fn should_show_post_update_changelog(
     }
 }
 
-/// Heuristic check for whether this device already has persisted Rustudio user
+/// Heuristic check for whether this device already has persisted Lloyd Studio user
 /// data from a previous installation (distinguishing an upgrade from `r4` vs. a
 /// brand-new fresh install).
 pub fn has_existing_user_data() -> bool {
@@ -160,7 +160,7 @@ impl ChangelogScreen {
         ) {
             return Self::hidden();
         }
-        if std::env::var_os("RUSTUDIO_NO_UPDATE_CHECK").is_some() {
+        if std::env::var_os("LLOYD_NO_UPDATE_CHECK").is_some() {
             return Self::hidden();
         }
 
@@ -255,7 +255,7 @@ impl ChangelogScreen {
                     ui.set_width(col_w);
                     ui.multiply_opacity(anim);
 
-                    // ---- Header: Rustudio logo + "What's New in Lloyd {version}" ----
+                    // ---- Header: Lloyd Studio logo + "What's New in Lloyd {version}" ----
                     ui.vertical_centered(|ui| {
                         crate::icons::logo(ui, 44.0);
                         ui.add_space(10.0);
@@ -401,13 +401,13 @@ fn http_agent() -> ureq::Agent {
             .timeout_global(Some(Duration::from_secs(20)))
             .max_idle_connections_per_host(lloyd_account::http::MAX_IDLE_CONNECTIONS_PER_HOST)
             .max_idle_connections(lloyd_account::http::MAX_IDLE_CONNECTIONS)
-            .user_agent(concat!("rustudio/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("lloyd/", env!("CARGO_PKG_VERSION")))
             .build(),
     )
 }
 
 fn fetch_release_for_version(current_version: &str) -> Option<ChangelogRelease> {
-    let url = std::env::var("RUSTUDIO_CHANGELOG_URL").unwrap_or_else(|_| RELEASES_FEED.into());
+    let url = std::env::var("LLOYD_CHANGELOG_URL").unwrap_or_else(|_| RELEASES_FEED.into());
     let (status, bytes) = lloyd_account::http::retry_idempotent(
         None,
         |_| {

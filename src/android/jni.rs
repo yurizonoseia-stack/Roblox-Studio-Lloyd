@@ -857,7 +857,7 @@ fn write_clipboard(text: &str) -> Result<()> {
 /// returned slot when the main thread gets to it (a frame or two); the
 /// editor's thread doesn't wait (see [`clipboard_set`]). Android 10+
 /// answers only the app whose window has the input focus — the editor's,
-/// once it is in front — and Android 12+ may show "rustudio pasted from
+/// once it is in front — and Android 12+ may show "lloyd pasted from
 /// your clipboard" for a read.
 pub fn clipboard_get_later() -> ClipboardAnswer {
     let slot: ClipboardAnswer = std::sync::Arc::new(std::sync::Mutex::new(None));

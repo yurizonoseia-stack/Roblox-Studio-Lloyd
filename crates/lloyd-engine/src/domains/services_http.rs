@@ -94,7 +94,7 @@ pub fn studio_headers(mut h: Vec<(String, String)>, place_id: i64) -> Vec<(Strin
 pub fn start(req: Request) -> u64 {
     let id = NEXT.fetch_add(1, Ordering::Relaxed);
     std::thread::Builder::new()
-        .name("rustudio-http".into())
+        .name("lloyd-http".into())
         .spawn(move || {
             let r = {
                 let _p = lloyd_core::profiler::scope("http_request", lloyd_core::profiler::Cat::Network);
@@ -112,7 +112,7 @@ pub fn start(req: Request) -> u64 {
 pub fn start_internal(req: Request) -> u64 {
     let id = NEXT.fetch_add(1, Ordering::Relaxed);
     std::thread::Builder::new()
-        .name("rustudio-http-internal".into())
+        .name("lloyd-http-internal".into())
         .spawn(move || {
             let r = {
                 let _p = lloyd_core::profiler::scope("http_internal", lloyd_core::profiler::Cat::Network);
@@ -125,7 +125,7 @@ pub fn start_internal(req: Request) -> u64 {
 }
 
 fn run_internal(req: Request) -> Result<Response, String> {
-    let dbg = std::env::var_os("RUSTUDIO_HTTP_DEBUG").is_some();
+    let dbg = std::env::var_os("LLOYD_HTTP_DEBUG").is_some();
     let method = req.method.clone();
     let url = req.url.clone();
     let res = if is_roblox_domain(&req.url) {

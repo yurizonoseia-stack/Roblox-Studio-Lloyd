@@ -4,7 +4,7 @@
 //! Every Luau thread carries an identity in its thread data
 //! (`lua_setthreaddata`): 2 for game scripts (server Script, client
 //! LocalScript, the modules they require, everything they spawn) and 1 for
-//! the command bar (rustudio's `=harness`). A new thread copies its
+//! the command bar (lloyd's `=harness`). A new thread copies its
 //! parent's (Luau's `userthread` callback runs inside `lua_newthread`, so
 //! coroutine.create/wrap, task.spawn/defer/delay and spawn/delay all
 //! inherit); a script's first thread is set to 2 when it starts, and a
@@ -20,7 +20,7 @@
 //! member". The message is Studio's format string:
 //! `The current thread cannot {verb} '{name}' (lacking capability {cap})`.
 //!
-//! rustudio's own Lua (chunks named `rustudio.*` and a few other engine
+//! lloyd's own Lua (chunks named `lloyd.*` and a few other engine
 //! chunks) acts on behalf of scripts: when the nearest Lua frame belongs to
 //! it, the check passes. The prelude is transparent (its Signal:Connect /
 //! Wait are the script's own call), C frames are skipped, and a thread with
@@ -33,7 +33,7 @@ use std::sync::OnceLock;
 
 /// Game scripts (Script, LocalScript, their modules and threads).
 pub const GAME: u8 = 2;
-/// The command bar (rustudio's harness).
+/// The command bar (lloyd's harness).
 pub const COMMAND: u8 = 1;
 /// Roblox's own CoreScripts (the in-game menu's Settings writing
 /// UserGameSettings: MasterVolume and friends are RobloxScript members).
@@ -189,7 +189,7 @@ fn leak(s: &str) -> &'static str {
 }
 
 fn dump_path() -> std::path::PathBuf {
-    std::env::var_os("RUSTUDIO_API_DUMP")
+    std::env::var_os("LLOYD_API_DUMP")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| lloyd_core::paths::resource("api-dump.json"))
 }
@@ -369,7 +369,7 @@ pub fn with_main_identity<R>(lua: &Lua, id: u8, f: impl FnOnce() -> R) -> R {
 
 // --------------------------------------------------------------- callers
 
-/// rustudio's own chunks (`=rustudio.*` and a few other engine names).
+/// lloyd's own chunks (`=lloyd.*` and a few other engine names).
 /// Place scripts compile as `@` + their full name (runtime::place_chunk_name)
 /// and never match: instance names are place-controlled.
 fn internal_chunk(src: &[u8]) -> bool {
@@ -377,7 +377,7 @@ fn internal_chunk(src: &[u8]) -> bool {
         return false;
     }
     let s = src.strip_prefix(b"=").unwrap_or(src);
-    s.starts_with(b"rustudio.")
+    s.starts_with(b"lloyd.")
         || s.starts_with(b"gui_input.")
         || s.starts_with(b"CoreGui.RobloxGui.CoreScripts/")
         // The data model patch's entry CoreScript (runtime start_core_script).
@@ -389,7 +389,7 @@ fn internal_chunk(src: &[u8]) -> bool {
         || s == b"stub-default"
 }
 
-/// Who is asking: Some(true) rustudio's own Lua, Some(false) a script (or
+/// Who is asking: Some(true) lloyd's own Lua, Some(false) a script (or
 /// the harness), None no Lua frame on this thread.
 fn caller_is_internal(l: *mut ffi::lua_State) -> Option<bool> {
     unsafe {
@@ -406,7 +406,7 @@ fn caller_is_internal(l: *mut ffi::lua_State) -> Option<bool> {
                 continue;
             }
             let src = std::ffi::CStr::from_ptr(ar.source).to_bytes();
-            if src == b"=rustudio.prelude" {
+            if src == b"=lloyd.prelude" {
                 continue;
             }
             return Some(internal_chunk(src));
@@ -416,7 +416,7 @@ fn caller_is_internal(l: *mut ffi::lua_State) -> Option<bool> {
 }
 
 /// Whether the running code may do something `id` lacks a capability for:
-/// rustudio's own Lua, or Rust driving the engine on the main thread.
+/// lloyd's own Lua, or Rust driving the engine on the main thread.
 fn internal(lua: &Lua) -> bool {
     let th = lua.current_thread();
     let l = state_of(&th);
@@ -442,7 +442,7 @@ fn check(lua: &Lua, verb: &str, name: &str, first: Option<Req>, req: Req) -> mlu
 }
 
 /// Checks `req` for the running thread's identity alone, with no bypass for
-/// rustudio's Lua: for C functions a script holds (settings, a gated
+/// lloyd's Lua: for C functions a script holds (settings, a gated
 /// method), which internal code may be handed as a callback (a
 /// BindableFunction's OnInvoke…) and must not then lend its trust to.
 fn check_identity(lua: &Lua, verb: &str, name: &str, req: Req) -> mlua::Result<()> {
@@ -461,7 +461,7 @@ pub fn check_method_identity(lua: &Lua, class: &str, name: &str) -> mlua::Result
 }
 
 /// A global that wants a legacy capability (settings, PluginManager).
-/// rustudio's own Lua never calls either.
+/// lloyd's own Lua never calls either.
 pub fn check_global(lua: &Lua, name: &str) -> mlua::Result<()> {
     check_identity(lua, "call", name, Req { legacy: PLUGIN, sandbox: 0 })
 }
@@ -477,7 +477,7 @@ pub fn check_set_quality(lua: &Lua) -> mlua::Result<()> {
 /// Instance.new: a Player wants WritePlayer (`The current thread cannot
 /// create 'Player' (lacking capability WritePlayer)`).
 pub fn check_create(lua: &Lua, class: &str) -> mlua::Result<()> {
-    // Identity only: rustudio's Lua wraps Instance.new (assets_cloud
+    // Identity only: lloyd's Lua wraps Instance.new (assets_cloud
     // gates), so the nearest frame says nothing; no engine Lua makes Players.
     if class == "Player" {
         if let Some(cap) = (Req { legacy: WRITE_PLAYER, sandbox: 0 }).missing(current(lua)) {
@@ -560,7 +560,7 @@ pub fn index_hook(lua: &Lua, r: Ref, key: &str) -> mlua::Result<Option<Value>> {
             if check(lua, "connect", key, None, rule.read).is_ok() {
                 return Ok(None);
             }
-            // Studio's event exists even where rustudio has no behaviour:
+            // Studio's event exists even where lloyd has no behaviour:
             // a signal whose Connect / Wait refuse.
             match index(lua, r, key) {
                 Ok(v) => Ok(Some(v)),
@@ -877,7 +877,7 @@ mod tests {
         ] {
             assert!(has(&out, want), "missing {want:?} in {out:#?}");
         }
-        // GetDebugId exists in Studio; rustudio may not implement it, but
+        // GetDebugId exists in Studio; lloyd may not implement it, but
         // the capability itself must not be what fails.
         assert!(!out.iter().any(|t| t.contains("cannot call 'GetDebugId'")), "{out:#?}");
     }
@@ -926,13 +926,13 @@ mod tests {
 
     /// A module's name can't impersonate an engine chunk (#16): game
     /// scripts' chunk names come from instance names, so a ModuleScript
-    /// parented to nil and named `rustudio.x` (or another engine chunk name)
+    /// parented to nil and named `lloyd.x` (or another engine chunk name)
     /// must still run as the game script it is. Script-facing names stay
     /// Studio's: debug.info "s" and error positions show the bare name.
     #[test]
     fn detached_module_names_do_not_grant_engine_trust() {
         const NAMES: [&str; 9] = [
-            "rustudio.audit", "rustudio.prelude", "gui_input.audit",
+            "lloyd.audit", "lloyd.prelude", "gui_input.audit",
             "CoreGui.RobloxGui.CoreScripts/audit", "StudioTestService",
             "geometry_ops", "geometry_nav", "web_social_http", "stub-default",
         ];
@@ -995,8 +995,8 @@ mod tests {
                 .unwrap();
             assert_eq!(place, engine);
         }
-        assert!(!internal_chunk(crate::runtime::place_chunk_name("rustudio.x").as_bytes()));
-        assert!(internal_chunk(b"=rustudio.x"));
+        assert!(!internal_chunk(crate::runtime::place_chunk_name("lloyd.x").as_bytes()));
+        assert!(internal_chunk(b"=lloyd.x"));
     }
 
     /// A content id gives a game script Roblox content, not the person's
@@ -1004,7 +1004,7 @@ mod tests {
     /// reaches the script.
     #[test]
     fn content_ids_do_not_read_local_files() {
-        let dir = std::env::temp_dir().join(format!("rustudio-content-ids-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lloyd-content-ids-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let png = dir.join("private.png");
         image::RgbaImage::from_pixel(1, 1, image::Rgba([12, 34, 56, 255]))
@@ -1052,7 +1052,7 @@ mod tests {
         assert!(has(&out, "game got game"), "{out:#?}");
     }
 
-    /// rustudio's own Lua reaches restricted members on a script's behalf;
+    /// lloyd's own Lua reaches restricted members on a script's behalf;
     /// the same access from the script, or through a restricted C function
     /// it hands internal code to call, is refused.
     #[test]
@@ -1071,7 +1071,7 @@ mod tests {
                 r#"function secTestPeek(f) return (pcall(function() return f.DataCost end)) end
                    function secTestCall(fn, ...) return fn(...) end"#,
             )
-            .set_name("=rustudio.test")
+            .set_name("=lloyd.test")
             .exec()
             .unwrap();
         rt.run_script(s);

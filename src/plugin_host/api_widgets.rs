@@ -86,7 +86,7 @@ __rs_lua_methods.CreateDockWidgetPluginGuiAsync = create
 "#;
 
 pub fn install(lua: &Lua) -> mlua::Result<()> {
-    let read: mlua::Function = lua.load(DOCK_INFO).set_name("=rustudio.plugin_dockinfo").eval()?;
+    let read: mlua::Function = lua.load(DOCK_INFO).set_name("=lloyd.plugin_dockinfo").eval()?;
     lua.set_named_registry_value("rs_plugin_dockinfo", read)?;
     if lua.globals().get::<Value>("__rs_lua_methods")?.is_table() {
         let make = lua.create_function(|lua, args: MultiValue| {
@@ -100,7 +100,7 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
                 Err(e) => (false, Value::String(lua.create_string(lloyd_engine::runtime::error_message(&e))?)),
             })
         })?;
-        lua.load(CREATE_YIELDS).set_name("=rustudio.plugin_widgets").call::<()>(make)?;
+        lua.load(CREATE_YIELDS).set_name("=lloyd.plugin_widgets").call::<()>(make)?;
     }
     Ok(())
 }

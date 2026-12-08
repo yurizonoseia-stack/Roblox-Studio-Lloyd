@@ -653,7 +653,7 @@ pub(super) struct Down {
 }
 
 impl Walk<'_, '_> {
-    /// rustudio extension (not Studio): Roblox's chat input bar only takes
+    /// lloyd extension (not Studio): Roblox's chat input bar only takes
     /// clicks on its one-line TextBox, a thin strip inside the pill's
     /// padding. A press anywhere on the pill (ExperienceChat's InputGroup)
     /// focuses that TextBox here. The send button is drawn later, so its own

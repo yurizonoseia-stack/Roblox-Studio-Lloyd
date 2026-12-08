@@ -12,10 +12,10 @@ const MAX_ECHO_FRAMES: usize = RATE as usize * 2;
 fn audio_rms_path() -> Option<&'static std::ffi::OsString> {
     static ENABLED: OnceLock<bool> = OnceLock::new();
     static PATH: OnceLock<Option<std::ffi::OsString>> = OnceLock::new();
-    if !*ENABLED.get_or_init(|| std::env::var_os("RUSTUDIO_AUDIO_RMS").is_some()) {
+    if !*ENABLED.get_or_init(|| std::env::var_os("LLOYD_AUDIO_RMS").is_some()) {
         return None;
     }
-    PATH.get_or_init(|| std::env::var_os("RUSTUDIO_AUDIO_RMS")).as_ref()
+    PATH.get_or_init(|| std::env::var_os("LLOYD_AUDIO_RMS")).as_ref()
 }
 #[derive(Clone, Debug, PartialEq)]
 pub struct Effect {

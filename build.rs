@@ -180,7 +180,7 @@ fn engine_tables() {
     std::fs::write(out, code).unwrap();
 }
 
-/// RUSTUDIO_GIT_SHA: the commit being built (profiler captures carry it so
+/// LLOYD_GIT_SHA: the commit being built (profiler captures carry it so
 /// a capture says which build made it). Rebuilt when HEAD moves, not on
 /// every edit; no git (a source archive): unset.
 fn git_sha() {
@@ -193,7 +193,7 @@ fn git_sha() {
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
     };
     if let Some(sha) = git(&["rev-parse", "--short=10", "HEAD"]) {
-        println!("cargo:rustc-env=RUSTUDIO_GIT_SHA={sha}");
+        println!("cargo:rustc-env=LLOYD_GIT_SHA={sha}");
     }
     // (a worktree's HEAD and its branch ref live in the git dirs git names)
     if let Some(dir) = git(&["rev-parse", "--absolute-git-dir"]) {
@@ -207,10 +207,10 @@ fn git_sha() {
 }
 
 fn main() {
-    println!("cargo:rerun-if-changed=assets/icons/rustudio.ico");
+    println!("cargo:rerun-if-changed=assets/icons/lloyd.ico");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         winresource::WindowsResource::new()
-            .set_icon("assets/icons/rustudio.ico")
+            .set_icon("assets/icons/lloyd.ico")
             .compile()
             .expect("compile Windows application icon");
     }

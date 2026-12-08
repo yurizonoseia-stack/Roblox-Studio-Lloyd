@@ -2,14 +2,14 @@
 //! Studio does it (checked in an offline Studio: the client's PlayerScripts and the
 //! character after Play start, source lengths matched file by file).
 //!
-//! Nothing is copied into rustudio: the scripts are read at Play start from
-//! the Studio install (read only), found as `RUSTUDIO_STUDIO_DIR`, else an
+//! Nothing is copied into lloyd: the scripts are read at Play start from
+//! the Studio install (read only), found as `LLOYD_STUDIO_DIR`, else an
 //! up-to-date Studio on this machine (Vinegar's newest version folder: it
 //! updates itself, so its scripts are the ones Studio runs today), else the
-//! folder the default content link (`~/.local/share/rustudio/content`) points
-//! into, else the copy rustudio downloaded from Roblox's CDN
-//! (`~/.local/share/rustudio/studio`, see studio_content.rs), else
-//! `~/.local/share/rustudio/studio`.
+//! folder the default content link (`~/.local/share/lloyd/content`) points
+//! into, else the copy lloyd downloaded from Roblox's CDN
+//! (`~/.local/share/lloyd/studio`, see studio_content.rs), else
+//! `~/.local/share/lloyd/studio`.
 //!
 //! Which player scripts a place gets is `Workspace.PlayerScriptsUseInput-
 //! ActionSystem` (Enum.RolloutState Default / Disabled / Enabled), read as
@@ -67,7 +67,7 @@ use crate::rig::RigType;
 /// The Studio install the default scripts are read from.
 pub fn studio_dir() -> Option<PathBuf> {
     let has = |p: &Path| p.join("ExtraContent/scripts/PlayerScripts").is_dir();
-    if let Ok(p) = std::env::var("RUSTUDIO_STUDIO_DIR") {
+    if let Ok(p) = std::env::var("LLOYD_STUDIO_DIR") {
         let p = PathBuf::from(p);
         return has(&p).then_some(p);
     }
@@ -96,7 +96,7 @@ pub fn studio_dir() -> Option<PathBuf> {
     if let Some(d) = crate::paths::installed_studio() {
         return Some(d);
     }
-    // Studio's content downloaded by rustudio itself (studio_content.rs).
+    // Studio's content downloaded by lloyd itself (studio_content.rs).
     if let Some(d) = crate::studio_content::installed() {
         if has(&d) {
             return Some(d);

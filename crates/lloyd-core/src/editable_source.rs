@@ -12,11 +12,11 @@ use rbx_dom_weak::types::Ref;
 use crate::texture::Rgba;
 use crate::vertex::Vertex;
 
-pub const IMG_PREFIX: &str = "rbxtemp://rustudio/editable/img/";
+pub const IMG_PREFIX: &str = "rbxtemp://lloyd/editable/img/";
 
 /// What the runtime keeps for EditableImages and EditableMeshes.
 pub trait EditableSource: Sync {
-    /// `rbxtemp://rustudio/editable/img/<n>@<gen>` for an EditableImage (or
+    /// `rbxtemp://lloyd/editable/img/<n>@<gen>` for an EditableImage (or
     /// the mesh form); `user` is the instance and property showing it.
     fn content_uri(&self, obj: Ref, user: Option<(Ref, &str)>) -> Option<String>;
     /// An editable image id's pixels and current generation.
@@ -54,7 +54,7 @@ pub fn live_build(id: &str) -> Option<(Vec<Vertex>, Vec3)> {
     source()?.live_build(id)
 }
 
-/// For a texture cache: `rbxtemp://rustudio/editable/img/<n>@<gen>` → the
+/// For a texture cache: `rbxtemp://lloyd/editable/img/<n>@<gen>` → the
 /// key without the generation and the generation.
 pub fn image_key(id: &str) -> Option<(&str, u64)> {
     let rest = id.strip_prefix(IMG_PREFIX)?;

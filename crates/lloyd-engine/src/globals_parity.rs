@@ -3,11 +3,11 @@
 //!
 //! * A script's environment holds exactly `_G`, `shared` and `script`; its
 //!   metatable is locked ("The metatable is locked") and reads through to a
-//!   public table: the host globals minus rustudio's own helpers
+//!   public table: the host globals minus lloyd's own helpers
 //!   (`__rs_*`, `__ac_*`, …), which stay in the real globals where the
 //!   prelude, library.luau and the domains find them.
 //! * `_G` is its own per-VM table (not the environment), `shared` another.
-//! * Engine Lua (chunks named `=rustudio.*`) reads as C functions to
+//! * Engine Lua (chunks named `=lloyd.*`) reads as C functions to
 //!   scripts: the vendored Luau's `luaG_isengine` (debug.info, tracebacks,
 //!   getfenv/setfenv, error positions). Threads keep the host globals (mlua's
 //!   `Lua::globals` reads the running thread's), so getfenv never hands those
@@ -26,7 +26,7 @@ pub const VERSION: &str = "0.744.0.7441077";
 pub const LOCKED: &str = "The metatable is locked";
 
 unsafe extern "C-unwind" {
-    // vendor/luau0-src lapi.cpp (rustudio patch)
+    // vendor/luau0-src lapi.cpp (lloyd patch)
     fn lua_setcfunctionname(l: *mut ffi::lua_State, idx: c_int, name: *const c_char);
 }
 
@@ -57,7 +57,7 @@ pub fn init_vm(lua: &Lua) {
     }
 }
 
-/// Globals that are rustudio's and absent in Studio (Studio probes
+/// Globals that are lloyd's and absent in Studio (Studio probes
 /// "Internal globals visible to game scripts" and the inventory rows Studio
 /// reads as nil). `_G` and `shared` live in each script environment itself.
 pub fn hidden(name: &str) -> bool {
@@ -80,7 +80,7 @@ thread_local! {
     pub static TEST_INTERNALS: std::cell::Cell<bool> = const { std::cell::Cell::new(cfg!(test)) };
 }
 
-/// Shows (or hides) rustudio's `__…` internals to scripts in this thread's
+/// Shows (or hides) lloyd's `__…` internals to scripts in this thread's
 /// VMs. Studio's plugin and animation tests drive internals from scripts and
 /// call this; nothing in the shipped binary does.
 #[doc(hidden)]
@@ -208,7 +208,7 @@ unsafe extern "C-unwind" fn caller_script(l: *mut ffi::lua_State) -> c_int {
             let lua_fn = !ar.what.is_null()
                 && CStr::from_ptr(ar.what).to_bytes() != b"C"
                 && !ar.source.is_null()
-                && !CStr::from_ptr(ar.source).to_bytes().starts_with(b"=rustudio.");
+                && !CStr::from_ptr(ar.source).to_bytes().starts_with(b"=lloyd.");
             if lua_fn {
                 ffi::lua_getfenv(l, -1);
                 if ffi::lua_istable(l, -1) != 0 {
@@ -267,7 +267,7 @@ pub fn install(lua: &Lua, public: &Table) -> mlua::Result<()> {
     lua.set_named_registry_value("rs_env_mt", env_mt)?;
 
     // Names set on the host globals after a sync still resolve (unless
-    // they're rustudio's).
+    // they're lloyd's).
     let host = g.clone();
     let fallback = lua.create_function(move |_, (_t, k): (Value, Value)| {
         if let Value::String(s) = &k {
@@ -356,7 +356,7 @@ pub fn install(lua: &Lua, public: &Table) -> mlua::Result<()> {
             })
         })?,
     )?;
-    // (No Unicode tables in rustudio: text passes through unchanged.)
+    // (No Unicode tables in lloyd: text passes through unchanged.)
     utf8.raw_set("nfcnormalize", lua.create_function(|_, s: mlua::LuaString| Ok(s))?)?;
     utf8.raw_set("nfdnormalize", lua.create_function(|_, s: mlua::LuaString| Ok(s))?)?;
 

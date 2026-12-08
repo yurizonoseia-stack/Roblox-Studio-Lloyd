@@ -232,7 +232,7 @@ fn script_documents_follow_the_editor() {
 #[test]
 fn prompts_answer_plugin_dialogs() {
     temp_data();
-    let dir = std::env::temp_dir().join(format!("rustudio-prompt-test-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("lloyd-prompt-test-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&dir);
     let txt = dir.join("hello.txt");
     std::fs::write(&txt, b"hi there").unwrap();
@@ -314,7 +314,7 @@ pub(super) fn fbxanim_case_matches(studio: &str, got: &[String], label: &str) ->
             g == w
         };
         if !ok {
-            return Err(format!("{label}:\n  rustudio {g}\n  studio   {w}"));
+            return Err(format!("{label}:\n  lloyd {g}\n  studio   {w}"));
         }
     }
     Ok(())
@@ -327,7 +327,7 @@ pub(super) fn fbxanim_case_matches(studio: &str, got: &[String], label: &str) ->
 fn import_fbx_animation_matches_studio() {
     temp_data();
     let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("checks/plugins/services/fixtures/fbxanim");
-    let dir = std::env::temp_dir().join(format!("rustudio-fbxanim-test-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("lloyd-fbxanim-test-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&dir);
     let txt = dir.join("notes.txt");
     std::fs::write(&txt, b"not a model\n").unwrap();
@@ -524,7 +524,7 @@ fn editor_removal_fires_descendant_removing_in_place() {
     .unwrap();
     frames(&mut h, &mut doc, 2);
     assert!(has(&lines(&mut h), "ready"));
-    doc.remove(&[f]); // the person deletes it (Immediate signals: rustudio's start-up place)
+    doc.remove(&[f]); // the person deletes it (Immediate signals: lloyd's start-up place)
     frames(&mut h, &mut doc, 2);
     let out = lines(&mut h);
     assert!(has(&out, "removing EdFolder Workspace"), "{out:#?}");

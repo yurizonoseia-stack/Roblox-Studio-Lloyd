@@ -1,8 +1,8 @@
 //! ของ Lloyd own options (File > Studio Settings > "lloyd" page): the
-//! behaviours that were only reachable through `RUSTUDIO_*` environment
+//! behaviours that were only reachable through `LLOYD_*` environment
 //! variables. Roblox Studio's settings stay in src/studio_settings.rs; these
 //! are ของ Lloyd additions and live in their own file,
-//! `$XDG_CONFIG_HOME/rustudio/rustudio-settings.json` (only values that differ
+//! `$XDG_CONFIG_HOME/lloyd/lloyd-settings.json` (only values that differ
 //! from the defaults; real Studio never reads it).
 //!
 //! Every option is read through one function below: the environment variable
@@ -11,10 +11,10 @@
 //!
 //! The saved file is loaded only by `init(true)`, which main calls for runs a
 //! person drives (`layout_store::enabled`). Test, harness, bench, headless and
-//! tool runs never call it with true, and `RUSTUDIO_DETERMINISTIC` refuses it
+//! tool runs never call it with true, and `LLOYD_DETERMINISTIC` refuses it
 //! outright, so a choice made in the dialog can't change what a test measures.
-//! `RUSTUDIO_SETTINGS_FILE=<file>` picks the file for any other run (the UI
-//! checks use it), still not under `RUSTUDIO_DETERMINISTIC`.
+//! `LLOYD_SETTINGS_FILE=<file>` picks the file for any other run (the UI
+//! checks use it), still not under `LLOYD_DETERMINISTIC`.
 //!
 //! Options a Play session keeps (solver, spin guard, client link, live data) are
 //! latched at Play start (`latch_for_play`), so a change applies at the next
@@ -27,7 +27,7 @@ use std::time::Instant;
 
 use serde_json::Value;
 
-/// Which solver steps the bodies (`RUSTUDIO_SOLVER`, read once per process).
+/// Which solver steps the bodies (`LLOYD_SOLVER`, read once per process).
 /// Unset or empty = `studio` (the default since the solver landed on master);
 /// `rapier` = the old physics, unchanged.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -79,19 +79,19 @@ pub struct Opt {
 
 pub const SOLVERS: &[(&str, &str)] = &[("studio", "Studio solver (default)"), ("rapier", "Legacy (rapier)")];
 
-/// Implementation choice for a tool that exists both natively in rustudio and
+/// Implementation choice for a tool that exists both natively in lloyd and
 /// as a Roblox Studio built-in plugin.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ToolImpl {
     #[default]
-    Rustudio,
+    Lloyd Studio,
     Roblox,
 }
 
 impl ToolImpl {
     pub fn id(self) -> &'static str {
         match self {
-            ToolImpl::Rustudio => "lloyd",
+            ToolImpl::Lloyd Studio => "lloyd",
             ToolImpl::Roblox => "roblox",
         }
     }
@@ -134,12 +134,12 @@ impl BuiltinTool {
 
     pub fn env(self) -> &'static str {
         match self {
-            BuiltinTool::Toolbox => "RUSTUDIO_BUILTIN_TOOLBOX",
-            BuiltinTool::TerrainEditor => "RUSTUDIO_BUILTIN_TERRAIN_EDITOR",
-            BuiltinTool::Draggers => "RUSTUDIO_BUILTIN_DRAGGERS",
-            BuiltinTool::ViewSelector => "RUSTUDIO_BUILTIN_VIEW_SELECTOR",
-            BuiltinTool::RigBuilder => "RUSTUDIO_BUILTIN_RIG_BUILDER",
-            BuiltinTool::MaterialPicker => "RUSTUDIO_BUILTIN_MATERIAL_PICKER",
+            BuiltinTool::Toolbox => "LLOYD_BUILTIN_TOOLBOX",
+            BuiltinTool::TerrainEditor => "LLOYD_BUILTIN_TERRAIN_EDITOR",
+            BuiltinTool::Draggers => "LLOYD_BUILTIN_DRAGGERS",
+            BuiltinTool::ViewSelector => "LLOYD_BUILTIN_VIEW_SELECTOR",
+            BuiltinTool::RigBuilder => "LLOYD_BUILTIN_RIG_BUILDER",
+            BuiltinTool::MaterialPicker => "LLOYD_BUILTIN_MATERIAL_PICKER",
         }
     }
 
@@ -252,7 +252,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Performance",
         label: "Graphics API",
         desc: "Native graphics backend used on startup (restart required). Automatic uses Vulkan with automatic OpenGL ES 3 fallback; choose Vulkan or OpenGL ES 3 to force a specific native backend.",
-        env: "RUSTUDIO_GRAPHICS_API",
+        env: "LLOYD_GRAPHICS_API",
         kind: OptKind::Choice(&[
             ("auto", "Automatic (Native)"),
             ("vulkan", "Vulkan (Restart required)"),
@@ -264,7 +264,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Performance",
         label: "Graphics quality",
         desc: "Automatic adjusts the viewport quality level using recent frame times. Low, Medium, and High select quality presets; Custom uses the individual settings below.",
-        env: "RUSTUDIO_PERF_QUALITY",
+        env: "LLOYD_PERF_QUALITY",
         kind: OptKind::Choice(&[
             ("automatic", "Automatic"),
             ("low", "Low"),
@@ -278,7 +278,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Performance",
         label: "3D resolution",
         desc: "Scales the 3D viewport render resolution while keeping UI and editor text at native display resolution. Does not change the physical Android display resolution.",
-        env: "RUSTUDIO_PERF_RESOLUTION",
+        env: "LLOYD_PERF_RESOLUTION",
         kind: OptKind::Choice(&[
             ("100", "100% (Native)"),
             ("90", "90%"),
@@ -290,17 +290,17 @@ pub const OPTS: &[Opt] = &[
             ("25", "25%"),
         ]),
     },
-    Opt { key: "detail", cat: "Performance", label: "Shading detail", desc: "Medium drops sky reflections and extra lighting work; Low also drops material maps, the light grid, local lights and multisample anti-aliasing (as Studio's lower quality levels do), keeping sun, shadow and ambient.", env: "RUSTUDIO_PERF_DETAIL", kind: OptKind::Choice(&[("high", "High"), ("medium", "Medium"), ("low", "Low")]) },
-    Opt { key: "ssao", cat: "Performance", label: "Ambient occlusion", desc: "Darkens creases and corners. Off skips the screen-space pass.", env: "RUSTUDIO_PERF_SSAO", kind: OptKind::Choice(&[("on", "On"), ("off", "Off")]) },
-    Opt { key: "shadows", cat: "Performance", label: "Shadow quality", desc: "Reduced draws smaller sun shadow tiles. Off also disables local light shadows.", env: "RUSTUDIO_PERF_SHADOWS", kind: OptKind::Choice(&[("full", "Full"), ("reduced", "Reduced"), ("off", "Off")]) },
-    Opt { key: "grass", cat: "Performance", label: "Grass detail", desc: "Reduced grows fewer blades over a shorter distance.", env: "RUSTUDIO_PERF_GRASS", kind: OptKind::Choice(&[("full", "Full"), ("reduced", "Reduced"), ("off", "Off")]) },
-    Opt { key: "bloom", cat: "Performance", label: "Glow effects", desc: "Controls the bloom glow around bright surfaces.", env: "RUSTUDIO_PERF_BLOOM", kind: OptKind::Choice(&[("on", "On"), ("off", "Off")]) },
+    Opt { key: "detail", cat: "Performance", label: "Shading detail", desc: "Medium drops sky reflections and extra lighting work; Low also drops material maps, the light grid, local lights and multisample anti-aliasing (as Studio's lower quality levels do), keeping sun, shadow and ambient.", env: "LLOYD_PERF_DETAIL", kind: OptKind::Choice(&[("high", "High"), ("medium", "Medium"), ("low", "Low")]) },
+    Opt { key: "ssao", cat: "Performance", label: "Ambient occlusion", desc: "Darkens creases and corners. Off skips the screen-space pass.", env: "LLOYD_PERF_SSAO", kind: OptKind::Choice(&[("on", "On"), ("off", "Off")]) },
+    Opt { key: "shadows", cat: "Performance", label: "Shadow quality", desc: "Reduced draws smaller sun shadow tiles. Off also disables local light shadows.", env: "LLOYD_PERF_SHADOWS", kind: OptKind::Choice(&[("full", "Full"), ("reduced", "Reduced"), ("off", "Off")]) },
+    Opt { key: "grass", cat: "Performance", label: "Grass detail", desc: "Reduced grows fewer blades over a shorter distance.", env: "LLOYD_PERF_GRASS", kind: OptKind::Choice(&[("full", "Full"), ("reduced", "Reduced"), ("off", "Off")]) },
+    Opt { key: "bloom", cat: "Performance", label: "Glow effects", desc: "Controls the bloom glow around bright surfaces.", env: "LLOYD_PERF_BLOOM", kind: OptKind::Choice(&[("on", "On"), ("off", "Off")]) },
     Opt {
         key: "view_distance",
         cat: "Performance",
         label: "View distance",
         desc: "Maximum 3D draw distance in studs. Auto follows the active quality level; Unlimited disables distance culling.",
-        env: "RUSTUDIO_PERF_VIEW_DISTANCE",
+        env: "LLOYD_PERF_VIEW_DISTANCE",
         kind: OptKind::Choice(&[
             ("auto", "Auto"),
             ("500", "500 studs"),
@@ -315,7 +315,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Performance",
         label: "Anti-aliasing",
         desc: "Multisample anti-aliasing for the 3D viewport. Auto follows the shading detail setting; Off disables MSAA.",
-        env: "RUSTUDIO_PERF_AA",
+        env: "LLOYD_PERF_AA",
         kind: OptKind::Choice(&[
             ("auto", "Auto"),
             ("off", "Off"),
@@ -328,7 +328,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Performance",
         label: "Texture quality",
         desc: "Controls texture mip detail and GPU texture memory usage for 3D materials and decals.",
-        env: "RUSTUDIO_PERF_TEXTURE_QUALITY",
+        env: "LLOYD_PERF_TEXTURE_QUALITY",
         kind: OptKind::Choice(&[
             ("high", "High"),
             ("medium", "Medium"),
@@ -340,19 +340,19 @@ pub const OPTS: &[Opt] = &[
         cat: "Performance",
         label: "Performance overlay",
         desc: "Shows a compact FPS, frame-time, 3D resolution scale, GPU info, and memory HUD in the top-left of the viewport.",
-        env: "RUSTUDIO_PERF_OVERLAY",
+        env: "LLOYD_PERF_OVERLAY",
         kind: OptKind::Bool,
     },
-    Opt { key: "fps", cat: "Performance", label: "Editor frame limit", desc: "Limits scheduled editor and playtest redraws. Input and window changes can redraw immediately.", env: "RUSTUDIO_PERF_FPS", kind: OptKind::Choice(FPS_PRESETS) },
-    Opt { key: "present", cat: "Performance", label: "Presentation", desc: "Uncapped (Max FPS) disables vsync wait (Immediate / Mailbox when supported, safe FIFO fallback) to push every possible frame. Low latency shows each finished frame at the next screen refresh without waiting for one, like Studio, and paces redraws to the frame limit. Wait for vsync blocks each frame on the refresh. Applies after a restart.", env: "RUSTUDIO_PERF_PRESENT", kind: OptKind::Choice(&[("novsync", "Uncapped (Max FPS)"), ("mailbox", "Low latency"), ("fifo", "Wait for vsync")]) },
-    Opt { key: "idle", cat: "Performance", label: "Idle grass animation", desc: "Pauses grass animation redraws while the editor is idle.", env: "RUSTUDIO_PERF_IDLE", kind: OptKind::Choice(&[("animate", "Animate"), ("pause", "Pause when idle")]) },
-    Opt { key: "background", cat: "Performance", label: "Hidden window", desc: "Keeps a running playtest and Team Create going while the window is on another workspace or minimized, without drawing (as Studio does behind other windows). Pause freezes them until the window shows again.", env: "RUSTUDIO_PERF_BACKGROUND", kind: OptKind::Choice(&[("run", "Keep running"), ("pause", "Pause")]) },
+    Opt { key: "fps", cat: "Performance", label: "Editor frame limit", desc: "Limits scheduled editor and playtest redraws. Input and window changes can redraw immediately.", env: "LLOYD_PERF_FPS", kind: OptKind::Choice(FPS_PRESETS) },
+    Opt { key: "present", cat: "Performance", label: "Presentation", desc: "Uncapped (Max FPS) disables vsync wait (Immediate / Mailbox when supported, safe FIFO fallback) to push every possible frame. Low latency shows each finished frame at the next screen refresh without waiting for one, like Studio, and paces redraws to the frame limit. Wait for vsync blocks each frame on the refresh. Applies after a restart.", env: "LLOYD_PERF_PRESENT", kind: OptKind::Choice(&[("novsync", "Uncapped (Max FPS)"), ("mailbox", "Low latency"), ("fifo", "Wait for vsync")]) },
+    Opt { key: "idle", cat: "Performance", label: "Idle grass animation", desc: "Pauses grass animation redraws while the editor is idle.", env: "LLOYD_PERF_IDLE", kind: OptKind::Choice(&[("animate", "Animate"), ("pause", "Pause when idle")]) },
+    Opt { key: "background", cat: "Performance", label: "Hidden window", desc: "Keeps a running playtest and Team Create going while the window is on another workspace or minimized, without drawing (as Studio does behind other windows). Pause freezes them until the window shows again.", env: "LLOYD_PERF_BACKGROUND", kind: OptKind::Choice(&[("run", "Keep running"), ("pause", "Pause")]) },
     Opt {
         key: "mobile_floating_windows",
         cat: "Interface",
         label: "Floating tool windows",
         desc: "Opens Explorer, Properties, Toolbox, and other panels as draggable floating windows over the viewport instead of docked sidebars. On by default on Android.",
-        env: "RUSTUDIO_FLOATING_WINDOWS",
+        env: "LLOYD_FLOATING_WINDOWS",
         kind: OptKind::Bool,
     },
     Opt {
@@ -360,7 +360,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Interface",
         label: "On-screen movement joystick",
         desc: "Shows a touch thumbstick in the viewport for camera and character movement. On by default on Android.",
-        env: "RUSTUDIO_EDITOR_JOYSTICK",
+        env: "LLOYD_EDITOR_JOYSTICK",
         kind: OptKind::Bool,
     },
     Opt {
@@ -368,7 +368,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Interface",
         label: "Viewport orientation cube",
         desc: "Shows the 3D orientation cube (View Selector) in the top-right corner of the viewport.",
-        env: "RUSTUDIO_VIEW_SELECTOR",
+        env: "LLOYD_VIEW_SELECTOR",
         kind: OptKind::Bool,
     },
     Opt {
@@ -376,7 +376,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Interface",
         label: "Editor UI size",
         desc: "Scales menus, ribbon, and tool panels (50%–200%). Auto picks a size for your screen DPI.",
-        env: "RUSTUDIO_UI_SCALE",
+        env: "LLOYD_UI_SCALE",
         kind: OptKind::Choice(&[
             ("auto", "Auto"),
             ("50", "50%"),
@@ -398,7 +398,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Interface",
         label: "Virtual mouse pointer",
         desc: "Shows a draggable on-screen touchpad with LMB/RMB/MMB buttons and a virtual mouse cursor.",
-        env: "RUSTUDIO_VIRTUAL_MOUSE",
+        env: "LLOYD_VIRTUAL_MOUSE",
         kind: OptKind::Bool,
     },
     Opt {
@@ -406,7 +406,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Interface",
         label: "Virtual mouse sensitivity",
         desc: "Pointer movement speed multiplier for the on-screen virtual touchpad.",
-        env: "RUSTUDIO_VIRTUAL_MOUSE_SENSITIVITY",
+        env: "LLOYD_VIRTUAL_MOUSE_SENSITIVITY",
         kind: OptKind::Choice(&[
             ("0.5x", "0.5x"),
             ("0.75x", "0.75x"),
@@ -421,7 +421,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Interface",
         label: "Auto-hide virtual mouse",
         desc: "Automatically hides the on-screen virtual touchpad while a physical mouse or the soft keyboard is active.",
-        env: "RUSTUDIO_VIRTUAL_MOUSE_AUTO_HIDE",
+        env: "LLOYD_VIRTUAL_MOUSE_AUTO_HIDE",
         kind: OptKind::Bool,
     },
     Opt {
@@ -429,7 +429,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Interface",
         label: "Virtual mouse tap to click",
         desc: "Single-finger tap on the virtual touchpad emits a left click.",
-        env: "RUSTUDIO_VIRTUAL_MOUSE_TAP_CLICK",
+        env: "LLOYD_VIRTUAL_MOUSE_TAP_CLICK",
         kind: OptKind::Bool,
     },
     Opt {
@@ -437,7 +437,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Interface",
         label: "Virtual mouse double-tap drag",
         desc: "Tap, then tap and hold on the virtual touchpad to drag with the left mouse button held.",
-        env: "RUSTUDIO_VIRTUAL_MOUSE_DOUBLE_TAP_DRAG",
+        env: "LLOYD_VIRTUAL_MOUSE_DOUBLE_TAP_DRAG",
         kind: OptKind::Bool,
     },
     Opt {
@@ -445,7 +445,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Interface",
         label: "Virtual mouse two-finger right-click",
         desc: "Quickly tap the virtual touchpad with two fingers to emit a right click.",
-        env: "RUSTUDIO_VIRTUAL_MOUSE_TWO_FINGER_RMB",
+        env: "LLOYD_VIRTUAL_MOUSE_TWO_FINGER_RMB",
         kind: OptKind::Bool,
     },
     Opt {
@@ -453,7 +453,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Interface",
         label: "Virtual mouse natural scrolling",
         desc: "Reverses two-finger scroll direction on the virtual touchpad.",
-        env: "RUSTUDIO_VIRTUAL_MOUSE_NATURAL_SCROLL",
+        env: "LLOYD_VIRTUAL_MOUSE_NATURAL_SCROLL",
         kind: OptKind::Bool,
     },
     Opt {
@@ -461,7 +461,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Interface",
         label: "Virtual mouse scroll speed",
         desc: "Two-finger scroll speed multiplier for the on-screen virtual touchpad.",
-        env: "RUSTUDIO_VIRTUAL_MOUSE_SCROLL_SPEED",
+        env: "LLOYD_VIRTUAL_MOUSE_SCROLL_SPEED",
         kind: OptKind::Choice(&[
             ("0.5x", "0.5x"),
             ("0.75x", "0.75x"),
@@ -475,7 +475,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Interface",
         label: "Virtual mouse opacity",
         desc: "Transparency of the on-screen virtual touchpad overlay (25%–100%, default 90%).",
-        env: "RUSTUDIO_VIRTUAL_MOUSE_OPACITY",
+        env: "LLOYD_VIRTUAL_MOUSE_OPACITY",
         kind: OptKind::IntRange { min: 25, max: 100, suffix: "%" },
     },
     Opt {
@@ -491,7 +491,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Interface",
         label: "Display cutout mode",
         desc: "Controls how the app frames around Android punch-hole cameras and notches.",
-        env: "RUSTUDIO_DISPLAY_CUTOUT_MODE",
+        env: "LLOYD_DISPLAY_CUTOUT_MODE",
         kind: OptKind::Choice(&[
             ("safe_pad", "Extend & pad UI (Recommended)"),
             ("avoid", "Avoid cutout (letterbox)"),
@@ -503,7 +503,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Interface",
         label: "Discord Rich Presence",
         desc: "Show your active Lloyd project on Discord (LloydAndroid - Place Name).",
-        env: "RUSTUDIO_DISCORD_RPC",
+        env: "LLOYD_DISCORD_RPC",
         kind: OptKind::Bool,
     },
     Opt {
@@ -511,7 +511,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Physics",
         label: "Physics solver",
         desc: "Studio solver matches Roblox; Legacy (rapier) is the old physics, for places the Studio solver doesn't cover yet. Takes effect at the next Play.",
-        env: "RUSTUDIO_SOLVER",
+        env: "LLOYD_SOLVER",
         kind: OptKind::Choice(SOLVERS),
     },
     Opt {
@@ -519,7 +519,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Physics",
         label: "Spin guard",
         desc: "Stops thin fast-spinning parts gaining speed without limit; off gives Studio's exact rotation step. Studio solver only. Next Play.",
-        env: "RUSTUDIO_SOLVER_GYRO_GUARD",
+        env: "LLOYD_SOLVER_GYRO_GUARD",
         kind: OptKind::Bool,
     },
     Opt {
@@ -527,7 +527,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Physics",
         label: "Client loose parts react to the character",
         desc: "Parts simulated on the client get pushed by your character during Play. Next Play.",
-        env: "RUSTUDIO_NO_CLIENT_LINK",
+        env: "LLOYD_NO_CLIENT_LINK",
         kind: OptKind::Bool,
     },
     Opt {
@@ -535,7 +535,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Assets",
         label: "Classic death sound",
         desc: "Downloads the classic \"oof\" once from Roblox's CDN and plays it for the death sound; off plays Studio's replacement.",
-        env: "RUSTUDIO_NO_STUDIO_FETCH",
+        env: "LLOYD_NO_STUDIO_FETCH",
         kind: OptKind::Bool,
     },
     Opt {
@@ -543,7 +543,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Assets",
         label: "Local asset folder",
         desc: "A folder of <id> or <id>.<ext> files, used only when Roblox's copy of an asset can't be fetched. Empty = off.",
-        env: "RUSTUDIO_LOCAL_ASSETS",
+        env: "LLOYD_LOCAL_ASSETS",
         kind: OptKind::Path,
     },
     Opt {
@@ -551,7 +551,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Data",
         label: "Use live DataStores",
         desc: "Off: in a published place, saves made while playing stay in memory and are thrown away when Play stops. On: Play reads and writes the place's real DataStores, MemoryStores and Messaging, like Studio with API access enabled. Next Play.",
-        env: "RUSTUDIO_LIVE_DATA",
+        env: "LLOYD_LIVE_DATA",
         kind: OptKind::Bool,
     },
     Opt {
@@ -559,7 +559,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Play",
         label: "Roblox's CoreScripts",
         desc: "Play runs Roblox's own CoreScripts and CorePackages from Studio's data model patch (in-game chat, top bar, player list and escape menu) when installed, falling back to ของ Lloyd built-in UI when absent or turned off. Next Play.",
-        env: "RUSTUDIO_CORE_SCRIPTS",
+        env: "LLOYD_CORE_SCRIPTS",
         kind: OptKind::Bool,
     },
     Opt {
@@ -567,7 +567,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Plugins",
         label: "Roblox's built-in plugins (experimental)",
         desc: "Loads Roblox Studio's own built-in plugins from Studio's BuiltInPlugins folder in Edit mode when installed. Off by default. Applies when opening a place or restarting.",
-        env: "RUSTUDIO_BUILTIN_PLUGINS",
+        env: "LLOYD_BUILTIN_PLUGINS",
         kind: OptKind::Bool,
     },
     Opt {
@@ -575,7 +575,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Plugins",
         label: "Toolbox",
         desc: "Use ระบบของ Lloyd Toolbox or Roblox's built-in Toolbox plugin. Applies when opening a place or restarting.",
-        env: "RUSTUDIO_BUILTIN_TOOLBOX",
+        env: "LLOYD_BUILTIN_TOOLBOX",
         kind: OptKind::Choice(TOOL_IMPLS),
     },
     Opt {
@@ -583,7 +583,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Plugins",
         label: "Terrain Editor",
         desc: "Use ระบบของ Lloyd Terrain Editor or Roblox's built-in TerrainEditor plugin. Applies when opening a place or restarting.",
-        env: "RUSTUDIO_BUILTIN_TERRAIN_EDITOR",
+        env: "LLOYD_BUILTIN_TERRAIN_EDITOR",
         kind: OptKind::Choice(TOOL_IMPLS),
     },
     Opt {
@@ -591,7 +591,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Plugins",
         label: "Select / Move / Scale / Rotate",
         desc: "Use ระบบของ Lloyd viewport tools or Roblox's built-in Select, Move, Scale and Rotate dragger plugins. Applies when opening a place or restarting.",
-        env: "RUSTUDIO_BUILTIN_DRAGGERS",
+        env: "LLOYD_BUILTIN_DRAGGERS",
         kind: OptKind::Choice(TOOL_IMPLS),
     },
     Opt {
@@ -599,7 +599,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Plugins",
         label: "View cube",
         desc: "Use ระบบของ Lloyd viewport orientation cube or Roblox's built-in ViewSelector plugin. Applies when opening a place or restarting.",
-        env: "RUSTUDIO_BUILTIN_VIEW_SELECTOR",
+        env: "LLOYD_BUILTIN_VIEW_SELECTOR",
         kind: OptKind::Choice(TOOL_IMPLS),
     },
     Opt {
@@ -607,7 +607,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Plugins",
         label: "Character / Rig Builder",
         desc: "Use ระบบของ Lloyd Character builder or Roblox's built-in RigGenerator plugin. Applies when opening a place or restarting.",
-        env: "RUSTUDIO_BUILTIN_RIG_BUILDER",
+        env: "LLOYD_BUILTIN_RIG_BUILDER",
         kind: OptKind::Choice(TOOL_IMPLS),
     },
     Opt {
@@ -615,7 +615,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Plugins",
         label: "Material Picker",
         desc: "Use ระบบของ Lloyd Material picker or Roblox's built-in MaterialPicker plugin. Applies when opening a place or restarting.",
-        env: "RUSTUDIO_BUILTIN_MATERIAL_PICKER",
+        env: "LLOYD_BUILTIN_MATERIAL_PICKER",
         kind: OptKind::Choice(TOOL_IMPLS),
     },
     Opt {
@@ -623,7 +623,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Projects",
         label: "Let project files reach outside their repository",
         desc: "Off: a project file's $path, symlinks and write-back stay inside the git repository the project file is in (its folder when it isn't in one), so a downloaded project can't read or overwrite other files on your computer. On: any path the project names is used, as in Rojo. Applies the next time a project opens.",
-        env: "RUSTUDIO_PROJECT_ANY_PATH",
+        env: "LLOYD_PROJECT_ANY_PATH",
         kind: OptKind::Bool,
     },
     Opt {
@@ -631,7 +631,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Auto-Save",
         label: "Auto-Save enabled",
         desc: "Automatically saves per-place crash-recovery snapshots for dirty Roblox Cloud and local places in the background.",
-        env: "RUSTUDIO_AUTOSAVE",
+        env: "LLOYD_AUTOSAVE",
         kind: OptKind::Bool,
     },
     Opt {
@@ -639,21 +639,21 @@ pub const OPTS: &[Opt] = &[
         cat: "Auto-Save",
         label: "Auto-Save interval",
         desc: "Seconds between background auto-save snapshots (3–300s, default 5s).",
-        env: "RUSTUDIO_AUTOSAVE_INTERVAL",
+        env: "LLOYD_AUTOSAVE_INTERVAL",
         kind: OptKind::IntRange { min: 3, max: 300, suffix: "s" },
     },
     Opt {
         key: "update_check",
         cat: "Updates",
         label: "Check for updates on start",
-        desc: "Looks for a newer rustudio release on GitHub when rustudio starts. Takes effect at the next start.",
-        env: "RUSTUDIO_NO_UPDATE_CHECK",
+        desc: "Looks for a newer lloyd release on GitHub when lloyd starts. Takes effect at the next start.",
+        env: "LLOYD_NO_UPDATE_CHECK",
         kind: OptKind::Bool,
     },
 ];
 
 pub fn opt(key: &str) -> &'static Opt {
-    OPTS.iter().find(|o| o.key == key).expect("rustudio option")
+    OPTS.iter().find(|o| o.key == key).expect("lloyd option")
 }
 
 // ------------------------------------------------------------------ store
@@ -671,8 +671,8 @@ fn default_file() -> PathBuf {
 }
 
 /// Which file a run reads, if any: `persist` (a run a person drives) gives
-/// the user's file, `RUSTUDIO_SETTINGS_FILE` an explicit one; never under
-/// `RUSTUDIO_DETERMINISTIC`.
+/// the user's file, `LLOYD_SETTINGS_FILE` an explicit one; never under
+/// `LLOYD_DETERMINISTIC`.
 fn file_for(persist: bool, deterministic: bool, explicit: Option<PathBuf>) -> Option<PathBuf> {
     if deterministic {
         return None;
@@ -684,8 +684,8 @@ fn file_for(persist: bool, deterministic: bool, explicit: Option<PathBuf>) -> Op
 pub fn init(persist: bool) {
     let file = file_for(
         persist,
-        std::env::var_os("RUSTUDIO_DETERMINISTIC").is_some(),
-        std::env::var_os("RUSTUDIO_SETTINGS_FILE").map(PathBuf::from),
+        std::env::var_os("LLOYD_DETERMINISTIC").is_some(),
+        std::env::var_os("LLOYD_SETTINGS_FILE").map(PathBuf::from),
     );
     let Some(f) = file else { return };
     let vals = std::fs::read_to_string(&f)
@@ -758,7 +758,7 @@ fn env(name: &str) -> Option<String> {
     std::env::var_os(name).map(|v| v.to_string_lossy().into_owned())
 }
 
-/// The solver: `RUSTUDIO_SOLVER` (as before: unset/empty/studio, rapier,
+/// The solver: `LLOYD_SOLVER` (as before: unset/empty/studio, rapier,
 /// studio-nextgen; anything else studio with a note), then saved, then studio.
 pub fn resolve_solver(env: Option<&str>, saved: Option<&Value>) -> SolverKind {
     match env {
@@ -766,7 +766,7 @@ pub fn resolve_solver(env: Option<&str>, saved: Option<&Value>) -> SolverKind {
         Some("studio-nextgen") => SolverKind::StudioNextGen,
         Some("rapier") => SolverKind::Rapier,
         Some(other) => {
-            eprintln!("RUSTUDIO_SOLVER={other:?}: unknown (studio|rapier|studio-nextgen), using studio");
+            eprintln!("LLOYD_SOLVER={other:?}: unknown (studio|rapier|studio-nextgen), using studio");
             SolverKind::Studio
         }
         None => match saved.and_then(Value::as_str) {
@@ -776,7 +776,7 @@ pub fn resolve_solver(env: Option<&str>, saved: Option<&Value>) -> SolverKind {
     }
 }
 
-/// Spin guard: `RUSTUDIO_SOLVER_GYRO_GUARD=off|0` turns it off (any other
+/// Spin guard: `LLOYD_SOLVER_GYRO_GUARD=off|0` turns it off (any other
 /// value leaves it on, as before), then saved, then on.
 pub fn resolve_spin_guard(env: Option<&str>, saved: Option<&Value>) -> bool {
     match env {
@@ -794,7 +794,7 @@ pub fn resolve_off_switch(env_present: bool, saved: Option<&Value>, default: boo
     }
 }
 
-/// Local asset folder: `RUSTUDIO_LOCAL_ASSETS` when set (empty = off), then
+/// Local asset folder: `LLOYD_LOCAL_ASSETS` when set (empty = off), then
 /// saved, then off.
 pub fn resolve_local_assets(env: Option<&str>, saved: Option<&Value>) -> Option<PathBuf> {
     let p = match env {
@@ -805,14 +805,14 @@ pub fn resolve_local_assets(env: Option<&str>, saved: Option<&Value>) -> Option<
 }
 
 pub fn solver_now() -> SolverKind {
-    resolve_solver(env("RUSTUDIO_SOLVER").as_deref(), saved("solver").as_ref())
+    resolve_solver(env("LLOYD_SOLVER").as_deref(), saved("solver").as_ref())
 }
 
 pub fn spin_guard_now() -> bool {
-    resolve_spin_guard(env("RUSTUDIO_SOLVER_GYRO_GUARD").as_deref(), saved("spin_guard").as_ref())
+    resolve_spin_guard(env("LLOYD_SOLVER_GYRO_GUARD").as_deref(), saved("spin_guard").as_ref())
 }
 
-/// Live cloud data in a published place: `RUSTUDIO_LIVE_DATA` when set (only
+/// Live cloud data in a published place: `LLOYD_LIVE_DATA` when set (only
 /// "1" means live, as before), then saved, then off.
 pub fn resolve_live_data(env: Option<&str>, saved: Option<&Value>) -> bool {
     match env {
@@ -821,46 +821,46 @@ pub fn resolve_live_data(env: Option<&str>, saved: Option<&Value>) -> bool {
     }
 }
 
-/// Project paths outside the project's repository: `RUSTUDIO_PROJECT_ANY_PATH=1`
+/// Project paths outside the project's repository: `LLOYD_PROJECT_ANY_PATH=1`
 /// when set, then saved, then off (project.rs `bound`).
 pub fn project_any_path() -> bool {
-    match env("RUSTUDIO_PROJECT_ANY_PATH") {
+    match env("LLOYD_PROJECT_ANY_PATH") {
         Some(v) => v == "1",
         None => saved("project_any_path").and_then(|v| v.as_bool()).unwrap_or(false),
     }
 }
 
 pub fn live_data_now() -> bool {
-    resolve_live_data(env("RUSTUDIO_LIVE_DATA").as_deref(), saved("live_data").as_ref())
+    resolve_live_data(env("LLOYD_LIVE_DATA").as_deref(), saved("live_data").as_ref())
 }
 
 pub fn client_link_now() -> bool {
-    resolve_off_switch(env("RUSTUDIO_NO_CLIENT_LINK").is_some(), saved("client_link").as_ref(), true)
+    resolve_off_switch(env("LLOYD_NO_CLIENT_LINK").is_some(), saved("client_link").as_ref(), true)
 }
 
-/// Fetch the classic death sound: off under `RUSTUDIO_NO_STUDIO_FETCH`.
+/// Fetch the classic death sound: off under `LLOYD_NO_STUDIO_FETCH`.
 pub fn classic_death_sound_fetch() -> bool {
-    resolve_off_switch(env("RUSTUDIO_NO_STUDIO_FETCH").is_some(), saved("classic_death_sound").as_ref(), true)
+    resolve_off_switch(env("LLOYD_NO_STUDIO_FETCH").is_some(), saved("classic_death_sound").as_ref(), true)
 }
 
-/// Play the classic death sound once fetched. `RUSTUDIO_NO_STUDIO_FETCH`
+/// Play the classic death sound once fetched. `LLOYD_NO_STUDIO_FETCH`
 /// only stops downloads (as before), so with it set a fetched file still plays.
 pub fn classic_death_sound_use() -> bool {
-    env("RUSTUDIO_NO_STUDIO_FETCH").is_some() || saved("classic_death_sound").and_then(|v| v.as_bool()).unwrap_or(true)
+    env("LLOYD_NO_STUDIO_FETCH").is_some() || saved("classic_death_sound").and_then(|v| v.as_bool()).unwrap_or(true)
 }
 
-/// The GitHub release check at start (`RUSTUDIO_UI_SHOTS` keeps it off too).
+/// The GitHub release check at start (`LLOYD_UI_SHOTS` keeps it off too).
 pub fn update_check() -> bool {
-    env("RUSTUDIO_UI_SHOTS").is_none()
-        && resolve_off_switch(env("RUSTUDIO_NO_UPDATE_CHECK").is_some(), saved("update_check").as_ref(), true)
+    env("LLOYD_UI_SHOTS").is_none()
+        && resolve_off_switch(env("LLOYD_NO_UPDATE_CHECK").is_some(), saved("update_check").as_ref(), true)
         && studio_flag("Studio", "AutoUpdateEnabled", true)
 }
 
 pub fn local_assets() -> Option<PathBuf> {
-    resolve_local_assets(env("RUSTUDIO_LOCAL_ASSETS").as_deref(), saved("local_assets").as_ref())
+    resolve_local_assets(env("LLOYD_LOCAL_ASSETS").as_deref(), saved("local_assets").as_ref())
 }
 
-/// Roblox's CoreScripts in Play (core_scripts.rs): `RUSTUDIO_CORE_SCRIPTS`
+/// Roblox's CoreScripts in Play (core_scripts.rs): `LLOYD_CORE_SCRIPTS`
 /// when set (`0` / `false` / `off` turns them off; any other value turns them
 /// on), then saved, then on by default (falling back silently to native UI when
 /// Studio's DataModelPatch.rbxm is not installed).
@@ -872,17 +872,17 @@ pub fn resolve_core_scripts(env: Option<&str>, saved: Option<&Value>) -> bool {
 }
 
 pub fn core_scripts() -> bool {
-    resolve_core_scripts(env("RUSTUDIO_CORE_SCRIPTS").as_deref(), saved("core_scripts").as_ref())
+    resolve_core_scripts(env("LLOYD_CORE_SCRIPTS").as_deref(), saved("core_scripts").as_ref())
 }
 
 /// True only when the user explicitly forced CoreScripts on via
-/// `RUSTUDIO_CORE_SCRIPTS=1` (so missing `DataModelPatch.rbxm` reports an error
+/// `LLOYD_CORE_SCRIPTS=1` (so missing `DataModelPatch.rbxm` reports an error
 /// instead of silently falling back to the native UI).
 pub fn core_scripts_forced() -> bool {
-    matches!(env("RUSTUDIO_CORE_SCRIPTS").as_deref(), Some(v) if !(v == "0" || v.eq_ignore_ascii_case("false") || v.eq_ignore_ascii_case("off")))
+    matches!(env("LLOYD_CORE_SCRIPTS").as_deref(), Some(v) if !(v == "0" || v.eq_ignore_ascii_case("false") || v.eq_ignore_ascii_case("off")))
 }
 
-/// Roblox Studio's built-in plugins (experimental): `RUSTUDIO_BUILTIN_PLUGINS`
+/// Roblox Studio's built-in plugins (experimental): `LLOYD_BUILTIN_PLUGINS`
 /// when set (`""` / `0` / `false` / `off` turns them off; `1` / `true` / `on`
 /// or a comma-separated list of plugin names turns them on), then saved, then
 /// off by default.
@@ -897,12 +897,12 @@ pub fn resolve_builtin_plugins(env: Option<&str>, saved: Option<&Value>) -> bool
 }
 
 pub fn builtin_plugins() -> bool {
-    resolve_builtin_plugins(env("RUSTUDIO_BUILTIN_PLUGINS").as_deref(), saved("builtin_plugins").as_ref())
+    resolve_builtin_plugins(env("LLOYD_BUILTIN_PLUGINS").as_deref(), saved("builtin_plugins").as_ref())
 }
 
-/// Implementation choice for a duplicated tool: env var (`rustudio`|`roblox`,
+/// Implementation choice for a duplicated tool: env var (`lloyd`|`roblox`,
 /// also `native`/`0`/`false` and `plugin`/`1`/`true`), then saved, then
-/// `ToolImpl::Rustudio`.
+/// `ToolImpl::Lloyd Studio`.
 pub fn resolve_tool_impl(env: Option<&str>, saved: Option<&Value>) -> ToolImpl {
     match env {
         Some(v) => {
@@ -919,15 +919,15 @@ pub fn resolve_tool_impl(env: Option<&str>, saved: Option<&Value>) -> ToolImpl {
                 || v == "0"
                 || v.eq_ignore_ascii_case("false")
             {
-                ToolImpl::Rustudio
+                ToolImpl::Lloyd Studio
             } else {
-                eprintln!("lloyd: unknown tool choice {v:?} (rustudio|roblox), using rustudio");
-                ToolImpl::Rustudio
+                eprintln!("lloyd: unknown tool choice {v:?} (lloyd|roblox), using lloyd");
+                ToolImpl::Lloyd Studio
             }
         }
         None => match saved.and_then(Value::as_str) {
             Some(v) if v.eq_ignore_ascii_case("roblox") => ToolImpl::Roblox,
-            _ => ToolImpl::Rustudio,
+            _ => ToolImpl::Lloyd Studio,
         },
     }
 }
@@ -944,11 +944,11 @@ pub fn use_roblox_tool(tool: BuiltinTool) -> bool {
     builtin_plugins() && builtin_tool_impl(tool) == ToolImpl::Roblox
 }
 
-/// Optional comma-separated filter from `RUSTUDIO_BUILTIN_PLUGINS` (e.g.
+/// Optional comma-separated filter from `LLOYD_BUILTIN_PLUGINS` (e.g.
 /// `AlignmentTool,TerrainEditor`). Returns `None` when all built-in plugins
 /// should load (`1` / `true` / `on` / saved setting).
 pub fn builtin_plugins_filter() -> Option<Vec<String>> {
-    let raw = env("RUSTUDIO_BUILTIN_PLUGINS")?;
+    let raw = env("LLOYD_BUILTIN_PLUGINS")?;
     let v = raw.trim();
     if v.is_empty()
         || v == "0"
@@ -1059,8 +1059,8 @@ pub fn overridden_by(o: &Opt) -> Option<&'static str> {
     if !o.env.is_empty() && env(o.env).is_some() {
         return Some(o.env);
     }
-    if o.key == "update_check" && env("RUSTUDIO_UI_SHOTS").is_some() {
-        return Some("RUSTUDIO_UI_SHOTS");
+    if o.key == "update_check" && env("LLOYD_UI_SHOTS").is_some() {
+        return Some("LLOYD_UI_SHOTS");
     }
     None
 }
@@ -1100,7 +1100,7 @@ pub enum Shown {
 
 static WEAK_GPU: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 /// Optional Studio Settings > Rendering > Editor Quality Level override:
-/// 255 = unset (use rustudio quality preset), 0 = Automatic, 1..=21 = Level 1..21.
+/// 255 = unset (use lloyd quality preset), 0 = Automatic, 1..=21 = Level 1..21.
 static EDIT_QUALITY_LEVEL: AtomicU8 = AtomicU8::new(255);
 
 pub fn set_edit_quality_level(level: Option<u8>) {
@@ -1113,7 +1113,7 @@ pub fn edit_quality_level() -> Option<u8> {
 }
 
 /// Weak-GPU mode (lloyd-render gpu_caps.rs: software adapters, OpenGL,
-/// old Intel graphics, RUSTUDIO_LOWEND=1): Graphics quality defaults to
+/// old Intel graphics, LLOYD_LOWEND=1): Graphics quality defaults to
 /// Automatic, which then starts at its lowest level.
 pub fn set_weak_gpu(on: bool) {
     WEAK_GPU.store(on, std::sync::atomic::Ordering::Relaxed);
@@ -1144,7 +1144,7 @@ fn choice_default_for(key: &str, _weak: bool, android: bool) -> Option<&'static 
 }
 
 /// Normalizes legacy saved/env choice values (e.g. `"manual"` -> `"custom"`
-/// for `"quality"` when loading older `rustudio-settings.json` files).
+/// for `"quality"` when loading older `lloyd-settings.json` files).
 pub fn normalize_choice_value<'a>(key: &str, value: &'a str) -> &'a str {
     let trimmed = value.trim();
     if key == "quality" && trimmed.eq_ignore_ascii_case("manual") {
@@ -1234,7 +1234,7 @@ pub fn set_quality_preset(preset_id: &str) {
 
 pub fn perf_overlay_enabled() -> bool {
     resolve_bool_opt(
-        env("RUSTUDIO_PERF_OVERLAY").as_deref(),
+        env("LLOYD_PERF_OVERLAY").as_deref(),
         saved("perf_overlay").as_ref(),
         bool_default("perf_overlay"),
     )
@@ -1246,7 +1246,7 @@ pub fn set_perf_overlay_enabled(on: bool) {
 
 pub fn mobile_floating_windows() -> bool {
     resolve_bool_opt(
-        env("RUSTUDIO_FLOATING_WINDOWS").as_deref(),
+        env("LLOYD_FLOATING_WINDOWS").as_deref(),
         saved("mobile_floating_windows").as_ref(),
         bool_default("mobile_floating_windows"),
     )
@@ -1258,7 +1258,7 @@ pub fn set_mobile_floating_windows(on: bool) {
 
 pub fn joystick_enabled() -> bool {
     resolve_bool_opt(
-        env("RUSTUDIO_EDITOR_JOYSTICK").as_deref(),
+        env("LLOYD_EDITOR_JOYSTICK").as_deref(),
         saved("editor_joystick").as_ref(),
         bool_default("editor_joystick"),
     )
@@ -1270,7 +1270,7 @@ pub fn set_joystick_enabled(on: bool) {
 
 pub fn show_view_selector() -> bool {
     resolve_bool_opt(
-        env("RUSTUDIO_VIEW_SELECTOR").as_deref(),
+        env("LLOYD_VIEW_SELECTOR").as_deref(),
         saved("show_view_selector").as_ref(),
         bool_default("show_view_selector"),
     )
@@ -1282,7 +1282,7 @@ pub fn set_show_view_selector(on: bool) {
 
 pub fn virtual_mouse_enabled() -> bool {
     resolve_bool_opt(
-        env("RUSTUDIO_VIRTUAL_MOUSE").as_deref(),
+        env("LLOYD_VIRTUAL_MOUSE").as_deref(),
         saved("virtual_mouse").as_ref(),
         bool_default("virtual_mouse"),
     )
@@ -1307,7 +1307,7 @@ pub fn set_virtual_mouse_sensitivity(id: &str) {
 
 pub fn virtual_mouse_auto_hide() -> bool {
     resolve_bool_opt(
-        env("RUSTUDIO_VIRTUAL_MOUSE_AUTO_HIDE").as_deref(),
+        env("LLOYD_VIRTUAL_MOUSE_AUTO_HIDE").as_deref(),
         saved("virtual_mouse_auto_hide").as_ref(),
         bool_default("virtual_mouse_auto_hide"),
     )
@@ -1319,7 +1319,7 @@ pub fn set_virtual_mouse_auto_hide(on: bool) {
 
 pub fn virtual_mouse_tap_click() -> bool {
     resolve_bool_opt(
-        env("RUSTUDIO_VIRTUAL_MOUSE_TAP_CLICK").as_deref(),
+        env("LLOYD_VIRTUAL_MOUSE_TAP_CLICK").as_deref(),
         saved("virtual_mouse_tap_click").as_ref(),
         bool_default("virtual_mouse_tap_click"),
     )
@@ -1331,7 +1331,7 @@ pub fn set_virtual_mouse_tap_click(on: bool) {
 
 pub fn virtual_mouse_double_tap_drag() -> bool {
     resolve_bool_opt(
-        env("RUSTUDIO_VIRTUAL_MOUSE_DOUBLE_TAP_DRAG").as_deref(),
+        env("LLOYD_VIRTUAL_MOUSE_DOUBLE_TAP_DRAG").as_deref(),
         saved("virtual_mouse_double_tap_drag").as_ref(),
         bool_default("virtual_mouse_double_tap_drag"),
     )
@@ -1343,7 +1343,7 @@ pub fn set_virtual_mouse_double_tap_drag(on: bool) {
 
 pub fn virtual_mouse_two_finger_rmb() -> bool {
     resolve_bool_opt(
-        env("RUSTUDIO_VIRTUAL_MOUSE_TWO_FINGER_RMB").as_deref(),
+        env("LLOYD_VIRTUAL_MOUSE_TWO_FINGER_RMB").as_deref(),
         saved("virtual_mouse_two_finger_rmb").as_ref(),
         bool_default("virtual_mouse_two_finger_rmb"),
     )
@@ -1355,7 +1355,7 @@ pub fn set_virtual_mouse_two_finger_rmb(on: bool) {
 
 pub fn virtual_mouse_natural_scroll() -> bool {
     resolve_bool_opt(
-        env("RUSTUDIO_VIRTUAL_MOUSE_NATURAL_SCROLL").as_deref(),
+        env("LLOYD_VIRTUAL_MOUSE_NATURAL_SCROLL").as_deref(),
         saved("virtual_mouse_natural_scroll").as_ref(),
         bool_default("virtual_mouse_natural_scroll"),
     )
@@ -1396,7 +1396,7 @@ pub fn parse_virtual_mouse_opacity_pct(raw: &str) -> Option<u64> {
 }
 
 pub fn virtual_mouse_opacity_pct() -> u64 {
-    if let Some(raw) = env("RUSTUDIO_VIRTUAL_MOUSE_OPACITY") {
+    if let Some(raw) = env("LLOYD_VIRTUAL_MOUSE_OPACITY") {
         if let Some(n) = parse_virtual_mouse_opacity_pct(&raw) {
             return n;
         }
@@ -1453,7 +1453,7 @@ pub fn set_display_cutout_mode(id: &str) {
 
 pub fn discord_rpc_enabled() -> bool {
     resolve_bool_opt(
-        env("RUSTUDIO_DISCORD_RPC").as_deref(),
+        env("LLOYD_DISCORD_RPC").as_deref(),
         saved("discord_rpc").as_ref(),
         bool_default("discord_rpc"),
     )
@@ -1475,7 +1475,7 @@ pub fn set_discord_prompt_seen(seen: bool) {
     set_bool("discord_prompt_seen", seen);
 }
 
-/// Persisted Discord Social SDK OAuth2 tokens (`rustudio-settings.json`).
+/// Persisted Discord Social SDK OAuth2 tokens (`lloyd-settings.json`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct DiscordTokens {
     #[serde(default)]
@@ -1573,7 +1573,7 @@ pub fn set_texture_quality_choice(id: &str) {
 const UI_SCALE_CHOICES: &[&str] = &["auto", "50", "60", "70", "75", "85", "100", "115", "125", "140", "150", "175", "200"];
 
 pub fn ui_scale() -> Option<f32> {
-    let raw = std::env::var("RUSTUDIO_UI_SCALE")
+    let raw = std::env::var("LLOYD_UI_SCALE")
         .ok()
         .or_else(|| saved("ui_scale").and_then(|v| v.as_str().map(str::to_string)));
     match raw.as_deref().map(str::trim) {
@@ -1612,7 +1612,7 @@ pub const AUTOSAVE_INTERVAL_MAX_SECS: u64 = 300;
 /// Whether background per-place auto-save is enabled (default `true`).
 pub fn autosave_enabled() -> bool {
     resolve_bool_opt(
-        env("RUSTUDIO_AUTOSAVE").as_deref(),
+        env("LLOYD_AUTOSAVE").as_deref(),
         saved("autosave_enabled").as_ref(),
         bool_default("autosave_enabled"),
     ) && studio_flag("Studio", "Auto-Recovery Enabled", true)
@@ -1637,7 +1637,7 @@ pub fn parse_autosave_interval_secs(raw: &str) -> Option<u64> {
 
 /// Auto-save interval in seconds (default `5`, clamped `3..=300`).
 pub fn autosave_interval_secs() -> u64 {
-    if let Some(raw) = env("RUSTUDIO_AUTOSAVE_INTERVAL") {
+    if let Some(raw) = env("LLOYD_AUTOSAVE_INTERVAL") {
         if let Some(n) = parse_autosave_interval_secs(&raw) {
             return n;
         }
@@ -1775,9 +1775,9 @@ pub const FPS_PRESETS: &[(&str, &str)] = &[
 ];
 
 /// The Editor frame limit in frames per second (None: Unlimited). A preset
-/// or a typed number, from RUSTUDIO_PERF_FPS or the saved setting.
+/// or a typed number, from LLOYD_PERF_FPS or the saved setting.
 pub fn fps_limit() -> Option<f32> {
-    let v = env("RUSTUDIO_PERF_FPS").or_else(|| saved("fps")?.as_str().map(str::to_owned))?;
+    let v = env("LLOYD_PERF_FPS").or_else(|| saved("fps")?.as_str().map(str::to_owned))?;
     parse_fps(&v)
 }
 
@@ -1804,7 +1804,7 @@ pub fn set_path(key: &str, v: &str) {
 
 /// Active UI theme ID (`"dark"`, `"light"`, `"christmas"`, or an imported XML theme ID).
 pub fn active_theme() -> String {
-    if let Some(v) = env("RUSTUDIO_THEME") {
+    if let Some(v) = env("LLOYD_THEME") {
         let t = v.trim();
         if !t.is_empty() {
             return t.to_string();
@@ -2061,15 +2061,15 @@ mod tests {
         assert_eq!(resolve_local_assets(None, Some(&json!("/a"))), Some(PathBuf::from("/a")));
         assert_eq!(resolve_local_assets(Some(""), Some(&json!("/a"))), None);
         assert_eq!(resolve_local_assets(Some("/b"), Some(&json!("/a"))), Some(PathBuf::from("/b")));
-        // Built-in tool choices: default rustudio, env beats saved beats default.
-        assert_eq!(resolve_tool_impl(None, None), ToolImpl::Rustudio);
+        // Built-in tool choices: default lloyd, env beats saved beats default.
+        assert_eq!(resolve_tool_impl(None, None), ToolImpl::Lloyd Studio);
         assert_eq!(resolve_tool_impl(None, Some(&json!("roblox"))), ToolImpl::Roblox);
-        assert_eq!(resolve_tool_impl(None, Some(&json!("lloyd"))), ToolImpl::Rustudio);
+        assert_eq!(resolve_tool_impl(None, Some(&json!("lloyd"))), ToolImpl::Lloyd Studio);
         assert_eq!(resolve_tool_impl(Some("roblox"), Some(&json!("lloyd"))), ToolImpl::Roblox);
-        assert_eq!(resolve_tool_impl(Some("lloyd"), Some(&json!("roblox"))), ToolImpl::Rustudio);
+        assert_eq!(resolve_tool_impl(Some("lloyd"), Some(&json!("roblox"))), ToolImpl::Lloyd Studio);
         assert_eq!(resolve_tool_impl(Some("1"), None), ToolImpl::Roblox);
-        assert_eq!(resolve_tool_impl(Some("0"), Some(&json!("roblox"))), ToolImpl::Rustudio);
-        assert_eq!(resolve_tool_impl(Some("bogus"), Some(&json!("roblox"))), ToolImpl::Rustudio);
+        assert_eq!(resolve_tool_impl(Some("0"), Some(&json!("roblox"))), ToolImpl::Lloyd Studio);
+        assert_eq!(resolve_tool_impl(Some("bogus"), Some(&json!("roblox"))), ToolImpl::Lloyd Studio);
     }
 
     #[test]
@@ -2092,7 +2092,7 @@ mod tests {
         assert!(!off.should_load_builtin_stem("MaterialPicker"));
         assert!(!off.should_load_builtin_stem("TagEditor"));
 
-        // Built-in plugins ON, default (all rustudio): duplicated plugins skipped, others load.
+        // Built-in plugins ON, default (all lloyd): duplicated plugins skipped, others load.
         let native = BuiltinToolChoices { plugins_enabled: true, ..Default::default() };
         for stem in [
             "Toolbox",
@@ -2253,7 +2253,7 @@ mod tests {
     #[test]
     fn harness_runs_never_load_the_saved_file() {
         // Runs a person drives read the user's file; harness runs (persist
-        // false) read nothing unless a file is named; RUSTUDIO_DETERMINISTIC
+        // false) read nothing unless a file is named; LLOYD_DETERMINISTIC
         // reads nothing at all.
         assert_eq!(file_for(true, false, None), Some(default_file()));
         assert_eq!(file_for(false, false, None), None);

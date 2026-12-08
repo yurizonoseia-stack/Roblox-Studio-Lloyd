@@ -1,7 +1,7 @@
 //! Group icons (thumbnails `v1/groups/icons`, 150x150 PNG) for the Start
 //! Page, the publish destination menu and Open from Roblox, as Studio's
 //! Start Page shows them: one process-wide set. Kept on disk
-//! (`<cache>/rustudio/group-icons/<id>.png`, asked again after a week, the
+//! (`<cache>/lloyd/group-icons/<id>.png`, asked again after a week, the
 //! old one shown meanwhile) so later launches draw them at once. Disk reads,
 //! the batched thumbnail asks and decoding run on a worker thread; `get`
 //! only uploads what has arrived.

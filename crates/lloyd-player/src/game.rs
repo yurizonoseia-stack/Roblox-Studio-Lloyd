@@ -163,7 +163,7 @@ impl Game {
             let r = Renderer::with_caps(&rs.device, &rs.queue, &caps);
             // (a phone shows black until the first frame: logcat
             // `RustStdoutStderr` tells how long the renderer took of it)
-            if cfg!(target_os = "android") || std::env::var_os("RUSTUDIO_STARTUP_TRACE").is_some() {
+            if cfg!(target_os = "android") || std::env::var_os("LLOYD_STARTUP_TRACE").is_some() {
                 eprintln!("[startup] renderer built in {} ms", t0.elapsed().as_millis());
             }
             r
@@ -562,7 +562,7 @@ impl Game {
 
     pub fn play_step(&self, dt: f32) -> f32 {
         let mut step = self.fixed_dt.unwrap_or_else(|| crate::run_harness::frame_grid(dt));
-        if let Some(fixed) = self.fixed_dt.filter(|_| std::env::var_os("RUSTUDIO_GAME_CLOCK").is_some()) {
+        if let Some(fixed) = self.fixed_dt.filter(|_| std::env::var_os("LLOYD_GAME_CLOCK").is_some()) {
             step += lloyd_engine::runtime::take_game_clock_spent(1.0 / fixed);
         }
         step
@@ -742,7 +742,7 @@ pub fn build_demo_parts(doc: &mut Document) -> Ref {
                 sss,
                 InstanceBuilder::new("Script")
                     .with_name("Main")
-                    .with_property("Source", "print(\"Hello from rustudio\")\n".to_string()),
+                    .with_property("Source", "print(\"Hello from lloyd\")\n".to_string()),
             );
         }
         last

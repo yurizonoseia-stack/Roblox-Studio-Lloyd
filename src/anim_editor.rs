@@ -3358,7 +3358,7 @@ impl Editor {
     }
 
     fn current_account_session(&self) -> Option<lloyd_account::session::Session> {
-        if std::env::var_os("RUSTUDIO_NO_SESSION").is_some() {
+        if std::env::var_os("LLOYD_NO_SESSION").is_some() {
             return None;
         }
         let shared = self.game.account.shared_client()?;

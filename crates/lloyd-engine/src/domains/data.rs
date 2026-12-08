@@ -165,9 +165,9 @@ pub fn write_acts(_: &str, _: &str) -> bool {
 /// before its runtimes install this domain.
 pub static PLAY_UNIVERSE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 /// A scratch experience of your own where Play may write cloud data:
-/// `RUSTUDIO_SCRATCH_UNIVERSE=<universe id>` (unset or 0: none).
+/// `LLOYD_SCRATCH_UNIVERSE=<universe id>` (unset or 0: none).
 pub fn scratch_universe() -> u64 {
-    std::env::var("RUSTUDIO_SCRATCH_UNIVERSE")
+    std::env::var("LLOYD_SCRATCH_UNIVERSE")
         .ok()
         .and_then(|v| v.trim().parse().ok())
         .unwrap_or(0)
@@ -176,13 +176,13 @@ pub fn scratch_universe() -> u64 {
 
 /// Whether this Play keeps DataStores, MemoryStores and Messaging in memory.
 /// A published place other than the scratch experience does, unless the
-/// user opts in (RUSTUDIO_LIVE_DATA=1 or Studio Settings > rustudio > Use
-/// live DataStores, crates/lloyd-core/src/rustudio_settings.rs; latched at Play start). RUSTUDIO_LOCAL_DATASTORE=1
+/// user opts in (LLOYD_LIVE_DATA=1 or Studio Settings > lloyd > Use
+/// live DataStores, crates/lloyd-core/src/rustudio_settings.rs; latched at Play start). LLOYD_LOCAL_DATASTORE=1
 /// (a test aid) keeps everything in memory regardless: a Play of a live game must never
 /// read-modify-write real players' saves (the local player's own save
 /// included) or publish to its live servers.
 pub fn local_mode_for(universe: u64) -> bool {
-    if std::env::var("RUSTUDIO_LOCAL_DATASTORE").as_deref() == Ok("1") {
+    if std::env::var("LLOYD_LOCAL_DATASTORE").as_deref() == Ok("1") {
         return true;
     }
     universe != 0
@@ -206,7 +206,7 @@ fn install_mode(lua: &Lua, local_mode: bool) -> mlua::Result<()> {
         Ok(())
     })?;
     lua.load(local::SOURCE)
-        .set_name("=rustudio.data.local")
+        .set_name("=lloyd.data.local")
         .call::<()>((local_mode, create.clone(), key_props))?;
     let register =
         lua.create_function(
@@ -226,14 +226,14 @@ fn install_mode(lua: &Lua, local_mode: bool) -> mlua::Result<()> {
         .load("return function(v) return game:GetService('HttpService'):JSONEncode(v) end")
         .eval::<mlua::Function>()?;
     lua.load(memory::SOURCE)
-        .set_name("=rustudio.data.memory")
+        .set_name("=lloyd.data.memory")
         .call::<()>((local_mode, create.clone(), register, now, encode.clone()))?;
     let server = lua.load("return function() local r=game:GetService('RunService'); return r:IsServer() and r:IsRunning() end").eval::<mlua::Function>()?;
     let remote = lua.create_table()?;
     lua.set_named_registry_value("rustudio_messaging_remote", remote.clone())?;
     let messaging_local = local_mode || PLAY_UNIVERSE.load(std::sync::atomic::Ordering::Relaxed) == 0;
     lua.load(messaging::SOURCE)
-        .set_name("=rustudio.data.messaging")
+        .set_name("=lloyd.data.messaging")
         .call::<()>((messaging_local, create.clone(), encode, server.clone(), remote))?;
     let properties = lua.create_function(|lua, (obj, props): (crate::runtime::LInst, Table)| {
         lua.app_data_mut::<State>()
@@ -265,7 +265,7 @@ fn install_mode(lua: &Lua, local_mode: bool) -> mlua::Result<()> {
         )
         .eval::<Value>()?;
     lua.load(config::SOURCE)
-        .set_name("=rustudio.data.config")
+        .set_name("=lloyd.data.config")
         .call::<()>((local_mode, create, properties, fire, report, server, none))?;
     store::install(lua, local_mode)?;
     memory_backend::install(lua, local_mode)?;

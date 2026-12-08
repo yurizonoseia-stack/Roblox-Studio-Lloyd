@@ -9,7 +9,7 @@ pub fn install(lua:&Lua)->mlua::Result<()> {
         http::background(lua,move|session,scope|lloyd_account::web_social::Read::AdPlacements(universe).fetch_in(&session,&scope).map_err(|e|e.to_string()))
     })?)?;
     ctx.set("poll",lua.globals().get::<mlua::Function>("__ws_poll")?)?;
-    let module:Table=lua.load(SOURCE).set_name("=rustudio.web_social.ads").call(ctx)?;
+    let module:Table=lua.load(SOURCE).set_name("=lloyd.web_social.ads").call(ctx)?;
     lua.globals().set("__ws_campaign_record",module.get::<mlua::Function>("campaign_record")?)?;
     let target:Table=lua.globals().get("__rs_lua_methods")?;
     for pair in module.get::<Table>("methods")?.pairs::<String,mlua::Function>() {

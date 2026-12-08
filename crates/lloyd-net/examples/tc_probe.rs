@@ -97,7 +97,7 @@ fn main() {
                     let mut decoder = lloyd_net::replicator::Decoder::new();
                     let mut model = lloyd_net::model::LiveModel::new();
                     let mut capture = if ch == CH_REPLICATION && tag == lane_tag(1) {
-                        std::env::var("RUSTUDIO_PROBE_STREAM_OUT").ok().map(|path| {
+                        std::env::var("LLOYD_PROBE_STREAM_OUT").ok().map(|path| {
                             use std::io::Write;
                             let mut options = std::fs::OpenOptions::new();
                             options.write(true).create(true).truncate(true);

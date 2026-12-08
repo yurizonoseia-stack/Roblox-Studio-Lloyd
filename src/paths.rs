@@ -1,5 +1,5 @@
 //! Per-user folders. Linux (and the other XDG Unixes) keeps the layout
-//! rustudio has always used (`~/.local/share`, `~/.config`, `~/.local/state`,
+//! lloyd has always used (`~/.local/share`, `~/.config`, `~/.local/state`,
 //! `~/.cache`); Windows and macOS use their own folders through `dirs` (on
 //! Windows `%LOCALAPPDATA%` for data, state and cache, `%APPDATA%` for
 //! config; on macOS `~/Library/Application Support` for data, config and
@@ -31,7 +31,7 @@ fn xdg(var: &str, fallback: &str) -> PathBuf {
 }
 
 /// Shared data: `~/.local/share` on Linux. Not `$XDG_DATA_HOME`, so files
-/// rustudio already put there (the content link, the Studio download) keep
+/// lloyd already put there (the content link, the Studio download) keep
 /// being found.
 pub fn data() -> PathBuf {
     #[cfg(target_os = "android")]
@@ -96,9 +96,9 @@ pub fn installed_studio() -> Option<PathBuf> {
         .find(|r| r.join("ExtraContent/scripts/PlayerScripts").is_dir() && r.join("content").is_dir())
 }
 
-/// A data file that ships with rustudio (`api-dump.json`), wherever this
+/// A data file that ships with lloyd (`api-dump.json`), wherever this
 /// build keeps it: next to the executable, in a macOS app bundle's
-/// `Contents/Resources`, in `../share/rustudio` (an install prefix), the
+/// `Contents/Resources`, in `../share/lloyd` (an install prefix), the
 /// Android app's unpacked assets, else the source tree it was built from
 /// (`cargo run`).
 pub fn resource(name: &str) -> PathBuf {
@@ -114,7 +114,7 @@ pub fn resource(name: &str) -> PathBuf {
         .and_then(|e| e.canonicalize().ok())
         .and_then(|e| e.parent().map(std::path::Path::to_path_buf));
     if let Some(dir) = exe_dir {
-        for p in [dir.join(name), dir.join("../Resources").join(name), dir.join("../share/rustudio").join(name)] {
+        for p in [dir.join(name), dir.join("../Resources").join(name), dir.join("../share/lloyd").join(name)] {
             if p.is_file() {
                 return p;
             }

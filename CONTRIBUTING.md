@@ -1,6 +1,6 @@
-# Contributing to rustudio
+# Contributing to lloyd
 
-Thank you for contributing to **rustudio**! Please read this guide carefully before opening an issue or pull request so your changes fit cleanly into the codebase and pass all checks.
+Thank you for contributing to **lloyd**! Please read this guide carefully before opening an issue or pull request so your changes fit cleanly into the codebase and pass all checks.
 
 ## Table of Contents
 
@@ -25,19 +25,19 @@ Thank you for contributing to **rustudio**! Please read this guide carefully bef
   ```
 - **Standalone player**:
   ```bash
-  cargo build -p rustudio-player
+  cargo build -p lloyd-player
   ```
 
 ### Android (`arm64-v8a`)
 
-- **Package ID**: `com.lloyd.robloxstudio` (`crates/rustudio-android/manifest.yaml`)
+- **Package ID**: `com.lloyd.robloxstudio` (`crates/lloyd-android/manifest.yaml`)
 - **Targets & tools**:
   ```bash
   rustup target add aarch64-linux-android
   ```
   Build the release APK with `xbuild` (`x`):
   ```bash
-  CARGO_PROFILE_RELEASE_LTO=thin x build -p rustudio-android --platform android --arch arm64 --format apk --release
+  CARGO_PROFILE_RELEASE_LTO=thin x build -p lloyd-android --platform android --arch arm64 --format apk --release
   ```
 - See [docs/ANDROID.md](docs/ANDROID.md) for Android NDK/SDK setup, touch input architecture, and device debugging.
 
@@ -48,14 +48,14 @@ Thank you for contributing to **rustudio**! Please read this guide carefully bef
 | Path | Responsibility |
 | --- | --- |
 | `src/` | Studio editor UI, panels, mobile floating windows, virtual joystick, Play session orchestration |
-| `crates/rustudio-core/` | DataModel (`Document`), settings, serialization, profiling, mechanical constants |
-| `crates/rustudio-render/` | `wgpu` renderer, WGSL shaders, shadow cascades, SSAO, PostFx, quality profiles |
-| `crates/rustudio-engine/` | Luau runtime, engine domains, GUI layout/rendering, touch input, environment probes |
-| `crates/rustudio-physics/` | Physics solver and collision/joint simulation |
-| `crates/rustudio-player/` | Shared `Game` view, offscreen device setup, Play loop |
-| `crates/rustudio-net/` | Team Create matchmaking, QUIC transport, replication |
-| `crates/rustudio-account/` | Roblox authentication, cloud APIs, session management |
-| `crates/rustudio-android/` | Android `NativeActivity` entry point and `manifest.yaml` |
+| `crates/lloyd-core/` | DataModel (`Document`), settings, serialization, profiling, mechanical constants |
+| `crates/lloyd-render/` | `wgpu` renderer, WGSL shaders, shadow cascades, SSAO, PostFx, quality profiles |
+| `crates/lloyd-engine/` | Luau runtime, engine domains, GUI layout/rendering, touch input, environment probes |
+| `crates/lloyd-physics/` | Physics solver and collision/joint simulation |
+| `crates/lloyd-player/` | Shared `Game` view, offscreen device setup, Play loop |
+| `crates/lloyd-net/` | Team Create matchmaking, QUIC transport, replication |
+| `crates/lloyd-account/` | Roblox authentication, cloud APIs, session management |
+| `crates/lloyd-android/` | Android `NativeActivity` entry point and `manifest.yaml` |
 
 ---
 
@@ -87,16 +87,16 @@ Before submitting a pull request, run the relevant test suites:
 
 ```bash
 # Core, renderer, and networking unit tests
-cargo test -p rustudio-core --lib
-cargo test -p rustudio-render --lib
-cargo test -p rustudio-net --lib
+cargo test -p lloyd-core --lib
+cargo test -p lloyd-render --lib
+cargo test -p lloyd-net --lib
 
 # Mandatory after any WGSL / pipeline change
-cargo test -p rustudio-render --lib -- render::gpu_tests::renderer_pipelines_build_on_this_gpu
+cargo test -p lloyd-render --lib -- render::gpu_tests::renderer_pipelines_build_on_this_gpu
 ```
 
 If your PR touches Android:
-- Confirm `crates/rustudio-android/manifest.yaml` keeps `package: com.lloyd.robloxstudio`.
+- Confirm `crates/lloyd-android/manifest.yaml` keeps `package: com.lloyd.robloxstudio`.
 - Confirm the built APK contains only `lib/arm64-v8a/librustudio_android.so` (no Turnip/PanVK/adrenotools `.so` files).
 
 ---
@@ -111,4 +111,4 @@ If your PR touches Android:
    - Screenshots or FPS measurements if the change affects UI or rendering.
 4. Respond to review feedback and keep your branch up to date with `main`.
 
-Need help or want to discuss a bigger change first? Join the [rustudio Discord](https://discord.gg/8EX6cpgsRx) or open an issue!
+Need help or want to discuss a bigger change first? Join the [lloyd Discord](https://discord.gg/8EX6cpgsRx) or open an issue!

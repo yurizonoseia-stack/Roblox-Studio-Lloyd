@@ -395,12 +395,12 @@ fn per_frame_stats_gpu_passes_and_categories() {
     assert_eq!(lane_info("main").2, 0);
 }
 
-/// Analysis speed on a real capture: RUSTUDIO_PROFILE_FILE=X.rsprof
+/// Analysis speed on a real capture: LLOYD_PROFILE_FILE=X.rsprof
 /// `cargo test --profile agent -p lloyd-core --lib profiler::tests::analysis_speed -- --ignored --nocapture`
 #[test]
 #[ignore]
 fn analysis_speed() {
-    let Some(path) = std::env::var_os("RUSTUDIO_PROFILE_FILE") else { return };
+    let Some(path) = std::env::var_os("LLOYD_PROFILE_FILE") else { return };
     let t = std::time::Instant::now();
     let cap = export::open(std::path::Path::new(&path)).unwrap();
     println!("open: {:?} ({} spans)", t.elapsed(), cap.span_count());

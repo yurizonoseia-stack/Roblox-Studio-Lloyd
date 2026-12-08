@@ -132,7 +132,7 @@ impl Game {
         if self.cursor_log.len() > 64 {
             self.cursor_log.remove(0);
         }
-        if std::env::var_os("RUSTUDIO_CURSOR_LOG").is_some() {
+        if std::env::var_os("LLOYD_CURSOR_LOG").is_some() {
             eprintln!("[cursor] {label} {cmd:?}");
         }
         // Android has no cursor: winit answers every grab / move with
@@ -839,7 +839,7 @@ impl Game {
                     mesh_uvs = meshes.authored_uvs(mesh_id);
                     d.custom_mesh = Some(m.index);
                     d.placeholder = false;
-                    if { static TRACE: std::sync::OnceLock<bool> = std::sync::OnceLock::new(); *TRACE.get_or_init(|| std::env::var_os("RUSTUDIO_MESH_DENSITY_TRACE").is_some()) } && self.doc.class_of(sp.r).is_some_and(|c| c == "MeshPart") {
+                    if { static TRACE: std::sync::OnceLock<bool> = std::sync::OnceLock::new(); *TRACE.get_or_init(|| std::env::var_os("LLOYD_MESH_DENSITY_TRACE").is_some()) } && self.doc.class_of(sp.r).is_some_and(|c| c == "MeshPart") {
                         static SEEN: std::sync::OnceLock<std::sync::Mutex<std::collections::HashSet<String>>> = std::sync::OnceLock::new();
                         if SEEN.get_or_init(Default::default).lock().unwrap().insert(format!("{:?}", sp.r)) {
                             eprintln!("MESHPART_SOURCE {:?} Size={:?} MeshSize={:?} InitialSize={:?} bounds_extent={:?} uv={}", sp.r, d.size, self.doc.prop(sp.r,"MeshSize"), self.doc.prop(sp.r,"InitialSize"), m.extent, if sp.texture_id.is_some() { "authored" } else { "built-in stud projection" });
@@ -1800,13 +1800,13 @@ impl Game {
                             };
                             // Negative w selects shared mesh stud-space projection in the vertex shader.
                             d.uvt = [k, k, 0.0, if union_authored { -3.0 } else if meshpart_projection { -2.0 } else if union_projection { -1.0 } else { 0.0 }];
-                            if meshpart_projection && std::env::var_os("RUSTUDIO_MESH_DENSITY_TRACE").is_some() {
+                            if meshpart_projection && std::env::var_os("LLOYD_MESH_DENSITY_TRACE").is_some() {
                                 static SEEN: std::sync::OnceLock<std::sync::Mutex<std::collections::HashSet<String>>> = std::sync::OnceLock::new();
                                 if SEEN.get_or_init(Default::default).lock().unwrap().insert(format!("{:?}", sp.r)) {
                                     eprintln!("MESHPART_DENSITY {:?} drawn_extent={:?} MeshSize={:?} InitialSize={:?} uv=stud-projection repeats_per_stud={} map_width={} texels_per_stud={}", sp.r, d.size, self.doc.prop(sp.r,"MeshSize"), self.doc.prop(sp.r,"InitialSize"), k, lloyd_render::matpack::LAYER_SIZE, k * lloyd_render::matpack::LAYER_SIZE as f32);
                                 }
                             }
-                            if union_projection && std::env::var_os("RUSTUDIO_UNION_DENSITY_TRACE").is_some() {
+                            if union_projection && std::env::var_os("LLOYD_UNION_DENSITY_TRACE").is_some() {
                                 static SEEN: std::sync::OnceLock<std::sync::Mutex<std::collections::HashSet<String>>> = std::sync::OnceLock::new();
                                 let key = format!("{:?}:{:?}", sp.r, d.size);
                                 if SEEN.get_or_init(Default::default).lock().unwrap().insert(key) {
@@ -2176,9 +2176,9 @@ impl Game {
         };
         // Explicit generation-job diagnostics, matching the native injected
         // job boundary. These do not imply a public Terrain property route.
-        let length = std::env::var("RUSTUDIO_GRASS_JOB_LENGTH").ok()
+        let length = std::env::var("LLOYD_GRASS_JOB_LENGTH").ok()
             .and_then(|s| s.parse::<f32>().ok()).filter(|v| v.is_finite()).unwrap_or(length);
-        let density = std::env::var("RUSTUDIO_GRASS_JOB_DENSITY").ok()
+        let density = std::env::var("LLOYD_GRASS_JOB_DENSITY").ok()
             .and_then(|s| s.parse::<f32>().ok()).filter(|v| v.is_finite()).unwrap_or(1.0).clamp(0.0, 1.0);
         let (Some(renderer), Some(rs)) = (self.renderer.as_mut(), self.render_state.as_ref())
         else {
@@ -2314,7 +2314,7 @@ impl Game {
                 lloyd_core::terrain_mat::set_override_tint(&mut params, i, &self.doc, m, use2022, rgb);
             }
         }
-        if std::env::var_os("RUSTUDIO_PALETTE_DEBUG").is_some() {
+        if std::env::var_os("LLOYD_PALETTE_DEBUG").is_some() {
             eprintln!("GRASS_PALETTE| modern={use2022} rows={:?}", &params[24..28]);
         }
         renderer.set_terrain_params(&queue, &params);
@@ -2440,7 +2440,7 @@ impl Game {
         // Studio's scene environment probe (env_probe.rs): the PBR
         // technologies' 128 px indoor reflection cube.
         // Skip on PowerVR to avoid per-frame CPU raycasts + cubemap convolution passes.
-        let probe = (!is_powervr && quality.is_none_or(|p| p.detail() >= 2.0) && globals.env_spec[2] > 0.5 && std::env::var_os("RUSTUDIO_NO_ENV_PROBE").is_none()).then(|| {
+        let probe = (!is_powervr && quality.is_none_or(|p| p.detail() >= 2.0) && globals.env_spec[2] > 0.5 && std::env::var_os("LLOYD_NO_ENV_PROBE").is_none()).then(|| {
             let _p = lloyd_core::bench::scope("env_probe");
             let revision = self.renderer.as_ref().map_or(0, |r| r.static_gen());
             let now = lloyd_core::sim_clock::since(started).as_secs_f64();
@@ -2479,7 +2479,7 @@ impl Game {
                     lines: &lines,
                     sky: self.cam.ortho.is_none(),
                     water: lloyd_render::water::WaterLook {
-                        time: std::env::var("RUSTUDIO_CAPTURE_WATER_TIME").ok().and_then(|s| s.parse().ok()).unwrap_or_else(|| lloyd_core::sim_clock::since(started).as_secs_f32()),
+                        time: std::env::var("LLOYD_CAPTURE_WATER_TIME").ok().and_then(|s| s.parse().ok()).unwrap_or_else(|| lloyd_core::sim_clock::since(started).as_secs_f32()),
                         ..self.water_waves
                     },
                     clouds: quality.is_none_or(|p| p.clouds())
@@ -2585,7 +2585,7 @@ impl Game {
         // GUIs over the 3D view: ScreenGuis (the player's while playing,
         // StarterGui's while editing), SurfaceGuis and BillboardGuis.
         // Effects share these batches with world GUIs. Clear every frame,
-        // including when Show UI / RUSTUDIO_NO_GUI skips Gui::draw; otherwise
+        // including when Show UI / LLOYD_NO_GUI skips Gui::draw; otherwise
         // live particles and beams accumulate all previous frames' geometry.
         self.gui.world_batches.clear();
         let playing = self.play.is_some();
@@ -2600,8 +2600,8 @@ impl Game {
             let (topbar_chat, topbar_inset) = self.play_topbar();
             let Game { doc, cam, assets, play, gui, game_grab, fixed_dt, .. } = self;
             let mut emulator_bar_took = false;
-            // (RUSTUDIO_NO_GUI hides every GUI, to tell GUI from 3D in tests.)
-            if std::env::var_os("RUSTUDIO_NO_GUI").is_none() && show_gui {
+            // (LLOYD_NO_GUI hides every GUI, to tell GUI from 3D in tests.)
+            if std::env::var_os("LLOYD_NO_GUI").is_none() && show_gui {
                 let _g = lloyd_core::bench::scope("gui_draw");
                 gui.topbar_chat = Some(topbar_chat);
                 gui.topbar_inset = topbar_inset;
@@ -2733,8 +2733,8 @@ impl Game {
     pub fn finish_view_gui(&mut self, ctx: &egui::Context, rect: Rect, dt: f32) {
         // ParticleEmitters, Beams and Trails: triangles in the same pass, after
         // the GUIs (round 25).
-        // (RUSTUDIO_NO_FX leaves them out, to measure their cost.)
-        if self.renderer.is_some() && std::env::var_os("RUSTUDIO_NO_FX").is_none() {
+        // (LLOYD_NO_FX leaves them out, to measure their cost.)
+        if self.renderer.is_some() && std::env::var_os("LLOYD_NO_FX").is_none() {
             let quality = self.quality_profile();
             let doc_dir = self.doc.path.as_ref().and_then(|p| p.parent()).map(|p| p.to_path_buf());
             let Game { doc, cam, scene, assets, play, fixed_dt, gui, effects, lighting, .. } = self;
@@ -3182,7 +3182,7 @@ impl Game {
                     let lloyd_render::lightgrid::GridBuild { mut grid, patches, occ, locals, state, incremental, changed } = build;
                     st.lightgrid_occ = Some(occ);
                     st.lightgrid_state = Some(state);
-                    if let Ok(points) = std::env::var("RUSTUDIO_LIGHTGRID_DEBUG") {
+                    if let Ok(points) = std::env::var("LLOYD_LIGHTGRID_DEBUG") {
                         for point in points.split(';') {
                             let p: Vec<f32> = point.split(',').filter_map(|x| x.parse().ok()).collect();
                             if p.len() != 3 { continue; }
@@ -3759,7 +3759,7 @@ impl DrawCache {
 }
 
 /// Decodes the six skybox faces (Bk, Dn, Ft, Lf, Rt, Up) into the cube
-/// rustudio draws, with its irradiance; Err if any face doesn't decode.
+/// lloyd draws, with its irradiance; Err if any face doesn't decode.
 fn prepare_sky(bytes: &[std::sync::Arc<Vec<u8>>], orient: Vec3) -> Result<(u32, Vec<u8>, [Vec3; 6]), String> {
     let mut imgs = Vec::new();
     for (idx, b) in bytes.iter().enumerate() {

@@ -1,11 +1,11 @@
-//! Research aid: run the Team Create matchmaker for one place with rustudio's
+//! Research aid: run the Team Create matchmaker for one place with lloyd's
 //! keyring session and describe the join script's *shape* (keys, value types,
 //! lengths). No secret value is printed.
 //!
 //!   cargo run --release --offline -p lloyd-net --example tc_join -- UNIVERSE PLACE [OUT.json]
 //!
 //! With OUT.json the raw join script is written there with mode 0600 (it holds
-//! the tickets and tokens: keep it under ~/.cache/rustudio-dev/tc/keys and shred it).
+//! the tickets and tokens: keep it under ~/.cache/lloyd-dev/tc/keys and shred it).
 use lloyd_net::matchmaker::{LiveJoinConsent, Matchmaker, PollBudget};
 
 fn main() {

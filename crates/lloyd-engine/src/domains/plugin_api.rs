@@ -15,7 +15,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use mlua::{Lua, MultiValue, Table, Value};
 use rbx_dom_weak::types::Ref;
 
-/// A plugin's id in this rustudio session (stable across reloads).
+/// A plugin's id in this lloyd session (stable across reloads).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct PluginId(pub u32);
 

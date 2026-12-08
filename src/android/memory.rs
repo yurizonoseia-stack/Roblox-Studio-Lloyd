@@ -4,7 +4,7 @@
 //! (`pss=5.3GB`). While the app runs, [`tick`] reads the resident size
 //! (`/proc/self/statm`) once a second and logs each 256 MB it grows past
 //! (and each 512 MB it falls back under), with the place being opened, so
-//! `adb logcat -s rustudio` tells what the memory went into and when:
+//! `adb logcat -s lloyd` tells what the memory went into and when:
 //!
 //! ```text
 //! memory: 1280 MB resident (+256 MB in 2.1 s), opening Game.rbxl

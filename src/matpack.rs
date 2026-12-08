@@ -14,7 +14,7 @@
 //! A pack is fetched from public asset delivery (docs/MATERIALS.md: no login,
 //! gzip, two hops), its maps decoded, resized to one layer size and turned
 //! into mip chains on background threads; results are cached by asset id
-//! in ~/.cache/rustudio/assets. Studio's part shaders sample every map at
+//! in ~/.cache/lloyd/assets. Studio's part shaders sample every map at
 //! TEXCOORD0 × uvScale + uvOffset (DefaultUnified*VS, per-instance CB1 rows
 //! 5 and 6): a box face repeats every `consts(..)[5]` studs (8 with the 2022
 //! tables, 4–14.8 per material with the pre-2022 one; measured, mech.rs
@@ -605,10 +605,10 @@ fn lookup(pack: u64, color: u32, keep: bool) -> Lookup {
 
 static PACKS_OFF: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// RUSTUDIO_MATPACKS=0 turns material packs (parts and terrain) off for the
+/// LLOYD_MATPACKS=0 turns material packs (parts and terrain) off for the
 /// run: test runs compared with the offline Studio, which can't load them.
 pub fn init_from_env() {
-    if std::env::var("RUSTUDIO_MATPACKS").is_ok_and(|v| v == "0") {
+    if std::env::var("LLOYD_MATPACKS").is_ok_and(|v| v == "0") {
         set_enabled(false);
     }
 }
@@ -622,7 +622,7 @@ pub fn set_enabled(on: bool) {
     }
 }
 
-/// Material packs are on (RUSTUDIO_MATPACKS isn't 0).
+/// Material packs are on (LLOYD_MATPACKS isn't 0).
 pub fn enabled() -> bool {
     !PACKS_OFF.load(Ordering::Relaxed)
 }
@@ -1020,7 +1020,7 @@ fn top_level_mean(albedo: &[u8]) -> [f32; 3] {
 // - fidelity QkA= (42 40): G roughness, B emissive mask, A height.
 // Their albedo is not the pack's colour map: ~7 levels darker on Brick.
 // The raw maps stay the fallback (offline without a cache, or
-// RUSTUDIO_TERRAIN_ACR=0).
+// LLOYD_TERRAIN_ACR=0).
 
 /// Key bit: the pack's maps built from its KTX2 representations.
 const ACR_BIT: u64 = 1 << 61;
@@ -1035,7 +1035,7 @@ const ACR_REPS: [(&str, &str); 3] = [
 
 fn acr_enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| !std::env::var("RUSTUDIO_TERRAIN_ACR").is_ok_and(|v| v == "0"))
+    *ON.get_or_init(|| !std::env::var("LLOYD_TERRAIN_ACR").is_ok_and(|v| v == "0"))
 }
 
 /// One KTX2 representation of a pack: the disk cache, else assetdelivery

@@ -2,9 +2,9 @@ Roblox Studio Lloyd — โปรเจกต์ Android
 
 สิ่งที่ตั้งค่าไว้
 - ชื่อแอป: Roblox Studio Lloyd
-- Application ID: com.lloyd.robloxstudio (แยกจากแพ็กเกจ Rustudio เดิม)
+- Application ID: com.lloyd.robloxstudio (แยกจากแพ็กเกจ Lloyd Studio เดิม)
 - ไอคอน: assets/icons/lloyd-*.png
-- ใช้ UI และระบบแก้ไข/ทดสอบโปรเจกต์จากซอร์ส Rustudio ที่แนบมา
+- ใช้ UI และระบบแก้ไข/ทดสอบโปรเจกต์จากซอร์ส Lloyd Studio ที่แนบมา
 
 สถานะ
 - ไฟล์นี้เป็นซอร์สโปรเจกต์ ไม่ใช่ APK ที่ติดตั้งได้

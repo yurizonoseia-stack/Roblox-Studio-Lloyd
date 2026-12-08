@@ -3,7 +3,7 @@
 //! accepted it; anything else is "signed out".
 //!
 //! Where the cookie comes from: the login keyring (the `keyring` crate,
-//! service `rustudio`, user `roblox-cookie`), else `~/.config/rustudio/roblox-cookie`
+//! service `lloyd`, user `roblox-cookie`), else `~/.config/lloyd/roblox-cookie`
 //! (mode 600, one line, written by hand), which is then imported into the
 //! keyring. The value lives only in memory and in those two places: it is
 //! never formatted into a message, log line, error or file. [`Cookie`]'s
@@ -83,7 +83,7 @@ impl Cookie {
     /// invalidates them). Not reversible to the value.
     pub fn cache_key(&self) -> String {
         let mut h = Sha256::new();
-        h.update(b"rustudio-session-cache-v1\0");
+        h.update(b"lloyd-session-cache-v1\0");
         h.update(self.0.as_bytes());
         h.finalize().iter().map(|b| format!("{b:02x}")).collect()
     }
@@ -94,9 +94,9 @@ impl Cookie {
     }
 }
 
-/// `~/.config/rustudio/roblox-cookie`.
+/// `~/.config/lloyd/roblox-cookie`.
 pub fn cookie_file() -> PathBuf {
-    if let Ok(p) = std::env::var("RUSTUDIO_COOKIE_FILE") {
+    if let Ok(p) = std::env::var("LLOYD_COOKIE_FILE") {
         return PathBuf::from(p);
     }
     dirs::config_dir()
@@ -116,11 +116,11 @@ pub enum CookieSource {
 }
 
 fn keyring_disabled() -> bool {
-    std::env::var_os("RUSTUDIO_NO_KEYRING").is_some()
+    std::env::var_os("LLOYD_NO_KEYRING").is_some()
 }
 
 /// Sessions older builds stored with `secret-tool` (attributes `service
-/// rustudio key roblox-cookie`, plus `user <id>` for saved accounts). The
+/// lloyd key roblox-cookie`, plus `user <id>` for saved accounts). The
 /// keyring crate looks items up by `service` and `username`, so it doesn't
 /// see them. One is read once, moved into the keyring and then removed.
 #[cfg(all(unix, not(target_os = "macos"), not(test)))]
@@ -190,7 +190,7 @@ mod legacy {
 }
 
 /// Reads a session from the keyring (entry `user` under service
-/// `rustudio`), else from where `secret-tool` kept it before.
+/// `lloyd`), else from where `secret-tool` kept it before.
 fn secret_lookup(user: &str, legacy_attrs: &[&str]) -> Option<Cookie> {
     if keyring_disabled() {
         return None;
@@ -207,7 +207,7 @@ fn secret_lookup(user: &str, legacy_attrs: &[&str]) -> Option<Cookie> {
 
 fn secret_store(user: &str, c: &Cookie) -> Result<()> {
     if keyring_disabled() {
-        return Err(Error::new("keyring disabled (RUSTUDIO_NO_KEYRING)"));
+        return Err(Error::new("keyring disabled (LLOYD_NO_KEYRING)"));
     }
     crate::store::save(user, c.0.as_bytes())
         .map_err(|_| Error::new("the login keyring refused to store the session"))
@@ -225,7 +225,7 @@ fn secret_clear(user: &str, legacy_attrs: &[&str]) {
 
 const LEGACY_COOKIE: [&str; 4] = ["service", KEYRING_SERVICE, "key", KEYRING_KEY];
 
-/// The keyring copy (service `rustudio`, user `roblox-cookie`).
+/// The keyring copy (service `lloyd`, user `roblox-cookie`).
 pub fn keyring_cookie() -> Option<Cookie> {
     secret_lookup(KEYRING_KEY, &LEGACY_COOKIE)
 }
@@ -368,7 +368,7 @@ impl Profile {
     }
 }
 
-/// Display cache, keyed to the cookie: `~/.cache/rustudio/session.json`
+/// Display cache, keyed to the cookie: `~/.cache/lloyd/session.json`
 /// holds the profile and avatar JSON of the last session and the cookie's
 /// one-way key; any other cookie misses it. It is never what decides
 /// "signed in".
@@ -381,10 +381,10 @@ pub struct ProfileCache {
 }
 
 pub fn cache_path() -> PathBuf {
-    if let Ok(p) = std::env::var("RUSTUDIO_SESSION_CACHE") {
+    if let Ok(p) = std::env::var("LLOYD_SESSION_CACHE") {
         return PathBuf::from(p);
     }
-    let base = std::env::var("RUSTUDIO_CACHE_DIR")
+    let base = std::env::var("LLOYD_CACHE_DIR")
         .ok()
         .filter(|s| !s.is_empty())
         .map(PathBuf::from)
@@ -453,7 +453,7 @@ fn session_agent_with_timeout(timeout: Option<std::time::Duration>) -> ureq::Age
         .max_idle_connections_per_host(crate::http::MAX_IDLE_CONNECTIONS_PER_HOST)
         .max_idle_connections(crate::http::MAX_IDLE_CONNECTIONS)
         .user_agent(concat!(
-            "Mozilla/5.0 (X11; Linux x86_64) rustudio/",
+            "Mozilla/5.0 (X11; Linux x86_64) lloyd/",
             env!("CARGO_PKG_VERSION")
         ))
         .build();
@@ -1539,7 +1539,7 @@ mod live {
 mod live_assets {
     use super::*;
 
-    /// Saves login-only assets to /tmp/rs-auth (RUSTUDIO_FETCH=id,id,…) and
+    /// Saves login-only assets to /tmp/rs-auth (LLOYD_FETCH=id,id,…) and
     /// prints the avatar JSON's top-level keys.
     #[test]
     #[ignore]
@@ -1549,7 +1549,7 @@ mod live_assets {
         };
         let s = Session::validate(c).expect("session");
         let _ = std::fs::create_dir_all("/tmp/rs-auth");
-        for id in std::env::var("RUSTUDIO_FETCH")
+        for id in std::env::var("LLOYD_FETCH")
             .unwrap_or_default()
             .split(',')
             .filter_map(|x| x.parse::<u64>().ok())

@@ -24,7 +24,7 @@ pub struct Options {
     pub paced: bool,
 }
 
-/// The wgpu device as eframe would make it (rustudio's limits and
+/// The wgpu device as eframe would make it (lloyd's limits and
 /// features: main.rs), without a surface.
 fn render_state(config: &egui_wgpu::WgpuConfiguration) -> Result<egui_wgpu::RenderState, String> {
     pollster::block_on(async {
@@ -257,8 +257,8 @@ pub fn run<A: eframe::App>(
     }
 }
 
-/// The interactive window presents in mailbox mode (Settings > rustudio >
-/// Performance > Presentation, `RUSTUDIO_PERF_PRESENT=fifo` forces Fifo).
+/// The interactive window presents in mailbox mode (Settings > lloyd >
+/// Performance > Presentation, `LLOYD_PERF_PRESENT=fifo` forces Fifo).
 pub fn interactive_mailbox() -> bool {
     lloyd_core::rustudio_settings::performance_value("present") != "fifo"
 }
@@ -276,7 +276,7 @@ pub fn wgpu_options(bench_mode: bool) -> egui_wgpu::WgpuConfiguration {
 /// `wgpu_options` with the last word on the setup: `finish` takes the
 /// configured `WgpuSetupCreateNew` and answers the setup eframe runs with
 /// (the studio hands a Snapdragon phone's Turnip driver its own objects:
-/// `rustudio::wgpu_setup`).
+/// `lloyd::wgpu_setup`).
 pub fn wgpu_options_with(
     bench_mode: bool,
     finish: impl FnOnce(egui_wgpu::WgpuSetupCreateNew) -> egui_wgpu::WgpuSetup,
@@ -317,7 +317,7 @@ pub fn wgpu_options_with(
                 d.required_limits = lloyd_render::gpu_caps::required_limits(&adapter.limits());
                 // Studio HBAO writes its full-resolution R8 visibility UAV.
                 d.required_features |= adapter.features() & (egui_wgpu::wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES | egui_wgpu::wgpu::Features::RG11B10UFLOAT_RENDERABLE);
-                // RUSTUDIO_GPU_TIMING: timestamp queries (gpu_timing.rs).
+                // LLOYD_GPU_TIMING: timestamp queries (gpu_timing.rs).
                 d.required_features |= lloyd_render::gpu_timing::features(adapter.features());
                 // The driver's pipeline cache, kept between runs (Vulkan;
                 // pipeline_cache.rs): a second start skips the shader compiles
@@ -329,8 +329,8 @@ pub fn wgpu_options_with(
                 // with them and 1.79-1.81 GB with these, with the same frame
                 // instructions, GPU time and texture load time (RX 9070,
                 // Vulkan; Windows RTX 3070: 1.83-2.09 -> 1.58-1.61 GB).
-                // RUSTUDIO_GPU_MEMORY=performance: wgpu's default blocks.
-                if std::env::var("RUSTUDIO_GPU_MEMORY").ok().as_deref() != Some("performance") {
+                // LLOYD_GPU_MEMORY=performance: wgpu's default blocks.
+                if std::env::var("LLOYD_GPU_MEMORY").ok().as_deref() != Some("performance") {
                     d.memory_hints = egui_wgpu::wgpu::MemoryHints::MemoryUsage;
                 }
                 d
@@ -340,17 +340,17 @@ pub fn wgpu_options_with(
         surface: egui_wgpu::SurfaceConfig {
             // No vsync when measuring or driven for captures: a shot waits
             // for a few frames after each camera move.
-            present_mode: present_mode(bench_mode || std::env::var_os("RUSTUDIO_CONTROL").is_some()),
+            present_mode: present_mode(bench_mode || std::env::var_os("LLOYD_CONTROL").is_some()),
             desired_maximum_frame_latency: Some(frame_latency()),
         },
         ..Default::default()
     }
 }
 
-/// Explicit Presentation override from `RUSTUDIO_PERF_PRESENT` or the saved
-/// `"present"` setting in `rustudio-settings.json`.
+/// Explicit Presentation override from `LLOYD_PERF_PRESENT` or the saved
+/// `"present"` setting in `lloyd-settings.json`.
 fn perf_present_override() -> Option<String> {
-    std::env::var("RUSTUDIO_PERF_PRESENT")
+    std::env::var("LLOYD_PERF_PRESENT")
         .ok()
         .or_else(|| {
             lloyd_core::rustudio_settings::saved_value("present")
@@ -360,9 +360,9 @@ fn perf_present_override() -> Option<String> {
         .filter(|v| !v.is_empty())
 }
 
-/// The swapchain's present mode: `RUSTUDIO_PRESENT_MODE` overrides for
+/// The swapchain's present mode: `LLOYD_PRESENT_MODE` overrides for
 /// measuring (`fifo`, `relaxed`, `mailbox`, `immediate`, `vsync`, `novsync`).
-/// Otherwise, explicit `RUSTUDIO_PERF_PRESENT` / saved `"present"` settings
+/// Otherwise, explicit `LLOYD_PERF_PRESENT` / saved `"present"` settings
 /// (`novsync`, `immediate`, `mailbox`, `fifo`, `vsync`, `relaxed`) are honored
 /// on all platforms including Android. When not explicitly set to `"fifo"` or
 /// `"vsync"`, Android defaults to `PresentMode::AutoNoVsync` (selecting
@@ -373,7 +373,7 @@ fn perf_present_override() -> Option<String> {
 /// vsync".
 pub fn present_mode(no_vsync: bool) -> egui_wgpu::wgpu::PresentMode {
     use egui_wgpu::wgpu::PresentMode;
-    if let Some(env_mode) = std::env::var("RUSTUDIO_PRESENT_MODE").ok().as_deref().map(str::trim) {
+    if let Some(env_mode) = std::env::var("LLOYD_PRESENT_MODE").ok().as_deref().map(str::trim) {
         match env_mode.to_ascii_lowercase().as_str() {
             "fifo" => return PresentMode::Fifo,
             "relaxed" => return PresentMode::FifoRelaxed,
@@ -430,7 +430,7 @@ pub fn present_mode(no_vsync: bool) -> egui_wgpu::wgpu::PresentMode {
 /// nothing, half the refresh rate at best (the first phone measurements:
 /// ~31 ms waited per frame at 60 Hz whether the camera moved or not; egui
 /// notes the same halving on iOS). Three images let the next frame start
-/// while the last one is still queued. `RUSTUDIO_FRAME_LATENCY` (1 to 3)
+/// while the last one is still queued. `LLOYD_FRAME_LATENCY` (1 to 3)
 /// overrides, for measuring.
 #[cfg(target_os = "android")]
 fn is_android_powervr_gles() -> bool {
@@ -486,7 +486,7 @@ pub fn frame_latency() -> u32 {
     let default = if is_android_powervr_gles() { 1 } else { 2 };
     #[cfg(not(target_os = "android"))]
     let default = 1;
-    std::env::var("RUSTUDIO_FRAME_LATENCY")
+    std::env::var("LLOYD_FRAME_LATENCY")
         .ok()
         .and_then(|v| v.trim().parse::<u32>().ok())
         .map_or(default, |n| n.clamp(1, 3))

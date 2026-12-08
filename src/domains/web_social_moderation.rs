@@ -15,7 +15,7 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
     ctx.set("poll", lua.globals().get::<mlua::Function>("__ws_poll")?)?;
     let method: mlua::Function = lua
         .load(REVIEW)
-        .set_name("=rustudio.web_social.moderation")
+        .set_name("=lloyd.web_social.moderation")
         .call(ctx)?;
     lua.globals()
         .get::<Table>("__rs_lua_methods")?

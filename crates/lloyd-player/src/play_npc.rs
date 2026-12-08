@@ -169,9 +169,9 @@ impl Game {
             let new = found.iter().filter(|f| by_model.is_none_or(|m| !m.contains_key(&f.0))).count();
             (new <= 1).then_some(found)
         });
-        // RUSTUDIO_NPC_SCAN_CHECK=1: the full walk as well, compared.
+        // LLOYD_NPC_SCAN_CHECK=1: the full walk as well, compared.
         static CHECK: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        if let (Some(q), true) = (&quick, *CHECK.get_or_init(|| std::env::var_os("RUSTUDIO_NPC_SCAN_CHECK").is_some())) {
+        if let (Some(q), true) = (&quick, *CHECK.get_or_init(|| std::env::var_os("LLOYD_NPC_SCAN_CHECK").is_some())) {
             let full: Vec<(Ref, Ref, Ref)> =
                 doc.dom.descendants_of(ws).filter(|i| i.class == "Humanoid").filter_map(|i| drivable(i.referent())).collect();
             let key = |v: &[(Ref, Ref, Ref)]| {

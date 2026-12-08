@@ -3,7 +3,7 @@
 //! without restarting it.
 //!
 //! - **Transport** (server.rs): Streamable HTTP on 127.0.0.1, a bearer
-//!   token, one port per window (44755 and up). `rustudio mcp` (bridge.rs)
+//!   token, one port per window (44755 and up). `lloyd mcp` (bridge.rs)
 //!   is a stdio server that finds the open windows (sessions.rs) and
 //!   forwards to one, for clients that start their servers themselves.
 //! - **Tools** (tools.rs, exec.rs): the place tree, properties, scripts,
@@ -168,7 +168,7 @@ pub struct Mcp {
     /// The person allowed every call until the window closes.
     pub allow_all: bool,
     started: bool,
-    /// `RUSTUDIO_MCP=<port>`: on for this run whatever the settings say.
+    /// `LLOYD_MCP=<port>`: on for this run whatever the settings say.
     pub(crate) env_port: Option<u16>,
     session_file: Option<PathBuf>,
     session_json: String,
@@ -221,7 +221,7 @@ impl Mcp {
             return;
         }
         self.started = true;
-        let file = if keep || std::env::var_os("RUSTUDIO_MCP_SETTINGS").is_some() { settings::path() } else { None };
+        let file = if keep || std::env::var_os("LLOYD_MCP_SETTINGS").is_some() { settings::path() } else { None };
         self.settings = McpSettings::load(file.as_deref());
         // A token made now is kept, so the snippet stays valid.
         if let Some(f) = &file {
@@ -230,14 +230,14 @@ impl Mcp {
             }
         }
         self.settings_file = file;
-        self.env_port = std::env::var("RUSTUDIO_MCP").ok().and_then(|v| match v.trim() {
+        self.env_port = std::env::var("LLOYD_MCP").ok().and_then(|v| match v.trim() {
             "" | "0" => None,
             "1" => Some(self.settings.port),
             p => p.parse().ok(),
         });
-        // RUSTUDIO_MCP_PANEL=1 | settings | connect | activity: the panel
+        // LLOYD_MCP_PANEL=1 | settings | connect | activity: the panel
         // open from the start, on that page (screenshots).
-        if let Ok(v) = std::env::var("RUSTUDIO_MCP_PANEL") {
+        if let Ok(v) = std::env::var("LLOYD_MCP_PANEL") {
             self.panel_open = !v.is_empty() && v != "0";
             self.tab = match v.as_str() {
                 "connect" => ui::Tab::Connect,
@@ -245,7 +245,7 @@ impl Mcp {
                 _ => ui::Tab::Settings,
             };
         }
-        if let Ok(t) = std::env::var("RUSTUDIO_MCP_TOKEN") {
+        if let Ok(t) = std::env::var("LLOYD_MCP_TOKEN") {
             if !t.is_empty() {
                 self.settings.token = t;
             }
@@ -312,10 +312,10 @@ impl Mcp {
         self.shared.lock().unwrap().clients.clear();
         // Calls still queued or running get an answer.
         for p in self.pending.drain(..) {
-            let _ = p.reply.send(ToolResult::error("rustudio's MCP server was turned off"));
+            let _ = p.reply.send(ToolResult::error("lloyd's MCP server was turned off"));
         }
         for (job, _, _) in self.confirm.drain(..) {
-            let _ = job.reply.send(ToolResult::error("rustudio's MCP server was turned off"));
+            let _ = job.reply.send(ToolResult::error("lloyd's MCP server was turned off"));
         }
         if let Some(f) = self.session_file.take() {
             let _ = std::fs::remove_file(f);
@@ -413,7 +413,7 @@ impl crate::app::Editor {
         // Calls the person didn't answer in time.
         while self.mcp.confirm.front().is_some_and(|(_, _, at)| at.elapsed() > CONFIRM_TIMEOUT) {
             let (job, act, _) = self.mcp.confirm.pop_front().unwrap();
-            self.mcp_finish(job.reply, act, ToolResult::error("Nobody allowed this call in rustudio within 2 minutes (the MCP panel asks the person to allow writes)."));
+            self.mcp_finish(job.reply, act, ToolResult::error("Nobody allowed this call in lloyd within 2 minutes (the MCP panel asks the person to allow writes)."));
         }
         let pending = std::mem::take(&mut self.mcp.pending);
         for mut p in pending {
@@ -454,7 +454,7 @@ impl crate::app::Editor {
         if allow {
             self.mcp_run(job, act);
         } else {
-            self.mcp_finish(job.reply, act, ToolResult::error("The person in rustudio declined this call."));
+            self.mcp_finish(job.reply, act, ToolResult::error("The person in lloyd declined this call."));
         }
     }
 
@@ -466,7 +466,7 @@ impl crate::app::Editor {
     fn mcp_gate(&self, job: &Job) -> Result<bool, String> {
         let def = tools::find(&job.tool).ok_or_else(|| format!("Unknown tool {}", job.tool))?;
         let s = &self.mcp.settings;
-        let off = |g: Group| format!("The \"{}\" tool group is off in this rustudio window (top bar > MCP > Allowed tools).", g.label());
+        let off = |g: Group| format!("The \"{}\" tool group is off in this lloyd window (top bar > MCP > Allowed tools).", g.label());
         if !s.groups.allows(def.group) {
             return Err(off(def.group));
         }

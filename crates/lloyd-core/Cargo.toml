@@ -1,6 +1,6 @@
 [package]
 name = "lloyd-core"
-description = "Document, math, shared data types, asset cache, terrain data, logging and bench for rustudio"
+description = "Document, math, shared data types, asset cache, terrain data, logging and bench for lloyd"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

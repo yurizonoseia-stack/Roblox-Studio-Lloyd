@@ -1,5 +1,5 @@
 //! Lists schema properties and event args of given wire value types in a
-//! recorded Team Create stream (RUSTUDIO_TC_STREAM_OUT).
+//! recorded Team Create stream (LLOYD_TC_STREAM_OUT).
 //!   cargo run -p lloyd-net --example tc_types -- STREAM.bin 0x28 [0x27 ...]
 use lloyd_net::replicator::{split_stream, Decoder};
 

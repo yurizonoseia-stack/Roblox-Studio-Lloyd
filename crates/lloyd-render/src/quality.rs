@@ -199,7 +199,7 @@ impl Automatic {
     pub fn profile(&self) -> Profile {
         static FIXED: std::sync::OnceLock<Option<u8>> = std::sync::OnceLock::new();
         let fixed = FIXED.get_or_init(|| {
-            std::env::var("RUSTUDIO_AUTO_QUALITY_LEVEL")
+            std::env::var("LLOYD_AUTO_QUALITY_LEVEL")
                 .ok()?
                 .parse::<u8>()
                 .ok()
@@ -260,7 +260,7 @@ impl Automatic {
 
     fn step(&mut self, up: bool, fast: bool) {
         let previous = self.level;
-        if std::env::var_os("RUSTUDIO_QUALITY_TRACE").is_some() {
+        if std::env::var_os("LLOYD_QUALITY_TRACE").is_some() {
             let next = if up { self.level + 1 } else { self.level - 1 };
             eprintln!(
                 "render quality {} -> {next} (frame {:.2} ms, render {:.2} ms, fast={fast})",

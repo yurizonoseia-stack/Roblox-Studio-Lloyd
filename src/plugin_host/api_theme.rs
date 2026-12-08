@@ -4,8 +4,8 @@
 //! real Studio for both themes into studio_theme.txt (one line per
 //! Enum.StudioStyleGuideColor: name, then the hex colour per
 //! StudioStyleGuideModifier in enum order Default, Selected, Pressed,
-//! Disabled, Hover). The theme is Studio Settings > Theme (rustudio's
-//! store); "Default" follows rustudio's own UI, which is dark.
+//! Disabled, Hover). The theme is Studio Settings > Theme (lloyd's
+//! store); "Default" follows lloyd's own UI, which is dark.
 
 use std::collections::HashMap;
 use std::sync::OnceLock;
@@ -152,7 +152,7 @@ pub fn note_theme(lua: &Lua) {
     lua.set_app_data(SeenTheme(theme_name()));
 }
 
-/// Once a frame (the plugin host): the person switched rustudio's theme
+/// Once a frame (the plugin host): the person switched lloyd's theme
 /// (Studio Settings > Theme): `settings().Studio` fires Changed("Theme")
 /// and ThemeChanged, as Studio's does when its theme changes.
 pub fn watch_theme(lua: &Lua) -> mlua::Result<bool> {

@@ -20,7 +20,7 @@
 //! first). Between the hand-over and the join the main thread records the
 //! rest of the frame and builds egui's.
 //!
-//! RUSTUDIO_RENDER_THREAD=0 performs on the calling thread.
+//! LLOYD_RENDER_THREAD=0 performs on the calling thread.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Condvar, LazyLock, Mutex};
@@ -45,7 +45,7 @@ struct Thread {
 }
 
 static THREAD: LazyLock<Option<Thread>> = LazyLock::new(|| {
-    if std::env::var("RUSTUDIO_RENDER_THREAD").is_ok_and(|v| v == "0") {
+    if std::env::var("LLOYD_RENDER_THREAD").is_ok_and(|v| v == "0") {
         return None;
     }
     // (the window's painter joins this thread before egui's paint)

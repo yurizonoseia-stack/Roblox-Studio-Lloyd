@@ -3,7 +3,7 @@
 //! Sensitivity (MouseSensitivity) and Camera Inverted (CameraYInverted).
 //! Without this every Play started at full volume again.
 //!
-//! `$XDG_CONFIG_HOME/rustudio/game-settings.json`. Only runs a person
+//! `$XDG_CONFIG_HOME/lloyd/game-settings.json`. Only runs a person
 //! drives read or write it (`Harness::plain`): tests and harness runs keep
 //! the defaults and never touch the user's file.
 

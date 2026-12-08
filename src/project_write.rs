@@ -1,4 +1,4 @@
-//! Write-back: edits made in rustudio to synced instances go to the file
+//! Write-back: edits made in lloyd to synced instances go to the file
 //! each one came from (src/project_sync.rs keeps the map). Only changed bytes
 //! are written, in place, with the file's own line endings; new instances
 //! get new files in the folder their parent maps to; removed ones move to
@@ -176,9 +176,9 @@ impl ProjectState {
             }
             return;
         }
-        // RUSTUDIO_TRASH_DIR: an XDG-layout trash folder used on every
+        // LLOYD_TRASH_DIR: an XDG-layout trash folder used on every
         // system instead of the desktop's own (tests).
-        let own = std::env::var_os("RUSTUDIO_TRASH_DIR").filter(|d| !d.is_empty()).map(PathBuf::from);
+        let own = std::env::var_os("LLOYD_TRASH_DIR").filter(|d| !d.is_empty()).map(PathBuf::from);
         if let Some(r) = own.is_none().then(|| lloyd_core::platform::native_trash(path)).flatten() {
             match r {
                 Ok(()) => {

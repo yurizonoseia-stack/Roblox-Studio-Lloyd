@@ -1005,7 +1005,7 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
     )?;
     let m: Table = lua
         .load(include_str!("gui_input.luau"))
-        .set_name("=rustudio.gui_input")
+        .set_name("=lloyd.gui_input")
         .call(g)?;
     m.set("defaults", lua.create_table()?)?;
     lua.set_named_registry_value("rs_gui_input", m)?;

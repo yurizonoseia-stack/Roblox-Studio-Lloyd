@@ -1117,14 +1117,14 @@ mod tests {
         assert_eq!(colormap_material([12, 84, 92]), WATER);
     }
 
-    /// `RUSTUDIO_TERRAIN_DUMP=<path> cargo test terrain_gen::tests::dump_columns -- --ignored`:
+    /// `LLOYD_TERRAIN_DUMP=<path> cargo test terrain_gen::tests::dump_columns -- --ignored`:
     /// per column (x fastest, then z) "height_in_tenths_of_a_voxel:material"
     /// for the all-biomes 256 × 64 × 256 box centred on the origin, the
     /// same shape a Studio ReadVoxels dump gives (for comparing the two).
     #[test]
     #[ignore]
     fn dump_columns() {
-        let Ok(path) = std::env::var("RUSTUDIO_TERRAIN_DUMP") else { return };
+        let Ok(path) = std::env::var("LLOYD_TERRAIN_DUMP") else { return };
         let o = Options { biomes: Biome::ALL.to_vec(), ..opts() };
         let (lo, size) = ([-128, -32, -128], [256, 64, 256]);
         let t = std::time::Instant::now();
@@ -1149,14 +1149,14 @@ mod tests {
         std::fs::write(path, out).unwrap();
     }
 
-    /// `RUSTUDIO_TERRAIN_PLACE=<path.rbxl> cargo test terrain_gen::tests::write_generated_place -- --ignored`:
+    /// `LLOYD_TERRAIN_PLACE=<path.rbxl> cargo test terrain_gen::tests::write_generated_place -- --ignored`:
     /// a place with no baseplate whose terrain is Generate over Studio's
     /// box Position (0, 160, 0), Size (2048, 336, 2048), all biomes, the
     /// other settings default, for screenshots next to Studio's.
     #[test]
     #[ignore]
     fn write_generated_place() {
-        let Ok(path) = std::env::var("RUSTUDIO_TERRAIN_PLACE") else { return };
+        let Ok(path) = std::env::var("LLOYD_TERRAIN_PLACE") else { return };
         let mut doc = lloyd_core::doc::Document::new_place();
         let ws = doc.workspace().expect("workspace");
         for name in ["Baseplate", "SpawnLocation"] {

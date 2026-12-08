@@ -1,5 +1,5 @@
-//! `rustudio --api-coverage OUT`: how much of Studio's API (app/api-dump.json)
-//! rustudio implements, measured through the gap telemetry rather than
+//! `lloyd --api-coverage OUT`: how much of Studio's API (app/api-dump.json)
+//! lloyd implements, measured through the gap telemetry rather than
 //! estimated. Headless: one instance of every class in the dump is put in a
 //! place (services at the root, the rest in a folder, so even classes a
 //! script can't create are covered), then a script running in the real
@@ -23,7 +23,7 @@ use lloyd_engine::runtime::{RunMode, World};
 
 const PROBE: &str = r#"
 local folder = game:GetService("ReplicatedStorage"):FindFirstChild("__CoverageProbe")
--- Objects rustudio builds in Luau, got the way scripts get them.
+-- Objects lloyd builds in Luau, got the way scripts get them.
 local made = {}
 local factories = {
 	["@AnimationTrack"] = function()
@@ -75,7 +75,7 @@ __cov_fails = fails
 "#;
 
 pub fn run(out: &Path, gap_files: &[std::path::PathBuf]) -> Result<serde_json::Value, String> {
-    let api = lloyd_core::api::get().ok_or("app/api-dump.json not found (RUSTUDIO_API_DUMP)")?;
+    let api = lloyd_core::api::get().ok_or("app/api-dump.json not found (LLOYD_API_DUMP)")?;
     lloyd_core::telemetry::enable();
 
     let mut doc = Document::new_place();

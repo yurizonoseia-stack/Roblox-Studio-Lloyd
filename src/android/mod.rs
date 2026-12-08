@@ -1,7 +1,7 @@
 //! The Android app. `NativeActivity` loads `liblloyd_android.so`
 //! (crates/lloyd-android), whose `android_main` calls [`run`] with the
 //! `AndroidApp` handle android-activity made for it; everything after that
-//! is the same `RustudioApp` as on a desktop, in eframe's Android backend.
+//! is the same `Lloyd StudioApp` as on a desktop, in eframe's Android backend.
 //!
 //! What differs from a desktop and lives here:
 //!
@@ -11,7 +11,7 @@
 //!   `getCacheDir()`), and `api-dump.json` is unpacked from the APK's
 //!   assets ([`assets`]).
 //! * Logging: `log` lines, and anything printed to stdout / stderr, go to
-//!   logcat under the tag `rustudio` ([`logcat`]).
+//!   logcat under the tag `lloyd` ([`logcat`]).
 //! * The lifecycle: eframe's wgpu backend drops the window and its surface
 //!   in `suspended()` and makes them again in `resumed()`, so the GPU
 //!   objects survive the activity going to the background; a rotation
@@ -102,14 +102,14 @@ fn export_env() {
     set("XDG_DATA_HOME", &data_dir());
     set("TMPDIR", &cache.join("tmp"));
     let _ = std::fs::create_dir_all(cache.join("tmp"));
-    // The editor's RUSTUDIO_* switches, for a device that has no shell
+    // The editor's LLOYD_* switches, for a device that has no shell
     // environment to launch from:
-    //   adb shell setprop debug.lloyd.env "RUSTUDIO_NO_NATIVE=1 RUSTUDIO_QUALITY_TRACE=1"
+    //   adb shell setprop debug.lloyd.env "LLOYD_NO_NATIVE=1 LLOYD_QUALITY_TRACE=1"
     // (space-separated KEY=VALUE pairs, 91 characters at most; read at
     // start, so relaunch after; `setprop debug.lloyd.env ""` clears).
     for pair in system_property("debug.lloyd.env").split_whitespace() {
         if let Some((k, v)) = pair.split_once('=') {
-            if k.starts_with("RUSTUDIO_") {
+            if k.starts_with("LLOYD_") {
                 log::info!("env from debug.lloyd.env: {k}={v}");
                 // SAFETY: as above, before any other thread.
                 #[allow(unused_unsafe)]
@@ -279,7 +279,7 @@ pub fn run(app: AndroidApp) {
     // (EXIT_SELF) status=0` in `dumpsys activity exit-info` — a clean exit
     // to every tool — with the panic only in logcat. Now the report
     // (crash::install's hook wrote it) is named, the panic goes to logcat
-    // at error level under the rustudio tag, and the process leaves with
+    // at error level under the lloyd tag, and the process leaves with
     // status 101 (Rust's for a panic), so the exit-info tells a crash
     // from a close.
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -288,7 +288,7 @@ pub fn run(app: AndroidApp) {
             options,
             Box::new(move |cc| {
                 lifecycle::note_context(&cc.egui_ctx);
-                let mut app = crate::app::RustudioApp::new(cc, open, crate::app::Harness::interactive(), false);
+                let mut app = crate::app::Lloyd StudioApp::new(cc, open, crate::app::Harness::interactive(), false);
                 touch::setup(&mut app, &cc.egui_ctx);
                 Ok(Box::new(app))
             }),
@@ -339,7 +339,7 @@ pub fn run(app: AndroidApp) {
 /// fatal by default") — in the editor loop that is the exit 101 the
 /// crash report names, for a frame that could have gone on without the
 /// one copy or draw the error refused. Here the device gets a handler:
-/// the error's text goes to logcat (`rustudio` tag; the first
+/// the error's text goes to logcat (`lloyd` tag; the first
 /// [`GPU_ERRORS_LOGGED`] in full, a count after that, so a per-frame
 /// error can't fill the log), [`gpu_errors`] counts them for the perf
 /// log, and the run goes on with the device's driver as it is. Device
@@ -369,7 +369,7 @@ pub fn install_gpu_error_handler(device: &egui_wgpu::wgpu::Device) {
     // every call on this device fails from here on. wgpu says so only here.
     device.set_device_lost_callback(|reason, message| {
         let line = format!(
-            "lloyd: the GPU device is lost ({reason:?}: {message}); nothing more can be drawn with it — the open place is saved to the recovery folder and rustudio restarts"
+            "lloyd: the GPU device is lost ({reason:?}: {message}); nothing more can be drawn with it — the open place is saved to the recovery folder and lloyd restarts"
         );
         log::error!("{line}");
         lloyd_core::crash::note(line);
@@ -462,7 +462,7 @@ pub fn gpu_watch(ed: &mut crate::app::Editor) -> bool {
     } else {
         "No place was open".to_string()
     };
-    let line = format!("lloyd: {why}; nothing more can be drawn. {saved}. rustudio restarts; open the saved copy from Recent or the recovery folder.");
+    let line = format!("lloyd: {why}; nothing more can be drawn. {saved}. lloyd restarts; open the saved copy from Recent or the recovery folder.");
     log::error!("{line}");
     eprintln!("{line}");
     let _ = lloyd_core::crash::write_event(&why, &line);
@@ -496,7 +496,7 @@ pub mod touch {
     /// (The 3D view's first-run quality is Automatic from the lowest
     /// level, in weak-GPU mode, at 75% 3D resolution: gpu_caps.rs
     /// `weak_reason`, rustudio_settings.rs `choice_default`.)
-    pub fn setup(app: &mut crate::app::RustudioApp, ctx: &egui::Context) {
+    pub fn setup(app: &mut crate::app::Lloyd StudioApp, ctx: &egui::Context) {
         let saved = crate::layout_store::load();
         // (the window's size isn't known until the first frame: auto_zoom)
         let explicit_scale = lloyd_core::rustudio_settings::ui_scale();
@@ -561,7 +561,7 @@ pub mod touch {
 /// Roblox's small client-version page and its asset CDN, reached phase by
 /// phase (`lloyd_account::http::probe`) on a thread of its own; the
 /// lines go to Output (through the Studio content messages) and to logcat.
-/// `adb logcat -s rustudio` after a start shows where a slow network's
+/// `adb logcat -s lloyd` after a start shows where a slow network's
 /// time goes.
 fn network_check() {
     let _ = std::thread::Builder::new().name("network-check".into()).spawn(|| {

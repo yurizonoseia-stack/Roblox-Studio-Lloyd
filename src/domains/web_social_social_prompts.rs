@@ -20,7 +20,7 @@ pub fn install(lua:&Lua)->mlua::Result<()> {
         http::background(lua,move |session,_|lloyd_account::web_social::create_expiring_share_link(&session,body).map_err(|e|e.to_string()))
     })?)?;
     ctx.set("poll",lua.globals().get::<mlua::Function>("__ws_poll")?)?;
-    let module:Table=lua.load(SOURCE).set_name("=rustudio.web_social.social_prompts").call(ctx)?;
+    let module:Table=lua.load(SOURCE).set_name("=lloyd.web_social.social_prompts").call(ctx)?;
     let target:Table=lua.globals().get("__rs_lua_methods")?;
     for pair in module.get::<Table>("methods")?.pairs::<String,mlua::Function>() {
         let (name,value)=pair?;target.set(name,value)?;

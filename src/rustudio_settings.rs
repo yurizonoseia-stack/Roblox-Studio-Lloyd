@@ -1,8 +1,8 @@
-//! rustudio's own options (File > Studio Settings > "lloyd" page): the
-//! behaviours that were only reachable through `RUSTUDIO_*` environment
+//! lloyd's own options (File > Studio Settings > "lloyd" page): the
+//! behaviours that were only reachable through `LLOYD_*` environment
 //! variables. Roblox Studio's settings stay in src/studio_settings.rs; these
-//! are rustudio's additions and live in their own file,
-//! `$XDG_CONFIG_HOME/rustudio/rustudio-settings.json` (only values that differ
+//! are lloyd's additions and live in their own file,
+//! `$XDG_CONFIG_HOME/lloyd/lloyd-settings.json` (only values that differ
 //! from the defaults; real Studio never reads it).
 //!
 //! Every option is read through one function below: the environment variable
@@ -11,10 +11,10 @@
 //!
 //! The saved file is loaded only by `init(true)`, which main calls for runs a
 //! person drives (`layout_store::enabled`). Test, harness, bench, headless and
-//! tool runs never call it with true, and `RUSTUDIO_DETERMINISTIC` refuses it
+//! tool runs never call it with true, and `LLOYD_DETERMINISTIC` refuses it
 //! outright, so a choice made in the dialog can't change what a test measures.
-//! `RUSTUDIO_SETTINGS_FILE=<file>` picks the file for any other run (the UI
-//! checks use it), still not under `RUSTUDIO_DETERMINISTIC`.
+//! `LLOYD_SETTINGS_FILE=<file>` picks the file for any other run (the UI
+//! checks use it), still not under `LLOYD_DETERMINISTIC`.
 //!
 //! Options a Play session keeps (solver, spin guard, client link, live data) are
 //! latched at Play start (`latch_for_play`), so a change applies at the next
@@ -53,7 +53,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Physics",
         label: "Physics solver",
         desc: "Studio solver matches Roblox; Legacy (rapier) is the old physics, for places the Studio solver doesn't cover yet. Takes effect at the next Play.",
-        env: "RUSTUDIO_SOLVER",
+        env: "LLOYD_SOLVER",
         kind: OptKind::Choice(SOLVERS),
     },
     Opt {
@@ -61,7 +61,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Physics",
         label: "Spin guard",
         desc: "Stops thin fast-spinning parts gaining speed without limit; off gives Studio's exact rotation step. Studio solver only. Next Play.",
-        env: "RUSTUDIO_SOLVER_GYRO_GUARD",
+        env: "LLOYD_SOLVER_GYRO_GUARD",
         kind: OptKind::Bool,
     },
     Opt {
@@ -69,7 +69,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Physics",
         label: "Client loose parts react to the character",
         desc: "Parts simulated on the client get pushed by your character during Play. Next Play.",
-        env: "RUSTUDIO_NO_CLIENT_LINK",
+        env: "LLOYD_NO_CLIENT_LINK",
         kind: OptKind::Bool,
     },
     Opt {
@@ -77,7 +77,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Assets",
         label: "Classic death sound",
         desc: "Downloads the classic \"oof\" once from Roblox's CDN and plays it for the death sound; off plays Studio's replacement.",
-        env: "RUSTUDIO_NO_STUDIO_FETCH",
+        env: "LLOYD_NO_STUDIO_FETCH",
         kind: OptKind::Bool,
     },
     Opt {
@@ -85,7 +85,7 @@ pub const OPTS: &[Opt] = &[
         cat: "Assets",
         label: "Local asset folder",
         desc: "A folder of <id> or <id>.<ext> files, used only when Roblox's copy of an asset can't be fetched. Empty = off.",
-        env: "RUSTUDIO_LOCAL_ASSETS",
+        env: "LLOYD_LOCAL_ASSETS",
         kind: OptKind::Path,
     },
     Opt {
@@ -93,21 +93,21 @@ pub const OPTS: &[Opt] = &[
         cat: "Data",
         label: "Use live DataStores",
         desc: "Off: in a published place, saves made while playing stay in memory and are thrown away when Play stops. On: Play reads and writes the place's real DataStores, MemoryStores and Messaging, like Studio with API access enabled. Next Play.",
-        env: "RUSTUDIO_LIVE_DATA",
+        env: "LLOYD_LIVE_DATA",
         kind: OptKind::Bool,
     },
     Opt {
         key: "update_check",
         cat: "Updates",
         label: "Check for updates on start",
-        desc: "Looks for a newer rustudio release on GitHub when rustudio starts. Takes effect at the next start.",
-        env: "RUSTUDIO_NO_UPDATE_CHECK",
+        desc: "Looks for a newer lloyd release on GitHub when lloyd starts. Takes effect at the next start.",
+        env: "LLOYD_NO_UPDATE_CHECK",
         kind: OptKind::Bool,
     },
 ];
 
 pub fn opt(key: &str) -> &'static Opt {
-    OPTS.iter().find(|o| o.key == key).expect("rustudio option")
+    OPTS.iter().find(|o| o.key == key).expect("lloyd option")
 }
 
 // ------------------------------------------------------------------ store
@@ -125,8 +125,8 @@ fn default_file() -> PathBuf {
 }
 
 /// Which file a run reads, if any: `persist` (a run a person drives) gives
-/// the user's file, `RUSTUDIO_SETTINGS_FILE` an explicit one; never under
-/// `RUSTUDIO_DETERMINISTIC`.
+/// the user's file, `LLOYD_SETTINGS_FILE` an explicit one; never under
+/// `LLOYD_DETERMINISTIC`.
 fn file_for(persist: bool, deterministic: bool, explicit: Option<PathBuf>) -> Option<PathBuf> {
     if deterministic {
         return None;
@@ -138,8 +138,8 @@ fn file_for(persist: bool, deterministic: bool, explicit: Option<PathBuf>) -> Op
 pub fn init(persist: bool) {
     let file = file_for(
         persist,
-        std::env::var_os("RUSTUDIO_DETERMINISTIC").is_some(),
-        std::env::var_os("RUSTUDIO_SETTINGS_FILE").map(PathBuf::from),
+        std::env::var_os("LLOYD_DETERMINISTIC").is_some(),
+        std::env::var_os("LLOYD_SETTINGS_FILE").map(PathBuf::from),
     );
     let Some(f) = file else { return };
     let vals = std::fs::read_to_string(&f)
@@ -206,7 +206,7 @@ fn env(name: &str) -> Option<String> {
     std::env::var_os(name).map(|v| v.to_string_lossy().into_owned())
 }
 
-/// The solver: `RUSTUDIO_SOLVER` (as before: unset/empty/studio, rapier,
+/// The solver: `LLOYD_SOLVER` (as before: unset/empty/studio, rapier,
 /// studio-nextgen; anything else studio with a note), then saved, then studio.
 pub fn resolve_solver(env: Option<&str>, saved: Option<&Value>) -> crate::solver::SolverKind {
     use crate::solver::SolverKind as K;
@@ -215,7 +215,7 @@ pub fn resolve_solver(env: Option<&str>, saved: Option<&Value>) -> crate::solver
         Some("studio-nextgen") => K::StudioNextGen,
         Some("rapier") => K::Rapier,
         Some(other) => {
-            eprintln!("RUSTUDIO_SOLVER={other:?}: unknown (studio|rapier|studio-nextgen), using studio");
+            eprintln!("LLOYD_SOLVER={other:?}: unknown (studio|rapier|studio-nextgen), using studio");
             K::Studio
         }
         None => match saved.and_then(Value::as_str) {
@@ -225,7 +225,7 @@ pub fn resolve_solver(env: Option<&str>, saved: Option<&Value>) -> crate::solver
     }
 }
 
-/// Spin guard: `RUSTUDIO_SOLVER_GYRO_GUARD=off|0` turns it off (any other
+/// Spin guard: `LLOYD_SOLVER_GYRO_GUARD=off|0` turns it off (any other
 /// value leaves it on, as before), then saved, then on.
 pub fn resolve_spin_guard(env: Option<&str>, saved: Option<&Value>) -> bool {
     match env {
@@ -243,7 +243,7 @@ pub fn resolve_off_switch(env_present: bool, saved: Option<&Value>, default: boo
     }
 }
 
-/// Local asset folder: `RUSTUDIO_LOCAL_ASSETS` when set (empty = off), then
+/// Local asset folder: `LLOYD_LOCAL_ASSETS` when set (empty = off), then
 /// saved, then off.
 pub fn resolve_local_assets(env: Option<&str>, saved: Option<&Value>) -> Option<PathBuf> {
     let p = match env {
@@ -254,14 +254,14 @@ pub fn resolve_local_assets(env: Option<&str>, saved: Option<&Value>) -> Option<
 }
 
 pub fn solver_now() -> crate::solver::SolverKind {
-    resolve_solver(env("RUSTUDIO_SOLVER").as_deref(), saved("solver").as_ref())
+    resolve_solver(env("LLOYD_SOLVER").as_deref(), saved("solver").as_ref())
 }
 
 pub fn spin_guard_now() -> bool {
-    resolve_spin_guard(env("RUSTUDIO_SOLVER_GYRO_GUARD").as_deref(), saved("spin_guard").as_ref())
+    resolve_spin_guard(env("LLOYD_SOLVER_GYRO_GUARD").as_deref(), saved("spin_guard").as_ref())
 }
 
-/// Live cloud data in a published place: `RUSTUDIO_LIVE_DATA` when set (only
+/// Live cloud data in a published place: `LLOYD_LIVE_DATA` when set (only
 /// "1" means live, as before), then saved, then off.
 pub fn resolve_live_data(env: Option<&str>, saved: Option<&Value>) -> bool {
     match env {
@@ -271,32 +271,32 @@ pub fn resolve_live_data(env: Option<&str>, saved: Option<&Value>) -> bool {
 }
 
 pub fn live_data_now() -> bool {
-    resolve_live_data(env("RUSTUDIO_LIVE_DATA").as_deref(), saved("live_data").as_ref())
+    resolve_live_data(env("LLOYD_LIVE_DATA").as_deref(), saved("live_data").as_ref())
 }
 
 pub fn client_link_now() -> bool {
-    resolve_off_switch(env("RUSTUDIO_NO_CLIENT_LINK").is_some(), saved("client_link").as_ref(), true)
+    resolve_off_switch(env("LLOYD_NO_CLIENT_LINK").is_some(), saved("client_link").as_ref(), true)
 }
 
-/// Fetch the classic death sound: off under `RUSTUDIO_NO_STUDIO_FETCH`.
+/// Fetch the classic death sound: off under `LLOYD_NO_STUDIO_FETCH`.
 pub fn classic_death_sound_fetch() -> bool {
-    resolve_off_switch(env("RUSTUDIO_NO_STUDIO_FETCH").is_some(), saved("classic_death_sound").as_ref(), true)
+    resolve_off_switch(env("LLOYD_NO_STUDIO_FETCH").is_some(), saved("classic_death_sound").as_ref(), true)
 }
 
-/// Play the classic death sound once fetched. `RUSTUDIO_NO_STUDIO_FETCH`
+/// Play the classic death sound once fetched. `LLOYD_NO_STUDIO_FETCH`
 /// only stops downloads (as before), so with it set a fetched file still plays.
 pub fn classic_death_sound_use() -> bool {
-    env("RUSTUDIO_NO_STUDIO_FETCH").is_some() || saved("classic_death_sound").and_then(|v| v.as_bool()).unwrap_or(true)
+    env("LLOYD_NO_STUDIO_FETCH").is_some() || saved("classic_death_sound").and_then(|v| v.as_bool()).unwrap_or(true)
 }
 
-/// The GitHub release check at start (`RUSTUDIO_UI_SHOTS` keeps it off too).
+/// The GitHub release check at start (`LLOYD_UI_SHOTS` keeps it off too).
 pub fn update_check() -> bool {
-    env("RUSTUDIO_UI_SHOTS").is_none()
-        && resolve_off_switch(env("RUSTUDIO_NO_UPDATE_CHECK").is_some(), saved("update_check").as_ref(), true)
+    env("LLOYD_UI_SHOTS").is_none()
+        && resolve_off_switch(env("LLOYD_NO_UPDATE_CHECK").is_some(), saved("update_check").as_ref(), true)
 }
 
 pub fn local_assets() -> Option<PathBuf> {
-    resolve_local_assets(env("RUSTUDIO_LOCAL_ASSETS").as_deref(), saved("local_assets").as_ref())
+    resolve_local_assets(env("LLOYD_LOCAL_ASSETS").as_deref(), saved("local_assets").as_ref())
 }
 
 // ------------------------------------------------------------------ latched per Play
@@ -373,8 +373,8 @@ pub fn overridden_by(o: &Opt) -> Option<&'static str> {
     if env(o.env).is_some() {
         return Some(o.env);
     }
-    if o.key == "update_check" && env("RUSTUDIO_UI_SHOTS").is_some() {
-        return Some("RUSTUDIO_UI_SHOTS");
+    if o.key == "update_check" && env("LLOYD_UI_SHOTS").is_some() {
+        return Some("LLOYD_UI_SHOTS");
     }
     None
 }
@@ -478,7 +478,7 @@ mod tests {
     #[test]
     fn harness_runs_never_load_the_saved_file() {
         // Runs a person drives read the user's file; harness runs (persist
-        // false) read nothing unless a file is named; RUSTUDIO_DETERMINISTIC
+        // false) read nothing unless a file is named; LLOYD_DETERMINISTIC
         // reads nothing at all.
         assert_eq!(file_for(true, false, None), Some(default_file()));
         assert_eq!(file_for(false, false, None), None);

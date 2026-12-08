@@ -40,7 +40,7 @@ pub struct AvatarLook {
     pub animations: Vec<(String, u64, Vec<u8>)>,
     /// Equipped emotes: (name, emote asset id, wheel slot 1–8).
     pub emotes: Vec<(String, u64, u32)>,
-    /// Worn items rustudio can't show yet (emotes…).
+    /// Worn items lloyd can't show yet (emotes…).
     pub skipped: Vec<String>,
 }
 

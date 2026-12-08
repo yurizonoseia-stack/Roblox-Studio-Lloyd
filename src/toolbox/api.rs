@@ -93,7 +93,7 @@ impl Http for SessionHttp {
 }
 
 /// The network down (signed in, every call fails as offline):
-/// `RUSTUDIO_TOOLBOX_OFFLINE=1` for the error / retry states.
+/// `LLOYD_TOOLBOX_OFFLINE=1` for the error / retry states.
 pub struct OfflineHttp(pub u64);
 
 impl Http for OfflineHttp {
@@ -146,7 +146,7 @@ pub fn anon_get(url: &str) -> Result<(u16, Vec<u8>), String> {
 }
 
 /// Retry waits after a 429 (seconds): Studio's Networking retries with a
-/// growing wait; rustudio gives up after the fourth.
+/// growing wait; lloyd gives up after the fourth.
 pub const BACKOFF: [f32; 4] = [1.0, 2.0, 4.0, 8.0];
 
 /// GET with retries on 429 and transient 5xx; `cancel` is polled between tries.
@@ -489,9 +489,9 @@ pub fn is_favorited(h: &dyn Http, asset_id: u64) -> Option<bool> {
     Some(t.trim() != "null" && !t.trim().is_empty())
 }
 
-/// The account-changing requests Studio's buttons send. rustudio builds
+/// The account-changing requests Studio's buttons send. lloyd builds
 /// them exactly; the owner's rules keep vote / favorite / report from
-/// being sent live by tests (`RUSTUDIO_TOOLBOX_DRY_RUN=1` logs instead).
+/// being sent live by tests (`LLOYD_TOOLBOX_DRY_RUN=1` logs instead).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Mutation {
     pub method: &'static str,
@@ -536,7 +536,7 @@ pub fn store_url(asset_id: u64, kind: Kind) -> String {
 }
 
 /// The purchase request for a free asset (Toolbox "Get"); refused for
-/// anything with a price (rustudio never spends Robux or money).
+/// anything with a price (lloyd never spends Robux or money).
 pub fn acquire_body(asset_id: u64, kind: Kind) -> Option<Value> {
     let pt = kind.product_type()?;
     Some(serde_json::json!({

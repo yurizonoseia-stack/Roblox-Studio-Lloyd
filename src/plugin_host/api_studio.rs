@@ -5,7 +5,7 @@
 //!
 //! Requests for the editor go out as `vm::EditorRequest`s
 //! (`PluginHost::take_requests`): OpenScript, OpenWikiPage,
-//! SelectRibbonTool. Dialogs rustudio doesn't have answer as a person
+//! SelectRibbonTool. Dialogs lloyd doesn't have answer as a person
 //! cancelling them would (PromptForExistingAssetId -1, PromptSaveSelection
 //! false, ImportFbx* the "cancelled" error, StartDrag a drag that never
 //! starts) and warn once; the CSG calls warn once and raise, since doing

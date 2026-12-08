@@ -22,7 +22,7 @@ impl PlayWorker {
     ) -> io::Result<Self> {
         let (jobs, queue) = mpsc::channel::<Job>();
         let thread = thread::Builder::new()
-            .name("rustudio-gameplay".into())
+            .name("lloyd-gameplay".into())
             .stack_size(8 * 1024 * 1024)
             .spawn(move || {
             lloyd_engine::debugger::set_worker_thread(true);
@@ -110,7 +110,7 @@ impl Drop for PlayWorker {
             {
                 // Reap asynchronously on Android so stopping Play never blocks android_main's AInputQueue (ANR).
                 let _ = std::thread::Builder::new()
-                    .name("rustudio-play-reap".into())
+                    .name("lloyd-play-reap".into())
                     .spawn(move || {
                         let _ = thread.join();
                     });
@@ -141,7 +141,7 @@ mod tests {
         assert_eq!((first.1, second.1), (13, 14));
     }
 
-    /// A `--fixed-dt` replay with the worker (RUSTUDIO_PLAY_WORKER=1) steps
+    /// A `--fixed-dt` replay with the worker (LLOYD_PLAY_WORKER=1) steps
     /// the same simulation as the direct path: every display joins its
     /// step, the worker knows the fixed step, and no step is skipped.
     #[test]
@@ -533,7 +533,7 @@ struct Presentation {
     kicked: Option<String>,
     flashes: Vec<Flash>,
     /// Roblox's CoreScripts started on the worker's client (Escape and the
-    /// Play chrome then belong to them, not rustudio's own menu).
+    /// Play chrome then belong to them, not lloyd's own menu).
     core_scripts_active: bool,
 }
 
@@ -934,11 +934,11 @@ impl Publication {
 }
 
 impl Game {
-    /// On for Play and Run; `RUSTUDIO_PLAY_WORKER=0` steps on the main
+    /// On for Play and Run; `LLOYD_PLAY_WORKER=0` steps on the main
     /// thread. A `--fixed-dt` replay steps directly unless it is set to 1:
     /// the worker's GUI boxes reach scripts a step later than direct ones.
     pub fn use_gameplay_worker(&self) -> bool {
-        match std::env::var("RUSTUDIO_PLAY_WORKER").as_deref() {
+        match std::env::var("LLOYD_PLAY_WORKER").as_deref() {
             Ok("0") => false,
             Ok("1") => true,
             _ => self.fixed_dt.is_none(),

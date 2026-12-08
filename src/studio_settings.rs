@@ -13,10 +13,10 @@
 //! speeds, selection / hover outline, script editor and Output fonts and
 //! colours, script timeout, soft snap margin, physics sleep, main volume…).
 //!
-//! Kept in `$XDG_CONFIG_HOME/rustudio/studio-settings.json` (only values
+//! Kept in `$XDG_CONFIG_HOME/lloyd/studio-settings.json` (only values
 //! that differ from the defaults), for runs a person drives
 //! (`layout_store::enabled`); tests and harness runs use the defaults and
-//! never write. `RUSTUDIO_STUDIO_SETTINGS=<file>` picks the file for any
+//! never write. `LLOYD_STUDIO_SETTINGS=<file>` picks the file for any
 //! run (the persistence test uses it).
 
 use std::collections::HashMap;
@@ -62,7 +62,7 @@ pub enum Dflt {
     Live,
 }
 
-/// The settings rustudio acts on (camera, selection, Output, script editor,
+/// The settings lloyd acts on (camera, selection, Output, script editor,
 /// plugins, audio, physics sleep, script timeout…). Every other row is
 /// greyed out in the dialog. Read-only Diagnostics rows always count.
 const HAS_EFFECT: &[(&str, &str)] = &[
@@ -131,37 +131,37 @@ pub struct Def {
 /// The dialog's Roblox Studio pages in order.
 pub const PAGES: &[&str] = &["Studio", "Selection", "Script Editor", "Diagnostics", "Network", "Physics", "Rendering"];
 
-/// Dedicated Rustudio sub-pages displayed beneath the `RUSTUDIO` sidebar header.
-pub const RUSTUDIO_THEMES_PAGE: usize = PAGES.len();
-pub const RUSTUDIO_PERF_PAGE: usize = PAGES.len() + 1;
-pub const RUSTUDIO_CONTROLS_PAGE: usize = PAGES.len() + 2;
-pub const RUSTUDIO_PLUGINS_PAGE: usize = PAGES.len() + 3;
-pub const RUSTUDIO_GENERAL_PAGE: usize = PAGES.len() + 4;
+/// Dedicated Lloyd Studio sub-pages displayed beneath the `LLOYD` sidebar header.
+pub const LLOYD_THEMES_PAGE: usize = PAGES.len();
+pub const LLOYD_PERF_PAGE: usize = PAGES.len() + 1;
+pub const LLOYD_CONTROLS_PAGE: usize = PAGES.len() + 2;
+pub const LLOYD_PLUGINS_PAGE: usize = PAGES.len() + 3;
+pub const LLOYD_GENERAL_PAGE: usize = PAGES.len() + 4;
 
-/// Backwards-compatible alias for the first Rustudio settings page.
-pub const RUSTUDIO_PAGE: usize = RUSTUDIO_THEMES_PAGE;
-const RUSTUDIO_PAGE_NAME: &str = "Lloyd Studio";
+/// Backwards-compatible alias for the first Lloyd Studio settings page.
+pub const LLOYD_PAGE: usize = LLOYD_THEMES_PAGE;
+const LLOYD_PAGE_NAME: &str = "Lloyd Studio";
 
 #[derive(Clone, Copy, Debug)]
-struct RustudioSubPage {
+struct Lloyd StudioSubPage {
     index: usize,
     label: &'static str,
     icon: &'static str,
 }
 
-const RUSTUDIO_SUBPAGES: &[RustudioSubPage] = &[
-    RustudioSubPage { index: RUSTUDIO_THEMES_PAGE, label: "ธีมสี", icon: "palette" },
-    RustudioSubPage { index: RUSTUDIO_PERF_PAGE, label: "ประสิทธิภาพ", icon: "gauge" },
-    RustudioSubPage { index: RUSTUDIO_CONTROLS_PAGE, label: "การควบคุมและการป้อนข้อมูล", icon: "device-gamepad-2" },
-    RustudioSubPage { index: RUSTUDIO_PLUGINS_PAGE, label: "ปลั๊กอินและเครื่องมือ", icon: "puzzle" },
-    RustudioSubPage { index: RUSTUDIO_GENERAL_PAGE, label: "ทั่วไปและการซิงค์", icon: "settings" },
+const LLOYD_SUBPAGES: &[Lloyd StudioSubPage] = &[
+    Lloyd StudioSubPage { index: LLOYD_THEMES_PAGE, label: "ธีมสี", icon: "palette" },
+    Lloyd StudioSubPage { index: LLOYD_PERF_PAGE, label: "ประสิทธิภาพ", icon: "gauge" },
+    Lloyd StudioSubPage { index: LLOYD_CONTROLS_PAGE, label: "การควบคุมและการป้อนข้อมูล", icon: "device-gamepad-2" },
+    Lloyd StudioSubPage { index: LLOYD_PLUGINS_PAGE, label: "ปลั๊กอินและเครื่องมือ", icon: "puzzle" },
+    Lloyd StudioSubPage { index: LLOYD_GENERAL_PAGE, label: "ทั่วไปและการซิงค์", icon: "settings" },
 ];
 
 fn rustudio_subpage_for_opt(o: &lloyd_core::rustudio_settings::Opt) -> usize {
     if o.cat == "Performance" {
-        RUSTUDIO_PERF_PAGE
+        LLOYD_PERF_PAGE
     } else if o.cat == "Plugins" || o.cat == "Play" || o.cat == "Physics" {
-        RUSTUDIO_PLUGINS_PAGE
+        LLOYD_PLUGINS_PAGE
     } else if o.key == "discord_rpc"
         || o.cat == "Auto-Save"
         || o.cat == "Updates"
@@ -169,10 +169,10 @@ fn rustudio_subpage_for_opt(o: &lloyd_core::rustudio_settings::Opt) -> usize {
         || o.cat == "Data"
         || o.cat == "Projects"
     {
-        RUSTUDIO_GENERAL_PAGE
+        LLOYD_GENERAL_PAGE
     } else {
         // Interface controls: virtual mouse, joystick, view selector, floating windows, ui_scale, cutout
-        RUSTUDIO_CONTROLS_PAGE
+        LLOYD_CONTROLS_PAGE
     }
 }
 
@@ -180,15 +180,15 @@ fn page_name(i: usize) -> &'static str {
     if let Some(p) = PAGES.get(i) {
         return p;
     }
-    RUSTUDIO_SUBPAGES
+    LLOYD_SUBPAGES
         .iter()
         .find(|sp| sp.index == i)
         .map(|sp| sp.label)
-        .unwrap_or(RUSTUDIO_PAGE_NAME)
+        .unwrap_or(LLOYD_PAGE_NAME)
 }
 
 fn page_icon(i: usize) -> Option<&'static str> {
-    RUSTUDIO_SUBPAGES
+    LLOYD_SUBPAGES
         .iter()
         .find(|sp| sp.index == i)
         .map(|sp| sp.icon)
@@ -248,7 +248,7 @@ struct Store {
 fn store() -> &'static RwLock<Store> {
     static S: OnceLock<RwLock<Store>> = OnceLock::new();
     S.get_or_init(|| {
-        let file = std::env::var_os("RUSTUDIO_STUDIO_SETTINGS").map(PathBuf::from);
+        let file = std::env::var_os("LLOYD_STUDIO_SETTINGS").map(PathBuf::from);
         let mut s = Store { vals: DEFS.iter().map(Def::default_val).collect(), file: None, dirty: None };
         if let Some(f) = file {
             load_into(&mut s, &f);
@@ -263,7 +263,7 @@ fn default_file() -> PathBuf {
 }
 
 /// Startup: a run a person drives reads and keeps the user's settings
-/// (RUSTUDIO_STUDIO_SETTINGS already chose a file otherwise).
+/// (LLOYD_STUDIO_SETTINGS already chose a file otherwise).
 pub fn init(persist: bool) {
     install_hooks();
     let mut s = store().write().unwrap();
@@ -760,7 +760,7 @@ pub struct Dialog {
     /// Scroll this row (DEFS index) into view once, as a person scrolls to
     /// it (the self-test, when the window is too short for the page).
     pub reveal: Option<usize>,
-    /// Show Roblox-only Luau `settings()` rows that don't affect rustudio directly.
+    /// Show Roblox-only Luau `settings()` rows that don't affect lloyd directly.
     pub show_inactive: bool,
 }
 
@@ -769,7 +769,7 @@ pub enum Hit {
     Page(usize),
     /// A row's value cell (DEFS index).
     Value(usize),
-    /// A rustudio option's value cell (rustudio_settings::OPTS index).
+    /// A lloyd option's value cell (rustudio_settings::OPTS index).
     Opt(usize),
     Close,
 }
@@ -795,17 +795,17 @@ impl Dialog {
         if let Some(i) = PAGES.iter().position(|p| p.eq_ignore_ascii_case(page)) {
             self.page = i;
         } else if page.eq_ignore_ascii_case("themes") {
-            self.page = RUSTUDIO_THEMES_PAGE;
+            self.page = LLOYD_THEMES_PAGE;
         } else if page.eq_ignore_ascii_case("performance") {
-            self.page = RUSTUDIO_PERF_PAGE;
+            self.page = LLOYD_PERF_PAGE;
         } else if page.eq_ignore_ascii_case("controls") || page.eq_ignore_ascii_case("controls & input") {
-            self.page = RUSTUDIO_CONTROLS_PAGE;
+            self.page = LLOYD_CONTROLS_PAGE;
         } else if page.eq_ignore_ascii_case("plugins") || page.eq_ignore_ascii_case("plugins & tools") {
-            self.page = RUSTUDIO_PLUGINS_PAGE;
+            self.page = LLOYD_PLUGINS_PAGE;
         } else if page.eq_ignore_ascii_case("general") || page.eq_ignore_ascii_case("general & sync") {
-            self.page = RUSTUDIO_GENERAL_PAGE;
-        } else if page.eq_ignore_ascii_case(RUSTUDIO_PAGE_NAME) {
-            self.page = RUSTUDIO_PAGE;
+            self.page = LLOYD_GENERAL_PAGE;
+        } else if page.eq_ignore_ascii_case(LLOYD_PAGE_NAME) {
+            self.page = LLOYD_PAGE;
         }
     }
 
@@ -823,7 +823,7 @@ impl Dialog {
         q.is_empty()
             || o.cat.to_lowercase().contains(&q)
             || o.label.to_lowercase().contains(&q)
-            || RUSTUDIO_PAGE_NAME.contains(&q)
+            || LLOYD_PAGE_NAME.contains(&q)
     }
 
     fn matches_themes(&self) -> bool {
@@ -832,7 +832,7 @@ impl Dialog {
             return true;
         }
         "themes dark light christmas xml import export palette color appearance".contains(&q)
-            || RUSTUDIO_PAGE_NAME.contains(&q)
+            || LLOYD_PAGE_NAME.contains(&q)
     }
 
     pub fn ui(&mut self, ctx: &egui::Context) {
@@ -934,8 +934,8 @@ impl Dialog {
             .filter(|&i| DEFS.iter().any(|d| d.page == PAGES[i] && self.matches(d)))
             .collect();
         let mut visible_rustudio: Vec<usize> = Vec::new();
-        for sp in RUSTUDIO_SUBPAGES {
-            let has_match = if sp.index == RUSTUDIO_THEMES_PAGE {
+        for sp in LLOYD_SUBPAGES {
+            let has_match = if sp.index == LLOYD_THEMES_PAGE {
                 self.matches_themes()
             } else {
                 lloyd_core::rustudio_settings::OPTS
@@ -986,7 +986,7 @@ impl Dialog {
                             ui.painter().hline(hr.min.x + 6.0..=hr.max.x - 6.0, hr.center().y, egui::Stroke::new(1.0, t.divider));
                             ui.add_space(8.0);
                         }
-                        // Crisp muted uppercase RUSTUDIO section header (matching Start Page JUMP TO)
+                        // Crisp muted uppercase LLOYD section header (matching Start Page JUMP TO)
                         let (hdr_r, _) = ui.allocate_exact_size(Vec2::new(row_w, 20.0), Sense::hover());
                         let mut job = egui::text::LayoutJob::default();
                         job.append(
@@ -1130,7 +1130,7 @@ impl Dialog {
 
     /// The page's property grid (or dedicated Themes page).
     fn grid(&mut self, ui: &mut egui::Ui) {
-        if self.page == RUSTUDIO_THEMES_PAGE {
+        if self.page == LLOYD_THEMES_PAGE {
             return self.themes_page(ui);
         }
         if self.page >= PAGES.len() {
@@ -1142,7 +1142,7 @@ impl Dialog {
             ui.horizontal_wrapped(|ui| {
                 ui.label(egui::RichText::new("3D Render Scale, Anti-Aliasing, Quality Presets & Performance Overlay:").small().color(t.text_muted));
                 if ui.button("Open Lloyd Performance →").clicked() {
-                    self.page = RUSTUDIO_PERF_PAGE;
+                    self.page = LLOYD_PERF_PAGE;
                 }
             });
             ui.add_space(4.0);
@@ -1418,7 +1418,7 @@ impl Dialog {
 
 // ------------------------------------------------------------------ Theme & Discord UI bridges
 
-/// Actions queued by the Themes page inside Studio Settings -> RUSTUDIO -> Themes.
+/// Actions queued by the Themes page inside Studio Settings -> LLOYD -> Themes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ThemeUiAction {
     ImportXmlTheme,
@@ -1463,14 +1463,14 @@ fn clear_theme_status() {
     }
 }
 
-/// Actions queued by the Discord Account card inside Studio Settings -> rustudio.
+/// Actions queued by the Discord Account card inside Studio Settings -> lloyd.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DiscordUiAction {
     Connect,
     Disconnect,
 }
 
-/// Live Discord Rich Presence / OAuth connection state shown in Studio Settings -> rustudio.
+/// Live Discord Rich Presence / OAuth connection state shown in Studio Settings -> lloyd.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DiscordUiState {
     pub status: String,
@@ -1518,7 +1518,7 @@ fn push_discord_ui_action(action: DiscordUiAction) {
 
 const DESC_FONT: f32 = 11.0;
 
-// ------------------------------------------------------------------ Rustudio Pages
+// ------------------------------------------------------------------ Lloyd Studio Pages
 
 impl Dialog {
     /// Dedicated Themes page: Import/Export XML action bar, Built-in Themes grid
@@ -2404,7 +2404,7 @@ pub fn lua_get(lua: &mlua::Lua, class: &str, key: &str) -> mlua::Result<Option<m
         (Kind::Int, Val::Num(n)) => Value::Integer(n.round() as i64),
         (Kind::Float, Val::Num(n)) => Value::Number(n),
         // Theme is a StudioTheme object and DisplayLanguage a string in
-        // Studio; rustudio has neither object, so they're left unanswered.
+        // Studio; lloyd has neither object, so they're left unanswered.
         (Kind::Enum(en, _), Val::Enum(_)) if en == "StudioTheme" || en == "Language" => return Ok(None),
         (Kind::Enum(en, _), Val::Enum(e)) => match lloyd_engine::ltypes::LEnumItem::from_value(en, e) {
             Some(item) => lloyd_engine::ltypes::enum_value(lua, item)?,
@@ -2566,7 +2566,7 @@ mod tests {
         use lloyd_physics::physics::Physics;
 
         // The overrides are process-global. Run each case in a fresh store.
-        if let Ok(expected) = std::env::var("RUSTUDIO_TEST_EXPECT_AWAKE") {
+        if let Ok(expected) = std::env::var("LLOYD_TEST_EXPECT_AWAKE") {
             crate::studio_hooks::install();
             let mut doc = Document::new_place();
             let ws = doc.workspace().unwrap();
@@ -2586,14 +2586,14 @@ mod tests {
             return;
         }
 
-        let path = std::env::temp_dir().join(format!("rustudio-sleep-{}.json", std::process::id()));
+        let path = std::env::temp_dir().join(format!("lloyd-sleep-{}.json", std::process::id()));
         for (allow_sleep, awake) in [(false, "1"), (true, "0")] {
             std::fs::write(&path, format!(r#"{{"PhysicsSettings.AllowSleep":{allow_sleep}}}"#)).unwrap();
             let output = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "studio_settings::tests::explicit_allow_sleep_false_keeps_dynamic_body_awake"])
-                .env("RUSTUDIO_STUDIO_SETTINGS", &path)
-                .env("RUSTUDIO_SOLVER", "rapier")
-                .env("RUSTUDIO_TEST_EXPECT_AWAKE", awake)
+                .env("LLOYD_STUDIO_SETTINGS", &path)
+                .env("LLOYD_SOLVER", "rapier")
+                .env("LLOYD_TEST_EXPECT_AWAKE", awake)
                 .output().unwrap();
             let _ = std::fs::remove_file(&path);
             assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stdout));
@@ -2753,10 +2753,10 @@ mod tests {
     #[test]
     fn every_rustudio_opt_maps_to_a_subpage() {
         let valid = [
-            RUSTUDIO_PERF_PAGE,
-            RUSTUDIO_CONTROLS_PAGE,
-            RUSTUDIO_PLUGINS_PAGE,
-            RUSTUDIO_GENERAL_PAGE,
+            LLOYD_PERF_PAGE,
+            LLOYD_CONTROLS_PAGE,
+            LLOYD_PLUGINS_PAGE,
+            LLOYD_GENERAL_PAGE,
         ];
         for o in lloyd_core::rustudio_settings::OPTS {
             let p = rustudio_subpage_for_opt(o);

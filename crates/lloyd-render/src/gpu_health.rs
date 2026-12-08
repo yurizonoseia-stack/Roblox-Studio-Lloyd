@@ -1,4 +1,4 @@
-//! Says which GPU rustudio runs on and why it lost it. A lost device (driver
+//! Says which GPU lloyd runs on and why it lost it. A lost device (driver
 //! reset, a Windows TDR on a long frame, out of GPU memory) used to surface
 //! as an egui-wgpu staging-buffer panic with no cause; now the reason goes to
 //! the diagnostic log and the crash report.
@@ -23,7 +23,7 @@ fn describe(info: &wgpu::AdapterInfo) -> String {
 /// Log the adapter and watch the device for loss. Call once per device.
 pub fn watch(adapter: &wgpu::Adapter, device: &wgpu::Device) {
     let gpu = describe(&adapter.get_info());
-    log::info!(target: "rustudio::gpu", "GPU: {gpu}");
+    log::info!(target: "lloyd::gpu", "GPU: {gpu}");
     let _ = ADAPTER.set(gpu);
     // wgpu's default for an error no error scope catches is a panic: an
     // allocation the GPU refused (a 2.4M-instance place on an RTX 4070 Ti,
@@ -39,7 +39,7 @@ pub fn watch(adapter: &wgpu::Adapter, device: &wgpu::Device) {
         }
         let gpu = ADAPTER.get().map(String::as_str).unwrap_or("unknown GPU");
         let text = format!("GPU device lost on {gpu}: {message}");
-        log::error!(target: "rustudio::gpu", "{text}");
+        log::error!(target: "lloyd::gpu", "{text}");
         let _ = LOST.set(text);
     });
 }
@@ -54,7 +54,7 @@ pub fn record_uncaptured(error: &wgpu::Error) {
         wgpu::Error::Internal { .. } => "internal GPU error",
     };
     if n < 200 {
-        log::error!(target: "rustudio::gpu", "{kind} on {gpu}: {error:?}");
+        log::error!(target: "lloyd::gpu", "{kind} on {gpu}: {error:?}");
     }
     if n == 0 {
         let detail = error.to_string();

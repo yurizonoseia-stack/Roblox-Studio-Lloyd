@@ -14,14 +14,14 @@ pub struct LogLine {
     pub text: String,
 }
 
-/// `RUSTUDIO_LOG_TEE=FILE`: every Output line is also appended to FILE as it
+/// `LLOYD_LOG_TEE=FILE`: every Output line is also appended to FILE as it
 /// is logged (the Output keeps only its newest lines; per-frame traces such
 /// as checks/humanoid-physics/feel need them all).
 pub fn tee_log(text: &str) {
     use std::io::Write;
     static TEE: std::sync::OnceLock<Option<std::sync::Mutex<std::io::BufWriter<std::fs::File>>>> = std::sync::OnceLock::new();
     let tee = TEE.get_or_init(|| {
-        let path = std::env::var_os("RUSTUDIO_LOG_TEE")?;
+        let path = std::env::var_os("LLOYD_LOG_TEE")?;
         let f = std::fs::OpenOptions::new().create(true).append(true).open(path).ok()?;
         Some(std::sync::Mutex::new(std::io::BufWriter::new(f)))
     });

@@ -1,4 +1,4 @@
-//! Physics for rustudio: rapier rigid bodies and collision, the Studio solver
+//! Physics for lloyd: rapier rigid bodies and collision, the Studio solver
 //! port, shape queries and humanoid physics. Plain data in, plain data out: no
 //! egui, wgpu, mlua or renderer dependencies.
 //! `cargo test -p lloyd-physics` builds without the editor.

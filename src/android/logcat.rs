@@ -1,10 +1,10 @@
-//! Logging on Android: `log` records go to logcat under the tag `rustudio`
+//! Logging on Android: `log` records go to logcat under the tag `lloyd`
 //! (eframe's, wgpu's and winit's lines included), and a panic's message is
 //! logged before the crash report is written. stdout and stderr are already
 //! forwarded to logcat by android-activity (tag `RustStdoutStderr`), so
 //! `println!` / `eprintln!` in the desktop code show up too.
 //!
-//! `adb logcat -s rustudio RustStdoutStderr` follows the app.
+//! `adb logcat -s lloyd RustStdoutStderr` follows the app.
 
 use std::sync::Once;
 

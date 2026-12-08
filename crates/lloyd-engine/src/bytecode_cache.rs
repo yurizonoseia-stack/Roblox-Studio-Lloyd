@@ -5,7 +5,7 @@
 //! Play and again on every run. Bytecode of sources over MIN_MEMORY is kept
 //! for the process; over MIN_DISK (on Android: 1 KB) also in
 //! <cache>/bytecode/, keyed by the source and the compiler (settings and
-//! its output for a probe). RUSTUDIO_NO_BYTECODE_CACHE=1 turns it off.
+//! its output for a probe). LLOYD_NO_BYTECODE_CACHE=1 turns it off.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -34,7 +34,7 @@ static PREWARM_GEN: AtomicU64 = AtomicU64::new(0);
 fn opt_level() -> u8 {
     static LEVEL: OnceLock<u8> = OnceLock::new();
     *LEVEL.get_or_init(|| {
-        if std::env::var_os("RUSTUDIO_LUAU_O1").is_some_and(|v| v == "1") {
+        if std::env::var_os("LLOYD_LUAU_O1").is_some_and(|v| v == "1") {
             1
         } else {
             2
@@ -43,7 +43,7 @@ fn opt_level() -> u8 {
 }
 
 /// The compiler every script runs through: Studio's options (runtime.rs
-/// Runtime::new explains each), with Luau -O2 by default (`RUSTUDIO_LUAU_O1=1`
+/// Runtime::new explains each), with Luau -O2 by default (`LLOYD_LUAU_O1=1`
 /// falls back to -O1).
 pub fn compiler() -> mlua::chunk::Compiler {
     mlua::chunk::Compiler::new()
@@ -60,13 +60,13 @@ pub fn compiler() -> mlua::chunk::Compiler {
 
 fn enabled() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("RUSTUDIO_NO_BYTECODE_CACHE").is_none_or(|v| v == "0"))
+    *ON.get_or_init(|| std::env::var_os("LLOYD_NO_BYTECODE_CACHE").is_none_or(|v| v == "0"))
 }
 
 /// What the bytecode depends on besides the source: the compiler settings
 /// and the compiler itself, fingerprinted by its output for a probe chunk
 /// (a Luau update that changes code generation or the bytecode version
-/// changes it; rebuilding rustudio alone does not).
+/// changes it; rebuilding lloyd alone does not).
 fn salt() -> &'static [u8] {
     static SALT: OnceLock<Vec<u8>> = OnceLock::new();
     SALT.get_or_init(|| {
@@ -76,9 +76,9 @@ local v = Vector3.new(1, 2, 3) local g = game:GetService("Workspace") workspace.
 return f(1, 2, 3), math.floor(v.X // 2) % 3, (if t[1] then 1 else 2) + bit32.band(7, 3), string.format("%d", 4)"##;
         let mut h = blake3::Hasher::new();
         let tag = if opt_level() == 1 {
-            b"rustudio bytecode 3|O1 D1 Vector3.new Vector3 mutable globals _G|".as_slice()
+            b"lloyd bytecode 3|O1 D1 Vector3.new Vector3 mutable globals _G|".as_slice()
         } else {
-            b"rustudio bytecode 3|O2 D1 Vector3.new Vector3 mutable globals _G|".as_slice()
+            b"lloyd bytecode 3|O2 D1 Vector3.new Vector3 mutable globals _G|".as_slice()
         };
         h.update(tag);
         h.update(&compiler().compile(PROBE).unwrap_or_default());

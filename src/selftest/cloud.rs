@@ -37,8 +37,8 @@ const AS_PLACE: u64 = 101;
 const AS_UNIVERSE: u64 = 102;
 /// Another account's private place.
 const NO_ACCESS: u64 = 100000005;
-const MOCK_COOKIE: &str = ".ROBLOSECURITY=rustudio-selftest-mock-session";
-const MOCK_CSRF: &str = "rustudio-selftest-csrf";
+const MOCK_COOKIE: &str = ".ROBLOSECURITY=lloyd-selftest-mock-session";
+const MOCK_CSRF: &str = "lloyd-selftest-csrf";
 const ASSETS: &str = "/apis/assets/user-auth/v1/assets";
 const OPERATIONS: &str = "/apis/assets/user-auth/v1/operations";
 
@@ -206,7 +206,7 @@ impl SelfTest {
         match self.cloud.stage {
             0 => {
                 self.cloud.ok = true;
-                // A throwaway cache (RUSTUDIO_CACHE_DIR is the self-test's).
+                // A throwaway cache (LLOYD_CACHE_DIR is the self-test's).
                 ed.cloud.cache = PlaceCache::default();
                 let _ = std::fs::remove_dir_all(&ed.cloud.cache.root);
                 let cases = [

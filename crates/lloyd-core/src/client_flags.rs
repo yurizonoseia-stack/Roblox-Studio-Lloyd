@@ -11,15 +11,15 @@
 //! "value;placeId;placeId…" that apply only in the listed places.
 //!
 //! Fetched only when Roblox's CoreScripts are on, kept in
-//! `<data>/rustudio/client-flags/PCDesktopClient.json` and fetched again
+//! `<data>/lloyd/client-flags/PCDesktopClient.json` and fetched again
 //! once it is older than [`MAX_AGE`]; offline, the kept copy is used, and
 //! with none the CoreScripts' own defaults stand. Rollout flags (per-mille
 //! numbers such as `…RolloutPermille`) are read as the plain numbers they
-//! are; where the engine itself buckets a user against one, rustudio treats
+//! are; where the engine itself buckets a user against one, lloyd treats
 //! the user as in (estimate). Engine features (DataModel:GetEngineFeature)
 //! are not in this document: they are built into each client.
 //!
-//! For tests, `<config>/rustudio/client-flags-override.json` ({name: value},
+//! For tests, `<config>/lloyd/client-flags-override.json` ({name: value},
 //! full names with their prefix, values as in the document) wins over the
 //! fetched values.
 
@@ -30,7 +30,7 @@ use std::time::{Duration, SystemTime};
 
 pub const URL: &str = "https://clientsettingscdn.roblox.com/v2/settings/application/PCDesktopClient";
 /// How old the kept copy may get before Play fetches it again (Roblox's
-/// clients ask at every launch; a day keeps rustudio from asking on every
+/// clients ask at every launch; a day keeps lloyd from asking on every
 /// Play while staying on the day's rollout).
 pub const MAX_AGE: Duration = Duration::from_secs(24 * 60 * 60);
 
@@ -182,7 +182,7 @@ pub fn load() -> String {
 fn fetch() -> Result<Vec<u8>, String> {
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .timeout_global(Some(Duration::from_secs(10)))
-        .user_agent(concat!("rustudio/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("lloyd/", env!("CARGO_PKG_VERSION")))
         .build()
         .into();
     crate::studio_content::get(&agent, URL, None)

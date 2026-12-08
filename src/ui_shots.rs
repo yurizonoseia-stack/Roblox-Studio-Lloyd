@@ -1,4 +1,4 @@
-//! `--ui-shots DIR`: pictures of rustudio's chrome for the side-by-side
+//! `--ui-shots DIR`: pictures of lloyd's chrome for the side-by-side
 //! comparison with Studio (checks/ui; tools/ui_compare.py makes the pairs):
 //! each ribbon tab, each menu opened by a click on its title, the Explorer,
 //! the test drop-down and the account menu. Each is DIR/<name>.png (the whole
@@ -27,7 +27,7 @@ enum Show {
     Editor(&'static str),
     /// The Terrain Editor panel with this tool picked.
     Terrain(crate::terrain_editor::Tool),
-    /// RUSTUDIO_UI_SHOTS=plugins (src/plugin_host/ui_ribbon.rs): the
+    /// LLOYD_UI_SHOTS=plugins (src/plugin_host/ui_ribbon.rs): the
     /// Plugins tab once its icons have loaded, a toolbar button's tooltip,
     /// an open PluginMenu:ShowAsync popup, Customize Shortcuts.
     PluginsTab,
@@ -50,11 +50,11 @@ pub struct UiShots {
 
 impl UiShots {
     pub fn new(dir: PathBuf) -> Self {
-        if std::env::var("RUSTUDIO_UI_SHOTS").as_deref()==Ok("live") {
+        if std::env::var("LLOYD_UI_SHOTS").as_deref()==Ok("live") {
             let _=std::fs::create_dir_all(&dir);
             return UiShots {dir,shots:vec![("live-collaborators".into(),Show::LiveCollaborators),("live-script-draft".into(),Show::LiveDraft)],i:0,t:0,queue:Vec::new(),asked:false,rects:Default::default(),view_baseline: None, done:false};
         }
-        if std::env::var("RUSTUDIO_UI_SHOTS").as_deref() == Ok("views") {
+        if std::env::var("LLOYD_UI_SHOTS").as_deref() == Ok("views") {
             let _ = std::fs::create_dir_all(&dir);
             let shots = [("top", glam::Vec3::Y), ("front", -glam::Vec3::Z),
                 ("right", glam::Vec3::X), ("bottom", -glam::Vec3::Y),
@@ -63,9 +63,9 @@ impl UiShots {
             return UiShots { dir, shots, i:0, t:0, queue:Vec::new(), asked:false,
                 rects:Default::default(), view_baseline:None, done:false };
         }
-        // RUSTUDIO_UI_SHOTS=props: the Properties panel for the objects
+        // LLOYD_UI_SHOTS=props: the Properties panel for the objects
         // Studio's were captured with (run with a tall --window).
-        if std::env::var("RUSTUDIO_UI_SHOTS").as_deref() == Ok("props") {
+        if std::env::var("LLOYD_UI_SHOTS").as_deref() == Ok("props") {
             let shots = ["Part", "Model", "Script", "ScreenGui", "Lighting"]
                 .into_iter()
                 .map(|n| (format!("props-{n}"), Show::Props(n)))
@@ -73,14 +73,14 @@ impl UiShots {
             let _ = std::fs::create_dir_all(&dir);
             return UiShots { dir, shots, i: 0, t: 0, queue: Vec::new(), asked: false, rects: Default::default(), view_baseline: None, done: false };
         }
-        // RUSTUDIO_UI_SHOTS=editors: the Properties editors (round 18).
-        if std::env::var("RUSTUDIO_UI_SHOTS").as_deref() == Ok("editors") {
+        // LLOYD_UI_SHOTS=editors: the Properties editors (round 18).
+        if std::env::var("LLOYD_UI_SHOTS").as_deref() == Ok("editors") {
             let _ = std::fs::create_dir_all(&dir);
             let shots = ["brickcolor", "color", "slider", "material-enum", "ribbon-material", "ribbon-color"].into_iter().map(|n| (format!("edit-{n}"), Show::Editor(n))).collect();
             return UiShots { dir, shots, i: 0, t: 0, queue: Vec::new(), asked: false, rects: Default::default(), view_baseline: None, done: false };
         }
-        // RUSTUDIO_UI_SHOTS=terrain: the Terrain Editor with Draw, then Generate.
-        if std::env::var("RUSTUDIO_UI_SHOTS").as_deref() == Ok("terrain") {
+        // LLOYD_UI_SHOTS=terrain: the Terrain Editor with Draw, then Generate.
+        if std::env::var("LLOYD_UI_SHOTS").as_deref() == Ok("terrain") {
             let _ = std::fs::create_dir_all(&dir);
             use crate::terrain_editor::Tool;
             let shots = [
@@ -103,8 +103,8 @@ impl UiShots {
                 .collect();
             return UiShots { dir, shots, i: 0, t: 0, queue: Vec::new(), asked: false, rects: Default::default(), view_baseline: None, done: false };
         }
-        // RUSTUDIO_UI_SHOTS=plugins: plugin toolbars, menus, shortcuts.
-        if std::env::var("RUSTUDIO_UI_SHOTS").as_deref() == Ok("plugins") {
+        // LLOYD_UI_SHOTS=plugins: plugin toolbars, menus, shortcuts.
+        if std::env::var("LLOYD_UI_SHOTS").as_deref() == Ok("plugins") {
             let _ = std::fs::create_dir_all(&dir);
             let shots = vec![
                 ("plugins-tab".to_string(), Show::PluginsTab),
@@ -115,8 +115,8 @@ impl UiShots {
             ];
             return UiShots { dir, shots, i: 0, t: 0, queue: Vec::new(), asked: false, rects: Default::default(), view_baseline: None, done: false };
         }
-        // RUSTUDIO_UI_SHOTS=output: the Output after Studio's test script.
-        if std::env::var("RUSTUDIO_UI_SHOTS").as_deref() == Ok("output") {
+        // LLOYD_UI_SHOTS=output: the Output after Studio's test script.
+        if std::env::var("LLOYD_UI_SHOTS").as_deref() == Ok("output") {
             let _ = std::fs::create_dir_all(&dir);
             let shots = vec![("output-run-ts".to_string(), Show::OutputRun)];
             return UiShots { dir, shots, i: 0, t: 0, queue: Vec::new(), asked: false, rects: Default::default(), view_baseline: None, done: false };
@@ -280,7 +280,7 @@ impl Editor {
                 let reference=self.game.doc.dom.descendants().find(|i|i.class.as_str()=="ModuleScript" && i.name=="rustudio_script_probe" && self.game.doc.dom.get_by_ref(i.parent()).is_some_and(|p|p.name=="rustudio_tc_test")).map(|i|i.referent());
                 if let Some(reference)=reference {
                     self.open_script.push(reference);
-                    self.game.doc.set_props("Test local script draft",vec![(reference,"Source".into(),rbx_dom_weak::types::Variant::String("-- rustudio private draft UI probe\nreturn 6\n".into()))],None);
+                    self.game.doc.set_props("Test local script draft",vec![(reference,"Source".into(),rbx_dom_weak::types::Variant::String("-- lloyd private draft UI probe\nreturn 6\n".into()))],None);
                 } else {self.error("The marked live script UI probe is unavailable");}
             }
 
@@ -353,7 +353,7 @@ impl Editor {
             (0, Show::Shortcuts) => self.plugin_bar.shortcuts.open = true,
             (0, Show::PluginTip) => {
                 self.ui.tab = RibbonTab::Plugins;
-                std::env::set_var("RUSTUDIO_PLUGIN_TIPS", "1");
+                std::env::set_var("LLOYD_PLUGIN_TIPS", "1");
             }
             (2..=7, Show::PluginTip) => {
                 if let Some((_, r)) = self.plugin_bar.rects.first() {

@@ -153,7 +153,7 @@ pub fn install_service(lua: &Lua) -> mlua::Result<()> {
     )?;
     let f: mlua::Function = lua
         .load(SERVICE)
-        .set_name("=rustudio.web_social.user")
+        .set_name("=lloyd.web_social.user")
         .call(ctx)?;
     lua.globals()
         .get::<Table>("__rs_lua_methods")?

@@ -80,7 +80,7 @@ impl LiveModel {
         self.refs.insert(id, reference);
     }
     /// Whether `reference` was on the server but no longer has a referent
-    /// rustudio can name it by: another instance took it (an id handed out
+    /// lloyd can name it by: another instance took it (an id handed out
     /// twice, or two instances sent with one referent). Edits of it can't be
     /// sent, and must be reported rather than dropped.
     pub fn lost_referent(&self, reference: Ref) -> bool {

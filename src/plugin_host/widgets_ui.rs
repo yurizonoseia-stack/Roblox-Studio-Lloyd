@@ -31,7 +31,7 @@
 //! widget that was docked, restores it next session: HostWidgetWasRestored
 //! true and Enabled = the saved state unless InitialEnabledShouldOverride
 //! Restore (F54). Here: `plugin_widgets.json` beside layout.json (plain
-//! interactive runs), or `RUSTUDIO_PLUGIN_LAYOUT=FILE` (tests), written at
+//! interactive runs), or `LLOYD_PLUGIN_LAYOUT=FILE` (tests), written at
 //! exit.
 //!
 //! **Play.** Studio loads every plugin again in the Play server and client
@@ -72,7 +72,7 @@ use lloyd_engine::runtime::Side;
 pub const KEY_PREFIX: &str = "plugin:";
 
 /// A DataModel's prefix in widget keys (`edit_<plugin>_<id>` as Studio's
-/// dock layout; the Play ones are rustudio's, after the loader's names).
+/// dock layout; the Play ones are lloyd's, after the loader's names).
 pub fn context_prefix(at: Where) -> &'static str {
     match at {
         Where::Edit => "edit",
@@ -270,7 +270,7 @@ pub fn initial_size(state: &str, fx: f64, fy: f64) -> [f32; 2] {
 }
 
 fn layout_path() -> Option<PathBuf> {
-    if let Some(p) = std::env::var_os("RUSTUDIO_PLUGIN_LAYOUT") {
+    if let Some(p) = std::env::var_os("LLOYD_PLUGIN_LAYOUT") {
         return Some(PathBuf::from(p));
     }
     None
@@ -751,7 +751,7 @@ impl Editor {
         let play_now = self.game.play.is_some();
         let ui_rev = self.plugins.ui_rev();
         static PLUGIN_DEBUG: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        let debug_on = *PLUGIN_DEBUG.get_or_init(|| std::env::var_os("RUSTUDIO_PLUGIN_DEBUG").is_some());
+        let debug_on = *PLUGIN_DEBUG.get_or_init(|| std::env::var_os("LLOYD_PLUGIN_DEBUG").is_some());
         if !play_now
             && !self.plugin_ui.had_play
             && self.plugin_ui.slots.is_empty()
@@ -774,7 +774,7 @@ impl Editor {
         let mut contexts: Vec<Where> = vec![Where::Edit];
         if discover || debug_on {
             let items = self.plugins.ui_items();
-            // RUSTUDIO_PLUGIN_DEBUG: the plugins' toolbar buttons (for --action plugin-button:…)
+            // LLOYD_PLUGIN_DEBUG: the plugins' toolbar buttons (for --action plugin-button:…)
             if debug_on {
                 for it in &items {
                     if let UiKind::Button { id, text, .. } = &it.kind {
@@ -1005,7 +1005,7 @@ impl Editor {
             let c = float_client(rs.float[0], rs.float[1]);
             let want = egui::vec2(c[0], c[1]);
             let d = want - rect.size();
-            if std::env::var_os("RUSTUDIO_PLUGIN_DEBUG").is_some() {
+            if std::env::var_os("LLOYD_PLUGIN_DEBUG").is_some() {
                 eprintln!("[plugin-float] {} content {:?} want {want:?} win {:?} area {:?}", s.key, rect.size(), s.win, r.dock_area);
             }
             // (the last correction changed nothing: the window is held by the
@@ -1267,7 +1267,7 @@ impl Editor {
             ..
         } = self;
         let gui_took = if show_gui {
-            if std::env::var_os("RUSTUDIO_NO_GUI").is_none() {
+            if std::env::var_os("LLOYD_NO_GUI").is_none() {
                 plugin_ui.core.draw(
                     ctx,
                     painter,
@@ -2775,7 +2775,7 @@ mod tests {
     use crate::plugin_host::{PluginHost, PluginSource};
 
     fn host_with(src: &str) -> (PluginHost, Document) {
-        // (the plugin tests' one folder: RUSTUDIO_PLUGIN_DATA is process-wide)
+        // (the plugin tests' one folder: LLOYD_PLUGIN_DATA is process-wide)
         crate::plugin_host::tests::temp_data();
         let mut dom = WeakDom::new(InstanceBuilder::new("DataModel"));
         let root = dom.root_ref();

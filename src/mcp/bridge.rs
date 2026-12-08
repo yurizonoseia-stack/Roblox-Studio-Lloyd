@@ -1,6 +1,6 @@
-//! `rustudio mcp [--pid PID]`: an MCP server on stdin / stdout for clients
-//! that start their servers themselves (`claude mcp add rustudio -- rustudio
-//! mcp`). It opens no window: it finds the rustudio windows with MCP on
+//! `lloyd mcp [--pid PID]`: an MCP server on stdin / stdout for clients
+//! that start their servers themselves (`claude mcp add lloyd -- lloyd
+//! mcp`). It opens no window: it finds the lloyd windows with MCP on
 //! (sessions.rs) and forwards each tool call to one of them over its HTTP
 //! endpoint, with the token from the MCP settings file.
 //!
@@ -63,9 +63,9 @@ impl Bridge {
             return list
                 .into_iter()
                 .find(|v| v["pid"].as_u64() == Some(pid))
-                .ok_or_else(|| format!("rustudio pid {pid} has no MCP on (closed, or MCP turned off); rustudio_windows lists the others"));
+                .ok_or_else(|| format!("lloyd pid {pid} has no MCP on (closed, or MCP turned off); rustudio_windows lists the others"));
         }
-        list.into_iter().next().ok_or_else(|| "No rustudio window has MCP on. Open rustudio and turn MCP on (the MCP button in the top bar, beside Collaborate).".into())
+        list.into_iter().next().ok_or_else(|| "No lloyd window has MCP on. Open lloyd and turn MCP on (the MCP button in the top bar, beside Collaborate).".into())
     }
 
     fn call(&mut self, name: &str, args: &J) -> J {
@@ -87,9 +87,9 @@ impl Bridge {
                     }
                     Some(p) if sessions::list().iter().any(|v| v["pid"].as_u64() == Some(p)) => {
                         self.pid = Some(p);
-                        text(format!("Using rustudio pid {p}"), false)
+                        text(format!("Using lloyd pid {p}"), false)
                     }
-                    Some(p) => text(format!("No rustudio window with pid {p} has MCP on"), true),
+                    Some(p) => text(format!("No lloyd window with pid {p} has MCP on"), true),
                 }
             }
             _ => {
@@ -103,9 +103,9 @@ impl Bridge {
                     Ok(r) => match (r.get("result"), r.get("error")) {
                         (Some(res), _) => res.clone(),
                         (_, Some(e)) => text(format!("lloyd: {}", e["message"].as_str().unwrap_or("error")), true),
-                        _ => text("rustudio sent an empty answer", true),
+                        _ => text("lloyd sent an empty answer", true),
                     },
-                    Err(e) => text(format!("rustudio pid {}: {e}", w["pid"]), true),
+                    Err(e) => text(format!("lloyd pid {}: {e}", w["pid"]), true),
                 }
             }
         }
@@ -129,8 +129,8 @@ impl Bridge {
             "ping" => result(&id, json!({})),
             "tools/list" => {
                 let mut tools = super::tools::list();
-                tools.push(json!({ "name": "rustudio_windows", "description": "Lists the open rustudio windows with MCP on (pid, title, place, mode, url) and which one calls go to.", "inputSchema": { "type": "object", "properties": {} }, "annotations": { "readOnlyHint": true } }));
-                tools.push(json!({ "name": "rustudio_use_window", "description": "Sends the following calls to the rustudio window with this pid (omit pid for the most recently updated one).", "inputSchema": { "type": "object", "properties": { "pid": { "type": "integer" } } }, "annotations": { "readOnlyHint": true } }));
+                tools.push(json!({ "name": "rustudio_windows", "description": "Lists the open lloyd windows with MCP on (pid, title, place, mode, url) and which one calls go to.", "inputSchema": { "type": "object", "properties": {} }, "annotations": { "readOnlyHint": true } }));
+                tools.push(json!({ "name": "rustudio_use_window", "description": "Sends the following calls to the lloyd window with this pid (omit pid for the most recently updated one).", "inputSchema": { "type": "object", "properties": { "pid": { "type": "integer" } } }, "annotations": { "readOnlyHint": true } }));
                 result(&id, json!({ "tools": tools }))
             }
             "tools/call" => {
@@ -149,7 +149,7 @@ impl Bridge {
 /// Runs the bridge until stdin closes. `argv`: the arguments after `mcp`.
 pub fn run(argv: &[String]) -> i32 {
     let pid = argv.iter().position(|a| a == "--pid").and_then(|i| argv.get(i + 1)).and_then(|p| p.parse().ok());
-    let token = std::env::var("RUSTUDIO_MCP_TOKEN").ok().filter(|t| !t.is_empty()).unwrap_or_else(|| settings::McpSettings::load(settings::path().as_deref()).token);
+    let token = std::env::var("LLOYD_MCP_TOKEN").ok().filter(|t| !t.is_empty()).unwrap_or_else(|| settings::McpSettings::load(settings::path().as_deref()).token);
     let mut b = Bridge { pid, token };
     let stdin = std::io::stdin();
     let mut out = std::io::stdout();
@@ -177,8 +177,8 @@ mod tests {
 
     #[test]
     fn the_bridge_lists_tools_without_a_window() {
-        let dir = std::env::temp_dir().join(format!("rustudio-mcp-bridge-{}", std::process::id()));
-        std::env::set_var("RUSTUDIO_MCP_SESSIONS", &dir);
+        let dir = std::env::temp_dir().join(format!("lloyd-mcp-bridge-{}", std::process::id()));
+        std::env::set_var("LLOYD_MCP_SESSIONS", &dir);
         let mut b = Bridge { pid: None, token: "x".into() };
         let init = b.handle(&json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2025-06-18" } })).unwrap();
         assert_eq!(init["result"]["protocolVersion"], "2025-06-18");
@@ -187,7 +187,7 @@ mod tests {
         assert!(names.contains(&"run_luau") && names.contains(&"rustudio_windows"));
         let call = b.handle(&json!({ "jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": { "name": "get_tree" } })).unwrap();
         assert_eq!(call["result"]["isError"], true);
-        assert!(call["result"]["content"][0]["text"].as_str().unwrap().contains("No rustudio window has MCP on"));
+        assert!(call["result"]["content"][0]["text"].as_str().unwrap().contains("No lloyd window has MCP on"));
         assert!(b.handle(&json!({ "jsonrpc": "2.0", "method": "notifications/initialized" })).is_none());
     }
 }

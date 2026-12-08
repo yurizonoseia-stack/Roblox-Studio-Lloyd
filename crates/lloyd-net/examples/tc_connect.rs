@@ -1,4 +1,4 @@
-//! Research aid: join a Team Create place with rustudio's own client (the
+//! Research aid: join a Team Create place with lloyd's own client (the
 //! matchmaker, then QUIC through the RUPP relay) and print the *structure* of
 //! what the server sends: stream headers, message ids and lengths. No secret
 //! is printed. Sends nothing above QUIC unless asked.

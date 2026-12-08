@@ -118,7 +118,7 @@ impl Live {
         while Instant::now() < until {
             match self.session.events.recv_timeout(Duration::from_millis(200)) {
                 Ok(LiveEvent::Batch(ops)) => ops.into_iter().for_each(|op| {
-                    if std::env::var("RUSTUDIO_PROBE_TRACE").is_ok()
+                    if std::env::var("LLOYD_PROBE_TRACE").is_ok()
                         && !matches!(op, lloyd_net::replicator::RepOp::Presence { .. } | lloyd_net::replicator::RepOp::Event { .. })
                     {
                         println!("  op: {}", format!("{op:?}").chars().take(200).collect::<String>());
@@ -136,12 +136,12 @@ impl Live {
     }
 }
 
-/// Prints lloyd_net's log lines (debug with RUSTUDIO_PROBE_DEBUG).
+/// Prints lloyd_net's log lines (debug with LLOYD_PROBE_DEBUG).
 struct Stderr;
 impl log::Log for Stderr {
     fn enabled(&self, m: &log::Metadata) -> bool {
         m.target().starts_with("lloyd_net")
-            && (m.level() <= log::Level::Info || std::env::var("RUSTUDIO_PROBE_DEBUG").is_ok())
+            && (m.level() <= log::Level::Info || std::env::var("LLOYD_PROBE_DEBUG").is_ok())
     }
     fn log(&self, r: &log::Record) {
         if self.enabled(r.metadata()) {
@@ -189,9 +189,9 @@ fn main() {
             Err(e) => println!("CASE {name}: SESSION ENDED: {e}"),
         }
     }
-    // RUSTUDIO_PROBE_SEQ=1: create / delete / check across separate joins
+    // LLOYD_PROBE_SEQ=1: create / delete / check across separate joins
     // (see the step labels); everything lives under the probe folders.
-    if std::env::var("RUSTUDIO_PROBE_SEQ").is_ok_and(|v| v == "1") {
+    if std::env::var("LLOYD_PROBE_SEQ").is_ok_and(|v| v == "1") {
         let step = |label: &str, f: &mut dyn FnMut(&mut Live) -> Result<(), String>| match join(universe, place, account) {
             Ok(mut live) => match f(&mut live).and_then(|_| live.watch(8)) {
                 Ok(()) => println!("{label}: ok"),
@@ -244,9 +244,9 @@ fn main() {
         });
         return;
     }
-    // RUSTUDIO_PROBE_CLEAN=1: delete (or with =check only list) every
+    // LLOYD_PROBE_CLEAN=1: delete (or with =check only list) every
     // ServerStorage child named rustudio_tc_probe*.
-    if let Ok(mode) = std::env::var("RUSTUDIO_PROBE_CLEAN") {
+    if let Ok(mode) = std::env::var("LLOYD_PROBE_CLEAN") {
         match join(universe, place, account) {
             Ok(mut live) => {
                 let storage = live.storage().unwrap();
@@ -270,9 +270,9 @@ fn main() {
         }
         return;
     }
-    // RUSTUDIO_PROBE_SEQ=3: three childless folders (indices 1, 2, 3 of one
+    // LLOYD_PROBE_SEQ=3: three childless folders (indices 1, 2, 3 of one
     // session's scope); another session deletes only the middle one.
-    if std::env::var("RUSTUDIO_PROBE_SEQ").is_ok_and(|v| v == "3") {
+    if std::env::var("LLOYD_PROBE_SEQ").is_ok_and(|v| v == "3") {
         let names = ["rustudio_tc_probe_p1", "rustudio_tc_probe_p2", "rustudio_tc_probe_p3"];
         let ids = |live: &Live| {
             let storage = live.storage().unwrap();
@@ -285,7 +285,7 @@ fn main() {
             },
             Err(e) => println!("{label}: join failed {e}"),
         };
-        if std::env::var("RUSTUDIO_PROBE_SKIP_A").is_err() { run("A create p1 p2 p3", &mut |live| {
+        if std::env::var("LLOYD_PROBE_SKIP_A").is_err() { run("A create p1 p2 p3", &mut |live| {
             let storage = live.storage()?;
             for n in names {
                 let id = live.create("Folder", storage, vec![named(n)])?;
@@ -296,7 +296,7 @@ fn main() {
         run("B delete p2 only", &mut |live| {
             let found = ids(live);
             println!("  before: {found:x?}");
-            let target = std::env::var("RUSTUDIO_PROBE_TARGET").ok().and_then(|t| t.parse::<usize>().ok()).unwrap_or(1);
+            let target = std::env::var("LLOYD_PROBE_TARGET").ok().and_then(|t| t.parse::<usize>().ok()).unwrap_or(1);
             if let Some(id) = found[target] {
                 println!("  deleting {} {id:#x}", names[target]);
                 live.session.send_delete(id).map_err(|e| e.to_string())?;
@@ -309,9 +309,9 @@ fn main() {
         });
         return;
     }
-    // RUSTUDIO_PROBE_SEQ=2: is it "had children" or "the session's first
+    // LLOYD_PROBE_SEQ=2: is it "had children" or "the session's first
     // referent" that a delete can't remove?
-    if std::env::var("RUSTUDIO_PROBE_SEQ").is_ok_and(|v| v == "2") {
+    if std::env::var("LLOYD_PROBE_SEQ").is_ok_and(|v| v == "2") {
         let names = ["rustudio_tc_probe_first", "rustudio_tc_probe_parent"];
         let ids = |live: &Live| {
             let storage = live.storage().unwrap();
@@ -324,7 +324,7 @@ fn main() {
             },
             Err(e) => println!("{label}: join failed {e}"),
         };
-        if std::env::var("RUSTUDIO_PROBE_SKIP_A").is_err() { run("A create first (childless) then parent (with a child)", &mut |live| {
+        if std::env::var("LLOYD_PROBE_SKIP_A").is_err() { run("A create first (childless) then parent (with a child)", &mut |live| {
             let storage = live.storage()?;
             let first = live.create("Folder", storage, vec![named(names[0])])?;
             let parent = live.create("Folder", storage, vec![named(names[1])])?;
@@ -347,9 +347,9 @@ fn main() {
         });
         return;
     }
-    // RUSTUDIO_PROBE_DELETE=1: delete one child of each class in the probe
+    // LLOYD_PROBE_DELETE=1: delete one child of each class in the probe
     // folder, then report from a fresh join which are still there.
-    if std::env::var("RUSTUDIO_PROBE_DELETE").is_ok() {
+    if std::env::var("LLOYD_PROBE_DELETE").is_ok() {
         let mut targets = Vec::new();
         let first = join(universe, place, account);
         if let Err(e) = &first {
@@ -387,9 +387,9 @@ fn main() {
         }
         return;
     }
-    // RUSTUDIO_PROBE_CLEANUP=nil sets each probe folder's Parent to nil
+    // LLOYD_PROBE_CLEANUP=nil sets each probe folder's Parent to nil
     // instead of deleting it.
-    if std::env::var("RUSTUDIO_PROBE_CLEANUP").is_ok_and(|v| v == "nil") {
+    if std::env::var("LLOYD_PROBE_CLEANUP").is_ok_and(|v| v == "nil") {
         if let Ok(mut live) = join(universe, place, account) {
             let storage = live.storage().unwrap();
             if let Some(f) = live.child(storage, "Folder", FOLDER) {
@@ -400,9 +400,9 @@ fn main() {
         }
     }
     // Clean up: delete every probe folder, then check from a fresh join.
-    // RUSTUDIO_PROBE_CLEANUP=children deletes each folder's descendants
+    // LLOYD_PROBE_CLEANUP=children deletes each folder's descendants
     // (deepest first) before the folder itself.
-    let children_first = std::env::var("RUSTUDIO_PROBE_CLEANUP").is_ok_and(|v| v == "children");
+    let children_first = std::env::var("LLOYD_PROBE_CLEANUP").is_ok_and(|v| v == "children");
     for round in 0..3 {
         match join(universe, place, account) {
             Ok(mut live) => {

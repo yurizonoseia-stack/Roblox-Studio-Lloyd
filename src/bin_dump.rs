@@ -1,18 +1,18 @@
 //! Development aid: prints a model file's instance tree with the
 //! properties that matter for characters (`cargo test dump_model_file --
-//! --ignored --nocapture` with RUSTUDIO_DUMP=path).
+//! --ignored --nocapture` with LLOYD_DUMP=path).
 
 #[cfg(test)]
 mod tests {
     #[test]
     #[ignore]
     fn dump_model_file() {
-        let Ok(path) = std::env::var("RUSTUDIO_DUMP") else {
+        let Ok(path) = std::env::var("LLOYD_DUMP") else {
             return;
         };
         let bytes = std::fs::read(&path).expect("read");
         let doc = lloyd_core::doc::Document::decode(&bytes).expect("decode");
-        let keys: Vec<String> = std::env::var("RUSTUDIO_DUMP_PROPS")
+        let keys: Vec<String> = std::env::var("LLOYD_DUMP_PROPS")
             .unwrap_or_else(|_| {
                 "MeshId,MeshContent,TextureID,Size,C0,C1,CFrame,Part0,Part1,Value,AnimationId,Scale,\
                  CageMeshId,ReferenceMeshId,Puffiness,Order,MeshType,BindOffset,AnimationContent"
@@ -36,7 +36,7 @@ mod tests {
                 .filter(|(k, _)| keys.iter().any(|w| w == k.as_str()))
                 .map(|(k, v)| {
                     let s = format!("{k}={v:?}");
-                    let limit = std::env::var("RUSTUDIO_DUMP_CHARS")
+                    let limit = std::env::var("LLOYD_DUMP_CHARS")
                         .ok()
                         .and_then(|v| v.parse().ok())
                         .unwrap_or(220);
@@ -61,11 +61,11 @@ mod tests {
 
 #[cfg(test)]
 mod mesh_dump {
-    /// Prints a mesh file's bounds (RUSTUDIO_MESH=path; development aid).
+    /// Prints a mesh file's bounds (LLOYD_MESH=path; development aid).
     #[test]
     #[ignore]
     fn dump_mesh_bounds() {
-        for p in std::env::var("RUSTUDIO_MESH")
+        for p in std::env::var("LLOYD_MESH")
             .unwrap_or_default()
             .split(',')
         {
@@ -86,12 +86,12 @@ mod mesh_dump {
 
 #[cfg(test)]
 mod client_copy {
-    /// Builds a place's first client copy (RUSTUDIO_PLACE=path) and reports
+    /// Builds a place's first client copy (LLOYD_PLACE=path) and reports
     /// what the client sees at its root (development aid).
     #[test]
     #[ignore]
     fn client_copy_root() {
-        let Ok(path) = std::env::var("RUSTUDIO_PLACE") else { return };
+        let Ok(path) = std::env::var("LLOYD_PLACE") else { return };
         let doc = lloyd_core::doc::Document::open(std::path::Path::new(&path)).expect("open");
         let root = doc.dom.root_ref();
         let kids: Vec<String> = doc.dom.get_by_ref(root).unwrap().children().iter()
@@ -111,12 +111,12 @@ mod light_dump {
     use rbx_dom_weak::types::Variant;
     use rbx_dom_weak::ustr;
 
-    /// Lists a place's lights and its Lighting style (RUSTUDIO_PLACE=path;
+    /// Lists a place's lights and its Lighting style (LLOYD_PLACE=path;
     /// development aid for the fidelity render diff).
     #[test]
     #[ignore]
     fn dump_lights() {
-        let Ok(path) = std::env::var("RUSTUDIO_PLACE") else { return };
+        let Ok(path) = std::env::var("LLOYD_PLACE") else { return };
         let doc = lloyd_core::doc::Document::open(std::path::Path::new(&path)).expect("open");
         let l = doc.find_child(doc.dom.root_ref(), "Lighting").unwrap();
         let li = doc.dom.get_by_ref(l).unwrap();
@@ -152,13 +152,13 @@ mod light_dump {
 
 #[cfg(test)]
 mod project_diff {
-    /// Diffs a project folder's DataModel (RUSTUDIO_PROJECT) against a place
-    /// file (RUSTUDIO_PLACE): paths only in one, and class / Source
+    /// Diffs a project folder's DataModel (LLOYD_PROJECT) against a place
+    /// file (LLOYD_PLACE): paths only in one, and class / Source
     /// differences (development aid for the project reader).
     #[test]
     #[ignore]
     fn diff_project_place() {
-        let (Ok(proj), Ok(place)) = (std::env::var("RUSTUDIO_PROJECT"), std::env::var("RUSTUDIO_PLACE")) else {
+        let (Ok(proj), Ok(place)) = (std::env::var("LLOYD_PROJECT"), std::env::var("LLOYD_PLACE")) else {
             return;
         };
         let files = crate::project::project_files(std::path::Path::new(&proj));
@@ -245,12 +245,12 @@ mod project_diff {
 
 #[cfg(test)]
 mod attr_dump {
-    /// Prints the raw attribute variants of instances named RUSTUDIO_NAME in
-    /// RUSTUDIO_PLACE (development aid: which attribute types survive loading).
+    /// Prints the raw attribute variants of instances named LLOYD_NAME in
+    /// LLOYD_PLACE (development aid: which attribute types survive loading).
     #[test]
     #[ignore]
     fn dump_attributes() {
-        let (Ok(path), Ok(name)) = (std::env::var("RUSTUDIO_PLACE"), std::env::var("RUSTUDIO_NAME")) else {
+        let (Ok(path), Ok(name)) = (std::env::var("LLOYD_PLACE"), std::env::var("LLOYD_NAME")) else {
             return;
         };
         let doc = lloyd_core::doc::Document::open(std::path::Path::new(&path)).expect("open");

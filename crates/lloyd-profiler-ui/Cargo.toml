@@ -1,6 +1,6 @@
 [package]
 name = "lloyd-profiler-ui"
-description = "The profiler window for rustudio (editor and player): frame strip, timeline, tree, counters, GPU and Scripts tabs"
+description = "The profiler window for lloyd (editor and player): frame strip, timeline, tree, counters, GPU and Scripts tabs"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

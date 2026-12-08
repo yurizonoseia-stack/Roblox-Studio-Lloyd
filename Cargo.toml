@@ -121,7 +121,7 @@ ndk-context = "0.1"
 # / gyroscope / rotation for UserInputService), ALooper.
 ndk = "0.9"
 ndk-sys = "0.6"
-# log → logcat (eframe, wgpu and rustudio's own lines; stdout / stderr are
+# log → logcat (eframe, wgpu and lloyd's own lines; stdout / stderr are
 # piped there too, see src/android/logcat.rs).
 log = "0.4"
 android_logger = "0.15"
@@ -154,7 +154,7 @@ rustls = { path = "vendor/rustls" }
 # runs out of the 200 local registers. mlua-sys 0.13.0 is vendored only to
 # accept it (dep 0.22 -> 0.23, bytecode version max 11 -> 14). See
 # runtime::luau_flags. Also patched (lvmload.cpp resolveImportSafe, marked
-# rustudio): a script's global chains (CFrame.new, math.sin) resolve at load
+# lloyd): a script's global chains (CFrame.new, math.sin) resolve at load
 # through the environment the chunk is loaded with, as Roblox's do.
 luau0-src = { path = "vendor/luau0-src" }
 mlua-sys = { path = "vendor/mlua-sys" }
@@ -162,7 +162,7 @@ mlua-sys = { path = "vendor/mlua-sys" }
 # local_support_feature_toward): a hull face of more than 4 corners gives the
 # 4 around the contact, not its first 4 (stones rocking on union ground).
 parry3d = { path = "vendor/parry3d" }
-# mlua 0.12.2 + Lua::with_current_state (src/state.rs, marked rustudio):
+# mlua 0.12.2 + Lua::with_current_state (src/state.rs, marked lloyd):
 # the direct Instance bridge (runtime_routes.rs) calls Rust from raw C
 # functions and must make the calling Lua thread mlua's current one, as
 # mlua's own callbacks do. RawLua::rs_lua / rs_stack_value (state/raw.rs):
@@ -175,24 +175,24 @@ mlua = { path = "vendor/mlua" }
 # triple click select on the press, not the release, like Studio.
 egui = { path = "vendor/egui" }
 # egui-wgpu 0.36.2 + a Mailbox request that falls back to Fifo when the
-# surface lists no mailbox (src/winit.rs, marked rustudio): the editor's
+# surface lists no mailbox (src/winit.rs, marked lloyd): the editor's
 # interactive present mode (offscreen.rs wgpu_options).
 egui-wgpu = { path = "vendor/egui-wgpu" }
-# epaint 0.36.2 + Fonts::set_measure_only (marked rustudio): TextScaled's
+# epaint 0.36.2 + Fonts::set_measure_only (marked lloyd): TextScaled's
 # trial sizes are laid out without rasterizing their glyphs. Rasterizing was
 # ~94% of each trial on a game's ~1,000 TextScaled signs, so the per-frame text
 # budget ran a handful of trials and the signs stayed unfitted for the whole
 # session, their GUIs walked again every frame (round 3).
 epaint = { path = "vendor/epaint" }
 # egui_dock 0.21.1 + a pop-out button next to each tab's close × (TabViewer::
-# show_pop_out_button / on_pop_out, marked rustudio): src/panels.rs.
+# show_pop_out_button / on_pop_out, marked lloyd): src/panels.rs.
 egui_dock = { path = "vendor/egui_dock" }
 # rbx_dom_weak 4.2.0 + detach_children / detach_descendants and an
 # end-first child removal: bulk Destroy / ClearAllChildren without a scan
 # of the parent's child list per child (round 2 perf, bulk).
 rbx_dom_weak = { path = "vendor/rbx_dom_weak" }
 # rapier3d 0.36.1 + CollisionPipeline::contact_recycle_distance (marked
-# rustudio): the Studio solver port (the default; src/solver) runs
+# lloyd): the Studio solver port (the default; src/solver) runs
 # rapier's collision detection alone and needs its contact recycling to cost
 # what the narrow phase costs inside rapier's own pipeline
 # (checks/humanoid-physics/solver/HARNESS.md "The switch").
@@ -206,7 +206,7 @@ winit = { path = "vendor/winit" }
 # Fast rebuilds for test runs by agents and for local iteration: release
 # optimisation, but compiled in many small units that are reused between
 # builds, so a one-file change recompiles only what it touched.
-# Use: cargo build --profile agent   (binary: target/agent/rustudio)
+# Use: cargo build --profile agent   (binary: target/agent/lloyd)
 # Slightly slower at run time than --release; measure performance and build
 # what gets installed with --release.
 [profile.agent]

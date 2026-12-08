@@ -285,5 +285,5 @@ M.GetGamePlacesAsync=function(self)
     until cursor==nil or cursor==''
     return __ac_pages('StandardPages',pages)
 end
-"#).set_name("=rustudio.assets_cloud.web").exec()
+"#).set_name("=lloyd.assets_cloud.web").exec()
 }

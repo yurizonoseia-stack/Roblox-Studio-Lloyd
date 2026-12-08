@@ -74,7 +74,7 @@ impl CrashDialogState {
         self.open && self.report.is_some()
     }
 
-    /// Renders the crash dialog modal if open. Call once per frame in `RustudioApp::update`.
+    /// Renders the crash dialog modal if open. Call once per frame in `Lloyd StudioApp::update`.
     pub fn show(&mut self, ctx: &egui::Context) {
         self.poll_export_feedback();
 

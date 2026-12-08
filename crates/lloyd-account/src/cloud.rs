@@ -1984,7 +1984,7 @@ pub struct RecentPlace {
     pub opened_at: u64,
 }
 
-/// Downloaded places: `~/.cache/rustudio/places/<placeId>/v<N>.rbxl` with
+/// Downloaded places: `~/.cache/lloyd/places/<placeId>/v<N>.rbxl` with
 /// `origin.json`, and `places/recent.json`. A place reopens from here when
 /// Roblox can't be reached.
 #[derive(Debug, Clone)]
@@ -1998,7 +1998,7 @@ const KEEP_RECENT: usize = 20;
 
 impl Default for PlaceCache {
     fn default() -> Self {
-        let base = std::env::var("RUSTUDIO_CACHE_DIR")
+        let base = std::env::var("LLOYD_CACHE_DIR")
             .ok()
             .filter(|s| !s.is_empty())
             .map(PathBuf::from)
@@ -2378,7 +2378,7 @@ mod tests {
     }
 
     fn tmp(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("rustudio-cloud-test-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("lloyd-cloud-test-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         d
     }
@@ -3183,7 +3183,7 @@ mod tests {
     #[test]
     fn place_cache_update_name_updates_recent_and_origin_without_reordering() {
         let root = std::env::temp_dir().join(format!(
-            "rustudio-place-cache-rename-{}",
+            "lloyd-place-cache-rename-{}",
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()

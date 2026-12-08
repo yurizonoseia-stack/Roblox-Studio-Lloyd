@@ -130,12 +130,12 @@ fn cell_count(lo: CellKey, hi: CellKey) -> i64 {
     })
 }
 
-/// Whether Play streams Workspace regions to the client. `RUSTUDIO_NO_STREAMING=1`
+/// Whether Play streams Workspace regions to the client. `LLOYD_NO_STREAMING=1`
 /// sends the whole Workspace as before streaming existed (an escape hatch if a
 /// place behaves worse with streaming on).
 pub fn enabled(d: &Document) -> bool {
     static OFF: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    if *OFF.get_or_init(|| std::env::var_os("RUSTUDIO_NO_STREAMING").is_some_and(|v| v == "1")) {
+    if *OFF.get_or_init(|| std::env::var_os("LLOYD_NO_STREAMING").is_some_and(|v| v == "1")) {
         return false;
     }
     d.workspace()

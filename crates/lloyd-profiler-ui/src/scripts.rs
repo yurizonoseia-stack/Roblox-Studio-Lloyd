@@ -178,7 +178,7 @@ fn data(state: &mut ScriptsTabState, ctx: &TabCtx<'_>) -> Arc<Snapshot> {
     state.cache.file_key = None;
     if !state.cache.live_on {
         // Script Performance stats while the tab is in use; the toggles show
-        // what the engine is already doing (RUSTUDIO_SCRIPT_PROFILE, another
+        // what the engine is already doing (LLOYD_SCRIPT_PROFILE, another
         // window).
         sp::set_live(true);
         state.cache.live_on = true;
@@ -192,7 +192,7 @@ fn data(state: &mut ScriptsTabState, ctx: &TabCtx<'_>) -> Arc<Snapshot> {
         let t0 = Instant::now();
         state.cache.snap = Some(Arc::new(sp::snapshot()));
         state.cache.at = Some(Instant::now());
-        if std::env::var_os("RUSTUDIO_SCRIPT_PROFILE_DEBUG").is_some() {
+        if std::env::var_os("LLOYD_SCRIPT_PROFILE_DEBUG").is_some() {
             let snap = state.cache.snap.as_ref().unwrap();
             eprintln!(
                 "scripts tab: snapshot {:.2} ms, lock held {:.3} ms ({} scripts, {} tree + {} exact nodes, {} functions)",
@@ -471,10 +471,10 @@ fn toolbar(ui: &mut Ui, bar: Rect, state: &mut ScriptsTabState, snap: &Snapshot,
     });
 }
 
-/// Writes the export next to the other captures (~/rustudio-profiles) and
+/// Writes the export next to the other captures (~/lloyd-profiles) and
 /// says where.
 fn export(snap: &Snapshot, kind: &str) {
-    let dir = lloyd_core::paths::home().join("rustudio-profiles");
+    let dir = lloyd_core::paths::home().join("lloyd-profiles");
     let _ = std::fs::create_dir_all(&dir);
     let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
     let (path, body) = match kind {

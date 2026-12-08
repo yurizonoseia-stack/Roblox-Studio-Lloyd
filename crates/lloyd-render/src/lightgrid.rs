@@ -1160,7 +1160,7 @@ pub fn build_grid(
     };
     let kept = kept.filter(|(st, _, l)| {
         st.origin == origin && st.shadows == shadows && st.sun == sun_bits && l.origin == origin
-            && std::env::var_os("RUSTUDIO_LIGHTGRID_FULL").is_none()
+            && std::env::var_os("LLOYD_LIGHTGRID_FULL").is_none()
     });
     if let Some((mut state, occ, mut locals)) = kept {
         // The chunks a part that came, went or changed touches.
@@ -1919,7 +1919,7 @@ mod tests {
         for k in 0..3 {
             so.planes[k].copy_from_slice(&socc[k * n..(k + 1) * n]);
         }
-        for (name, occ) in [("studio occupancy", &so), ("rustudio occupancy", &o)] {
+        for (name, occ) in [("studio occupancy", &so), ("lloyd occupancy", &o)] {
             let t = std::time::Instant::now();
             let mut g = skylight(occ);
             let el = t.elapsed();
@@ -1936,7 +1936,7 @@ mod tests {
                     _ => 4,
                 }] += 1;
             }
-            if let (Ok(out), true) = (std::env::var("RS_LG_SKY_OUT"), name == "rustudio occupancy") {
+            if let (Ok(out), true) = (std::env::var("RS_LG_SKY_OUT"), name == "lloyd occupancy") {
                 if let Ok(sun) = std::env::var("RS_LG_SUN") {
                     let v: Vec<f32> = sun.split(',').map(|s| s.parse().unwrap()).collect();
                     sunlight(occ, &mut g, Vec3::new(v[0], v[1], v[2]));

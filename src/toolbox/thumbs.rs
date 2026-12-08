@@ -1,6 +1,6 @@
 //! Asset thumbnails for the Toolbox: thumbnails.roblox.com in batches,
 //! the PNGs from the CDN, decoded on worker threads, kept on disk
-//! (`<cache>/rustudio/toolbox-thumbs/<id>_<size>.png`, a day) and in
+//! (`<cache>/lloyd/toolbox-thumbs/<id>_<size>.png`, a day) and in
 //! memory as egui textures (least recently used dropped past a cap). The
 //! UI thread only asks (`get`) and uploads a few decoded images a frame.
 

@@ -7,11 +7,11 @@
 //! GetEngineFeature); the runtime's security check refuses game scripts
 //! before these run.
 //!
-//! Flag values: rustudio has none of Roblox's served flag settings, so a
+//! Flag values: lloyd has none of Roblox's served flag settings, so a
 //! defined flag keeps the default its CoreScript gives (`DefineFastFlag(name,
 //! default)`), and a flag nothing defined reads false / 0 / "" (estimate:
 //! the engine's own C++ flags are unknown here). Engine features answer
-//! false: they gate engine API newer than what rustudio has, and the
+//! false: they gate engine API newer than what lloyd has, and the
 //! CoreScripts take their older path without them (estimate).
 
 use std::collections::HashMap;
@@ -52,7 +52,7 @@ pub(super) fn install(lua: &Lua, rs: &Table) -> mlua::Result<()> {
             th.resume::<MultiValue>(args)
         })?,
     )?;
-    let m: Table = lua.load(include_str!("services_core.luau")).set_name("=rustudio.services.core").call(rs.clone())?;
+    let m: Table = lua.load(include_str!("services_core.luau")).set_name("=lloyd.services.core").call(rs.clone())?;
     lua.set_named_registry_value("svc_core_impl", m)
 }
 
@@ -433,14 +433,14 @@ pub(super) fn call(lua: &Lua, owner: &str, name: &str, args: &MultiValue) -> mlu
             };
             one(lua, v)
         }
-        // A flag's served version: rustudio serves none.
+        // A flag's served version: lloyd serves none.
         "SetFlagVersion" => {
             name_arg(args, name)?;
             Ok(MultiValue::new())
         }
         // No Roblox play session behind a local Play (estimate: empty).
         "GetPlaySessionId" => Ok(MultiValue::from_iter([Value::String(lua.create_string("")?)])),
-        // Studio's client answers the platform Studio runs on; rustudio
+        // Studio's client answers the platform Studio runs on; lloyd
         // answers Windows off macOS, the platform whose Studio it follows
         // elsewhere (estimate).
         "GetPlatform" => {

@@ -245,7 +245,7 @@ impl SelfTest {
         ok &= upload;
         // A cookie Roblox doesn't know: "signed out", never echoed, and the
         // display cache doesn't answer for it.
-        let fake_value = "rustudio-selftest-not-a-real-session-0123456789";
+        let fake_value = "lloyd-selftest-not-a-real-session-0123456789";
         let fake = Cookie::new(fake_value).expect("cookie");
         let rejected = match Client::open_with(
             AccountConfig::default(),
@@ -373,7 +373,7 @@ impl SelfTest {
                 ));
             }
         }
-        if let Ok(dir) = std::env::var("RUSTUDIO_SELFTEST_SHOTS") {
+        if let Ok(dir) = std::env::var("LLOYD_SELFTEST_SHOTS") {
             if let Some((w, h, px)) = ed.game
                 .renderer
                 .as_ref()

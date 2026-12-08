@@ -12,10 +12,10 @@ use winit::event::{DeviceEvent, DeviceId, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::window::WindowId;
 
-use crate::app::RustudioApp;
+use crate::app::Lloyd StudioApp;
 
 // Both eframe and the deadline callback access the app on the event-loop thread.
-struct SharedApp(Rc<RefCell<RustudioApp>>);
+struct SharedApp(Rc<RefCell<Lloyd StudioApp>>);
 
 impl App for SharedApp {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
@@ -40,7 +40,7 @@ pub fn run(
     mut options: NativeOptions,
     create: impl FnOnce(
         &CreationContext<'_>,
-    ) -> Result<Box<RustudioApp>, Box<dyn std::error::Error + Send + Sync>>,
+    ) -> Result<Box<Lloyd StudioApp>, Box<dyn std::error::Error + Send + Sync>>,
 ) -> eframe::Result {
     let mut builder = EventLoop::<UserEvent>::with_user_event();
     if let Some(hook) = options.event_loop_builder.take() {
@@ -92,7 +92,7 @@ pub fn run(
 
 struct NativeLoop<'a> {
     eframe: EframeWinitApplication<'a>,
-    app_handle: &'a RefCell<Option<Weak<RefCell<RustudioApp>>>>,
+    app_handle: &'a RefCell<Option<Weak<RefCell<Lloyd StudioApp>>>>,
     root_window: Option<WindowId>,
     wheel_received: Option<Instant>,
     last_wheel: Option<Instant>,
@@ -325,7 +325,7 @@ fn next_paced_deadline(prev: Option<Instant>, now: Instant, period: Duration) ->
 
 fn wheel_trace_enabled() -> bool {
     static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ENABLED.get_or_init(|| std::env::var_os("RUSTUDIO_INPUT_TRACE").is_some())
+    *ENABLED.get_or_init(|| std::env::var_os("LLOYD_INPUT_TRACE").is_some())
 }
 
 fn with_plugin_deadline(flow: ControlFlow, deadline: Instant) -> ControlFlow {

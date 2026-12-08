@@ -32,7 +32,7 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
     ctx.set("poll", lua.globals().get::<mlua::Function>("__ws_poll")?)?;
     let module: Table = lua
         .load(SOURCE)
-        .set_name("=rustudio.web_social.group")
+        .set_name("=lloyd.web_social.group")
         .call(ctx)?;
     lua.globals()
         .get::<Table>("__rs_lua_methods")?

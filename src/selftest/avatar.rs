@@ -58,7 +58,7 @@ fn scaled_obj(m: &lloyd_core::mesh::MeshData, k: f32) -> String {
 }
 
 fn garment(name: &str, order: i32, puffiness: f32, extent: Vec3) -> InstanceBuilder {
-    let id = |what: &str| format!("rbxtemp://rustudio/selftest/{what}.obj");
+    let id = |what: &str| format!("rbxtemp://lloyd/selftest/{what}.obj");
     InstanceBuilder::new("Accessory")
         .with_name(name)
         .with_child(
@@ -121,7 +121,7 @@ impl SelfTest {
                     Ok(cage) => {
                         for (what, k) in [("inner", 0.9), ("outer", 0.97), ("garment", 0.95)] {
                             lloyd_core::assets::register_generated(
-                                &format!("rbxtemp://rustudio/selftest/{what}.obj"),
+                                &format!("rbxtemp://lloyd/selftest/{what}.obj"),
                                 scaled_obj(&cage, k).into_bytes(),
                             );
                         }
@@ -364,7 +364,7 @@ impl SelfTest {
                 }
             }
         }
-        if let Ok(dir) = std::env::var("RUSTUDIO_SELFTEST_SHOTS") {
+        if let Ok(dir) = std::env::var("LLOYD_SELFTEST_SHOTS") {
             if let Some((w, h, px)) = ed.game
                 .renderer
                 .as_ref()

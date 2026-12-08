@@ -368,14 +368,14 @@ mod tests {
         assert!(!check("Teams", false, &lists, hidden));
     }
 
-    /// RUSTUDIO_SVC_PLACES=a.rbxl:b.rbxl: each place lists Studio's 14
+    /// LLOYD_SVC_PLACES=a.rbxl:b.rbxl: each place lists Studio's 14
     /// services (measured for two test places), and saving and
     /// reopening keeps every DataModel child and the ServiceVisibilityService
     /// bytes (hidden services still save).
     #[test]
     #[ignore]
     fn place_files_match_studio_and_round_trip() {
-        let Ok(paths) = std::env::var("RUSTUDIO_SVC_PLACES") else { return };
+        let Ok(paths) = std::env::var("LLOYD_SVC_PLACES") else { return };
         for p in paths.split(':') {
             let doc = Document::open(std::path::Path::new(p)).expect("open");
             let names = |d: &Document, refs: Vec<Ref>| {

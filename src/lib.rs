@@ -1,4 +1,4 @@
-//! rustudio: a native editor for Roblox place and model files.
+//! lloyd: a native editor for Roblox place and model files.
 //!
 //! This crate is the studio: the editor (`app::Editor`), its panels and
 //! viewport, the plugin host and plugin API, the toolbox, the self-test and
@@ -108,9 +108,9 @@ pub mod virtual_mouse;
 use std::path::PathBuf;
 
 const USAGE: &str = "\
-rustudio — edit Roblox places (.rbxl/.rbxlx) and models (.rbxm/.rbxmx)
+lloyd — edit Roblox places (.rbxl/.rbxlx) and models (.rbxm/.rbxmx)
 
-usage: rustudio [FILE] [--demo] [--play] [--screenshot OUT.png] [--self-test OUT.json]
+usage: lloyd [FILE] [--demo] [--play] [--screenshot OUT.png] [--self-test OUT.json]
                 [--bench OUT.json [--seconds N]]
 
   FILE                 open a place or model on start
@@ -122,7 +122,7 @@ usage: rustudio [FILE] [--demo] [--play] [--screenshot OUT.png] [--self-test OUT
                        or File > Experience Settings (settings)
   --play               start Play (F5) right after loading
   --team-create U P    join the live Team Create server for universe U, place P
-  --no-ui              no rustudio UI: the window (exactly --window WxH) shows the
+  --no-ui              no lloyd UI: the window (exactly --window WxH) shows the
                        3D view alone, no menus, ribbon, Explorer, Properties,
                        Output or status bar (none of them is built). Without
                        --play: the place in Edit state through the edit camera
@@ -161,7 +161,7 @@ usage: rustudio [FILE] [--demo] [--play] [--screenshot OUT.png] [--self-test OUT
                        in a fixed order. Not deterministic: when downloaded
                        assets arrive, table/function addresses in tostring,
                        GUIDs. tick / os.time / os.date / DateTime.now start at
-                       2026-01-01 00:00 UTC (RUSTUDIO_EPOCH=SECONDS to change)
+                       2026-01-01 00:00 UTC (LLOYD_EPOCH=SECONDS to change)
   --screenshot FILE    draw ~120 frames, save the window as PNG, exit
   --self-test FILE     drive the editor with scripted input, write results, exit
   --shot-after S       with --screenshot: take it S seconds after start
@@ -173,7 +173,7 @@ usage: rustudio [FILE] [--demo] [--play] [--screenshot OUT.png] [--self-test OUT
                        is open, as a local plugin (user_<file name>); repeatable
   --plugins-dir DIR    load every plugin file in DIR, in Studio's order (.lua, .luau,
                        .rbxm, .rbxmx, each by name)
-  --no-plugins         no plugin loads at all (also RUSTUDIO_NO_PLUGINS=1)
+  --no-plugins         no plugin loads at all (also LLOYD_NO_PLUGINS=1)
   --bench-vsync        keep the interactive presentation mode with --bench
   --installed-plugin ID:FILE  load FILE as the installed plugin ID (cloud_<ID>)
   --action plugin-button:TOOLBAR/BUTTON@S, --action plugin-action:ACTIONID@S,
@@ -182,7 +182,7 @@ usage: rustudio [FILE] [--demo] [--play] [--screenshot OUT.png] [--self-test OUT
                        fire a plugin toolbar button's Click / a PluginAction's
                        Triggered at S seconds (works with --no-ui)
   --api-coverage OUT [GAPS…]  measure API coverage against app/api-dump.json
-                       (RUSTUDIO_GAPS files from real runs add call gaps)
+                       (LLOYD_GAPS files from real runs add call gaps)
   --dump-scripts PLACE DIR  write every script's source under DIR
   --log FILE           with --screenshot: write the Output lines to FILE
   --key NAME@S[:HOLD]  press a key at S seconds (held HOLD seconds)
@@ -240,9 +240,9 @@ tools (no window; each exits when done):
   --script PLACE PATTERN  print the scripts whose full name contains PATTERN
   --fetch-assets DIR ID…  download public assets by id into DIR
   --install-studio-content  download Studio's built-in content from Roblox's CDN
-  --list-plugins [--json]   the local and installed plugins rustudio would load
+  --list-plugins [--json]   the local and installed plugins lloyd would load
   --install-plugin ID       Get (free) + download a Creator Store plugin; --update-plugin ID
-  --uninstall-plugin ID     remove an installed plugin from rustudio
+  --uninstall-plugin ID     remove an installed plugin from lloyd
   --enable-plugin ID / --disable-plugin ID   (cloud_<n>, user_<file>, asset id or file name)
   --sync-plugins            read your installed plugins from Roblox
   --import-studio-plugins [N]  list Studio installs / copy install N's plugins in
@@ -257,15 +257,15 @@ tools (no window; each exits when done):
                        and print every body's state
 
 physics (environment):
-  RUSTUDIO_SOLVER=studio   Studio's own (legacy) solver: the default when unset
-  RUSTUDIO_SOLVER=rapier   the old physics (rapier), as before the switch; use it
+  LLOYD_SOLVER=studio   Studio's own (legacy) solver: the default when unset
+  LLOYD_SOLVER=rapier   the old physics (rapier), as before the switch; use it
                        for a place that uses what the Studio solver does not
-                       cover yet (rustudio names the class once when it sees one)
+                       cover yet (lloyd names the class once when it sees one)
 ";
 
 /// Test runs (--screenshot / --self-test) re-launch themselves inside a headless
 /// gamescope so they never open a window on the user's screen.
-/// RUSTUDIO_VISIBLE_TESTS=1 keeps them on screen.
+/// LLOYD_VISIBLE_TESTS=1 keeps them on screen.
 #[cfg(target_os = "linux")]
 fn rerun_headless() -> Option<i32> {
     use std::os::unix::fs::OpenOptionsExt;
@@ -275,8 +275,8 @@ fn rerun_headless() -> Option<i32> {
     let offscreen = argv.iter().any(|a| a == "--headless" || a == "--no-render");
     if !testing
         || offscreen
-        || std::env::var_os("RUSTUDIO_HEADLESS_CHILD").is_some()
-        || std::env::var_os("RUSTUDIO_VISIBLE_TESTS").is_some()
+        || std::env::var_os("LLOYD_HEADLESS_CHILD").is_some()
+        || std::env::var_os("LLOYD_VISIBLE_TESTS").is_some()
     {
         return None;
     }
@@ -292,10 +292,10 @@ fn rerun_headless() -> Option<i32> {
         .unwrap_or(("1265".into(), h.into()));
     // gamescope's own lines (and its Xwayland's: swapchain notes, "failed to
     // read Wayland events" at exit) go to a file. gamescope closes inherited
-    // descriptors, so rustudio inside writes to two FIFOs (RUSTUDIO_PARENT_OUT
+    // descriptors, so lloyd inside writes to two FIFOs (LLOYD_PARENT_OUT
     // / _ERR, see restore_parent_fds) that this process copies to its own
     // stdout / stderr.
-    let tmp = std::env::temp_dir().join(format!("rustudio-headless-{}", std::process::id()));
+    let tmp = std::env::temp_dir().join(format!("lloyd-headless-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&tmp);
     let gs_log = tmp.join("gamescope.log");
     let gs_out = std::fs::File::create(&gs_log).ok();
@@ -312,8 +312,8 @@ fn rerun_headless() -> Option<i32> {
         if let (true, Ok(f2)) = (made, f.try_clone()) {
             cmd.stdout(f)
                 .stderr(f2)
-                .env("RUSTUDIO_PARENT_OUT", &fifos[0])
-                .env("RUSTUDIO_PARENT_ERR", &fifos[1])
+                .env("LLOYD_PARENT_OUT", &fifos[0])
+                .env("LLOYD_PARENT_ERR", &fifos[1])
                 // (lsfg-vk's frame generation layer, when installed, only
                 // adds errors about its own config to a test run.)
                 .env("DISABLE_LSFGVK", "1");
@@ -322,7 +322,7 @@ fn rerun_headless() -> Option<i32> {
                 let (tx, rx) = std::sync::mpsc::channel::<()>();
                 std::thread::spawn(move || {
                     // (Line by line, leaving out the notes gamescope's Vulkan
-                    // WSI layer prints from inside rustudio's process.)
+                    // WSI layer prints from inside lloyd's process.)
                     if let Ok(r) = std::fs::File::open(&p) {
                         use std::io::{BufRead, Write};
                         let mut r = std::io::BufReader::new(r);
@@ -350,7 +350,7 @@ fn rerun_headless() -> Option<i32> {
     }
     // gamescope exits 0 even if its client panics or is killed.
     // Without the client status, a run with no screenshot looked successful.
-    // A shell inside records rustudio's own exit status (128 + signal when
+    // A shell inside records lloyd's own exit status (128 + signal when
     // killed); no status at all means the run was killed from outside.
     let status_file = tmp.join("status");
     let status = cmd
@@ -368,16 +368,16 @@ fn rerun_headless() -> Option<i32> {
             "--",
             "sh",
             "-c",
-            "\"$0\" \"$@\"; echo $? > \"$RUSTUDIO_HEADLESS_STATUS\"",
+            "\"$0\" \"$@\"; echo $? > \"$LLOYD_HEADLESS_STATUS\"",
         ])
         .args(&argv)
-        .env("RUSTUDIO_HEADLESS_CHILD", "1")
-        .env("RUSTUDIO_HEADLESS_STATUS", &status_file)
+        .env("LLOYD_HEADLESS_CHILD", "1")
+        .env("LLOYD_HEADLESS_STATUS", &status_file)
         .status()
         .ok(); // no gamescope: fall back to a normal window
     let inner: Option<i32> = std::fs::read_to_string(&status_file).ok().and_then(|s| s.trim().parse().ok());
     for (fifo, done) in pumps {
-        // (A FIFO rustudio never opened: open its write end so the copier's
+        // (A FIFO lloyd never opened: open its write end so the copier's
         // open returns, then let it see the end.)
         let _ = std::fs::OpenOptions::new()
             .write(true)
@@ -410,7 +410,7 @@ fn rerun_headless() -> Option<i32> {
         }
     };
     // A failed run shows gamescope's lines after all (it may never have
-    // started rustudio).
+    // started lloyd).
     if code != 0 && !gs_text.is_empty() {
         eprintln!("gamescope output:\n{gs_text}");
     }
@@ -423,10 +423,10 @@ fn rerun_headless() -> Option<i32> {
 }
 
 /// Inside the headless gamescope: write to the launching process's stdout /
-/// stderr (FIFOs it copies from, RUSTUDIO_PARENT_OUT / _ERR), not gamescope's.
+/// stderr (FIFOs it copies from, LLOYD_PARENT_OUT / _ERR), not gamescope's.
 #[cfg(target_os = "linux")]
 fn restore_parent_fds() {
-    for (var, to) in [("RUSTUDIO_PARENT_OUT", 1), ("RUSTUDIO_PARENT_ERR", 2)] {
+    for (var, to) in [("LLOYD_PARENT_OUT", 1), ("LLOYD_PARENT_ERR", 2)] {
         let Some(p) = std::env::var_os(var) else { continue };
         // (Our own children, e.g. a nested test run, don't inherit it.)
         std::env::remove_var(var);
@@ -718,7 +718,7 @@ pub(crate) fn wgpu_setup(mut setup: egui_wgpu::WgpuSetupCreateNew) -> egui_wgpu:
 /// command or a harness run (`src/main.rs` calls this; the Android app
 /// starts in `android::run` instead, with no command line).
 pub fn run() -> eframe::Result<()> {
-    // `rustudio mcp`: the stdio MCP bridge to the open windows (src/mcp/
+    // `lloyd mcp`: the stdio MCP bridge to the open windows (src/mcp/
     // bridge.rs). No window, nothing else on stdout.
     {
         let argv: Vec<String> = std::env::args().collect();
@@ -730,8 +730,8 @@ pub fn run() -> eframe::Result<()> {
     {
         let argv: Vec<String> = std::env::args().collect();
         let headless = argv.iter().any(|a| a == "--headless" || a == "--no-render");
-        if headless && !argv.iter().any(|a| a == "--audio") && std::env::var_os("RUSTUDIO_NO_AUDIO").is_none() {
-            std::env::set_var("RUSTUDIO_NO_AUDIO", "1");
+        if headless && !argv.iter().any(|a| a == "--audio") && std::env::var_os("LLOYD_NO_AUDIO").is_none() {
+            std::env::set_var("LLOYD_NO_AUDIO", "1");
         }
         // (lsfg-vk's frame generation layer, when installed, only adds
         // errors about its own config to a run that presents nothing.)
@@ -741,8 +741,8 @@ pub fn run() -> eframe::Result<()> {
         // No update check (and so no "Update available" notice in the
         // corner) in headless and harness runs: their captures are compared
         // picture by picture.
-        if (headless || is_test_run(&argv)) && std::env::var_os("RUSTUDIO_NO_UPDATE_CHECK").is_none() {
-            std::env::set_var("RUSTUDIO_NO_UPDATE_CHECK", "1");
+        if (headless || is_test_run(&argv)) && std::env::var_os("LLOYD_NO_UPDATE_CHECK").is_none() {
+            std::env::set_var("LLOYD_NO_UPDATE_CHECK", "1");
         }
     }
     restore_parent_fds();
@@ -750,7 +750,7 @@ pub fn run() -> eframe::Result<()> {
     log::info!(
         "RusTudio {} ({}) on {}/{}",
         env!("CARGO_PKG_VERSION"),
-        option_env!("RUSTUDIO_GIT").unwrap_or("unknown commit"),
+        option_env!("LLOYD_GIT").unwrap_or("unknown commit"),
         std::env::consts::OS,
         std::env::consts::ARCH
     );
@@ -762,13 +762,13 @@ pub fn run() -> eframe::Result<()> {
     // domain; see src/studio_hooks.rs). Before any command below makes a
     // runtime, so the engine's tables have the registered members.
     studio_hooks::install();
-    // RUSTUDIO_CRASH_TEST=panic|segv|thread: check the reports themselves.
-    match std::env::var("RUSTUDIO_CRASH_TEST").as_deref() {
-        Ok("panic") => panic!("RUSTUDIO_CRASH_TEST panic"),
+    // LLOYD_CRASH_TEST=panic|segv|thread: check the reports themselves.
+    match std::env::var("LLOYD_CRASH_TEST").as_deref() {
+        Ok("panic") => panic!("LLOYD_CRASH_TEST panic"),
         Ok("thread") => {
             let _ = std::thread::Builder::new()
                 .name("crash-test".into())
-                .spawn(|| panic!("RUSTUDIO_CRASH_TEST thread panic"))
+                .spawn(|| panic!("LLOYD_CRASH_TEST thread panic"))
                 .map(|h| h.join());
         }
         // SAFETY: deliberately faults, to test the signal report.
@@ -780,9 +780,9 @@ pub fn run() -> eframe::Result<()> {
     // Before any thread makes a Luau VM: the flags are process-global.
     lloyd_engine::runtime::luau_flags();
     lloyd_render::matpack::init_from_env();
-    // RUSTUDIO_PLACE_CONTEXT=ID: ask asset delivery in that Roblox place's
+    // LLOYD_PLACE_CONTEXT=ID: ask asset delivery in that Roblox place's
     // context for a local file (a copy of a Roblox place).
-    if let Some(p) = std::env::var("RUSTUDIO_PLACE_CONTEXT").ok().and_then(|v| v.parse().ok()) {
+    if let Some(p) = std::env::var("LLOYD_PLACE_CONTEXT").ok().and_then(|v| v.parse().ok()) {
         lloyd_account::session::set_place_context(p);
     }
     // Plugin store commands (src/plugin_store/cli.rs), no window.
@@ -796,7 +796,7 @@ pub fn run() -> eframe::Result<()> {
         }
     }
     // `--install-studio-content`: download Studio's built-in content from
-    // Roblox's CDN into ~/.local/share/rustudio/studio, then exit.
+    // Roblox's CDN into ~/.local/share/lloyd/studio, then exit.
     if std::env::args().any(|a| a == "--install-studio-content") {
         match lloyd_core::studio_content::install(&|s| eprintln!("studio content: {s}")) {
             Ok(_) => std::process::exit(0),
@@ -851,7 +851,7 @@ pub fn run() -> eframe::Result<()> {
     // place written out as a Rojo / Argon project folder (src/project_export.rs).
     if let Some(i) = argv.iter().position(|a| a == "--export-project") {
         let (Some(out), Some(src)) = (argv.get(i + 1), argv.get(i + 2)) else {
-            eprintln!("usage: rustudio --export-project OUT_DIR PLACE.rbxl [--lua] [--no-sourcemap] [--containers ReplicatedStorage,StarterPlayer/StarterPlayerScripts,...]");
+            eprintln!("usage: lloyd --export-project OUT_DIR PLACE.rbxl [--lua] [--no-sourcemap] [--containers ReplicatedStorage,StarterPlayer/StarterPlayerScripts,...]");
             std::process::exit(2);
         };
         let out = PathBuf::from(out);
@@ -885,7 +885,7 @@ pub fn run() -> eframe::Result<()> {
     // `--sourcemap FOLDER [OUT] [--include-non-scripts]`: Rojo's sourcemap.json.
     if let Some(i) = argv.iter().position(|a| a == "--sourcemap") {
         let Some(src) = argv.get(i + 1) else {
-            eprintln!("usage: rustudio --sourcemap FOLDER|FILE.project.json [OUT.json] [--include-non-scripts]");
+            eprintln!("usage: lloyd --sourcemap FOLDER|FILE.project.json [OUT.json] [--include-non-scripts]");
             std::process::exit(2);
         };
         let src = PathBuf::from(src);
@@ -921,7 +921,7 @@ pub fn run() -> eframe::Result<()> {
     // over the place file it names) saved as one place file, then exit.
     if let Some(i) = argv.iter().position(|a| a == "--build") {
         let (Some(out), Some(src)) = (argv.get(i + 1), argv.get(i + 2)) else {
-            eprintln!("usage: rustudio --build OUT.rbxl FOLDER|FILE.project.json");
+            eprintln!("usage: lloyd --build OUT.rbxl FOLDER|FILE.project.json");
             std::process::exit(2);
         };
         let src = PathBuf::from(src);
@@ -1268,7 +1268,7 @@ pub fn run() -> eframe::Result<()> {
                 return Ok(());
             }
             "--fetch-assets" => {
-                // Downloads public assets by id (rustudio's cache path) into
+                // Downloads public assets by id (lloyd's cache path) into
                 // DIR as <id>.<ext>; a texture pack's maps come along. Used to
                 // give the offline Studio the terrain packs (round 21).
                 let dir = args.next().map(PathBuf::from).unwrap_or_default();
@@ -1455,8 +1455,8 @@ pub fn run() -> eframe::Result<()> {
     };
     // Studio Settings: the user's for plain runs (src/studio_settings.rs).
     studio_settings::init(layout_store::enabled(&harness));
-    // rustudio's own options: likewise only for runs a person drives, never
-    // under RUSTUDIO_DETERMINISTIC (crates/lloyd-core/src/rustudio_settings.rs).
+    // lloyd's own options: likewise only for runs a person drives, never
+    // under LLOYD_DETERMINISTIC (crates/lloyd-core/src/rustudio_settings.rs).
     lloyd_core::rustudio_settings::init(layout_store::enabled(&harness));
     // (a --profile-capture run keeps the settings it chose)
     if harness.run.profile.is_none() {
@@ -1491,7 +1491,7 @@ pub fn run() -> eframe::Result<()> {
     // Driven for comparison captures (src/control.rs): open without taking
     // focus and stay below other windows, so it never covers the person's
     // work (X11 keeps drawing covered windows, and shots read the frame back).
-    if std::env::var_os("RUSTUDIO_CONTROL").is_some() {
+    if std::env::var_os("LLOYD_CONTROL").is_some() {
         viewport = viewport.with_active(false).with_window_level(egui::WindowLevel::AlwaysOnBottom);
     }
     let wgpu_options = offscreen::wgpu_options_with(bench_mode && !(bench_vsync && harness.run.bench.is_some()), wgpu_setup);
@@ -1501,8 +1501,8 @@ pub fn run() -> eframe::Result<()> {
         let code = offscreen::run(
             wgpu_options,
             offscreen::Options { size: px, render: !no_render, paced: !bench_mode },
-            move |ctx, rs| app::RustudioApp::new_in(ctx, rs, None, open, harness, demo),
-            app::RustudioApp::frame,
+            move |ctx, rs| app::Lloyd StudioApp::new_in(ctx, rs, None, open, harness, demo),
+            app::Lloyd StudioApp::frame,
         );
         lloyd_core::telemetry::flush();
         std::process::exit(code.max(app::EXIT_CODE.load(std::sync::atomic::Ordering::Relaxed)));
@@ -1517,7 +1517,7 @@ pub fn run() -> eframe::Result<()> {
         renderer: eframe::Renderer::Wgpu,
         viewport,
         wgpu_options: wgpu_options.clone(),
-        // macOS: rustudio sets the app menu itself (macos.rs).
+        // macOS: lloyd sets the app menu itself (macos.rs).
         #[cfg(target_os = "macos")]
         event_loop_builder: Some(Box::new(|b| {
             use winit::platform::macos::EventLoopBuilderExtMacOS;
@@ -1528,14 +1528,14 @@ pub fn run() -> eframe::Result<()> {
     // Files opened from Finder arrive as Apple Events, not argv.
     #[cfg(target_os = "macos")]
     macos::install_open_handler();
-    type Created = Result<Box<app::RustudioApp>, Box<dyn std::error::Error + Send + Sync>>;
+    type Created = Result<Box<app::Lloyd StudioApp>, Box<dyn std::error::Error + Send + Sync>>;
     let create = move |cc: &eframe::CreationContext<'_>| -> Created {
         #[cfg(target_os = "macos")]
         {
             macos::install_menu();
             macos::set_wake(&cc.egui_ctx);
         }
-        Ok(Box::new(app::RustudioApp::new(cc, open, harness, demo)))
+        Ok(Box::new(app::Lloyd StudioApp::new(cc, open, harness, demo)))
     };
     // The desktop's own winit loop keeps plugins ticking while the window
     // is hidden (src/native_loop.rs); the Android entry point runs eframe

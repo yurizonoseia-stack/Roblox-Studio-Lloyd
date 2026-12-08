@@ -24,7 +24,7 @@ pub enum Tab {
 
 const GREEN: Color32 = Color32::from_rgb(72, 199, 116);
 
-/// Where this rustudio binary is (for the stdio command).
+/// Where this lloyd binary is (for the stdio command).
 fn exe() -> String {
     std::env::current_exe().map(|p| p.display().to_string()).unwrap_or_else(|_| "lloyd".into())
 }
@@ -54,8 +54,8 @@ pub fn snippets(url: &str, token: Option<&str>) -> Snippets {
         http["headers"] = h;
     }
     Snippets {
-        claude_http: format!("claude mcp add --scope user --transport http rustudio {url}{header}"),
-        claude_stdio: format!("claude mcp add --scope user rustudio -- {} mcp", shell_quote(&exe)),
+        claude_http: format!("claude mcp add --scope user --transport http lloyd {url}{header}"),
+        claude_stdio: format!("claude mcp add --scope user lloyd -- {} mcp", shell_quote(&exe)),
         json_http: serde_json::to_string_pretty(&serde_json::json!({ "mcpServers": { "lloyd": http } })).unwrap_or_default(),
         json_stdio: serde_json::to_string_pretty(&serde_json::json!({ "mcpServers": { "lloyd": { "command": exe, "args": ["mcp"] } } })).unwrap_or_default(),
     }
@@ -311,11 +311,11 @@ impl Editor {
                 .color(crate::studio_ui::theme::current().text_dim),
         );
         ui.add_space(6.0);
-        let forced = std::env::var_os("RUSTUDIO_MCP").is_some_and(|v| !v.is_empty() && v != "0");
+        let forced = std::env::var_os("LLOYD_MCP").is_some_and(|v| !v.is_empty() && v != "0");
         ui.horizontal(|ui| {
             changed |= ui.checkbox(&mut self.mcp.settings.enabled, RichText::new("Enable the MCP server").strong()).changed();
             if forced {
-                ui.label(RichText::new("(on for this run: RUSTUDIO_MCP)").color(crate::studio_ui::theme::current().text_dim));
+                ui.label(RichText::new("(on for this run: LLOYD_MCP)").color(crate::studio_ui::theme::current().text_dim));
             }
             if self.mcp.error.is_some() && ui.button("Retry").clicked() {
                 self.mcp.retry();
@@ -343,7 +343,7 @@ impl Editor {
                 }
                 if let Some(p) = self.mcp.port() {
                     if self.mcp.env_port.is_some() {
-                        ui.label(RichText::new(format!("using {p} for this run (RUSTUDIO_MCP)")).color(crate::studio_ui::theme::current().text_dim));
+                        ui.label(RichText::new(format!("using {p} for this run (LLOYD_MCP)")).color(crate::studio_ui::theme::current().text_dim));
                     } else if p != self.mcp.settings.port {
                         ui.label(RichText::new(format!("using {p} (the port was taken by another window)")).color(crate::studio_ui::theme::current().text_dim));
                     }
@@ -371,7 +371,7 @@ impl Editor {
             ui.end_row();
         });
         if !self.mcp.settings.require_token {
-            ui.colored_label(crate::studio_ui::theme::current().warning, "Without a token any program on this computer can drive rustudio.");
+            ui.colored_label(crate::studio_ui::theme::current().warning, "Without a token any program on this computer can drive lloyd.");
         }
 
         ui.add_space(8.0);
@@ -392,7 +392,7 @@ impl Editor {
         });
         if self.mcp.allow_all {
             ui.horizontal(|ui| {
-                ui.colored_label(crate::studio_ui::theme::current().warning, "Every call is allowed until rustudio closes.");
+                ui.colored_label(crate::studio_ui::theme::current().warning, "Every call is allowed until lloyd closes.");
                 if ui.small_button("Ask again").clicked() {
                     self.mcp.allow_all = false;
                 }
@@ -443,7 +443,7 @@ impl Editor {
             return;
         }
         #[cfg(not(target_os = "android"))]
-        copy_row(ui, "claude CLI, any open window (recommended)", "A stdio bridge: finds the rustudio windows with MCP on and talks to the newest (rustudio_use_window picks another).", &sn.claude_stdio);
+        copy_row(ui, "claude CLI, any open window (recommended)", "A stdio bridge: finds the lloyd windows with MCP on and talks to the newest (rustudio_use_window picks another).", &sn.claude_stdio);
         ui.horizontal(|ui| {
             if ui.button("Add to the claude CLI").on_hover_text(&sn.claude_stdio).clicked() {
                 let r = std::process::Command::new("claude").args(["mcp", "add", "--scope", "user", "lloyd", "--", &exe(), "mcp"]).output();
@@ -550,7 +550,7 @@ impl Editor {
                     if ui.button("Deny").clicked() {
                         answer = Some(0);
                     }
-                    if ui.button("Allow all until rustudio closes").clicked() {
+                    if ui.button("Allow all until lloyd closes").clicked() {
                         answer = Some(2);
                     }
                 });
@@ -574,7 +574,7 @@ mod tests {
     #[test]
     fn snippets_carry_the_url_and_token() {
         let s = super::snippets("http://127.0.0.1:44755/mcp", Some("abc"));
-        assert!(s.claude_http.contains("--transport http rustudio http://127.0.0.1:44755/mcp --header \"Authorization: Bearer abc\""), "{}", s.claude_http);
+        assert!(s.claude_http.contains("--transport http lloyd http://127.0.0.1:44755/mcp --header \"Authorization: Bearer abc\""), "{}", s.claude_http);
         assert!(s.claude_stdio.ends_with(" mcp") && s.claude_stdio.contains("-- "));
         let j: serde_json::Value = serde_json::from_str(&s.json_http).unwrap();
         assert_eq!(j["mcpServers"]["lloyd"]["headers"]["Authorization"], "Bearer abc");

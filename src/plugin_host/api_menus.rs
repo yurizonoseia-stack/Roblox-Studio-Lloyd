@@ -375,7 +375,7 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
         }
         Ok(())
     })?;
-    let maker: mlua::Function = lua.load(SHOW_ASYNC).set_name("=rustudio.plugin_showasync").into_function()?;
+    let maker: mlua::Function = lua.load(SHOW_ASYNC).set_name("=lloyd.plugin_showasync").into_function()?;
     let f: mlua::Function = maker.call((open, poll_f, trigger))?;
     if let Some(mut c) = lua.app_data_mut::<Cache>() {
         c.overrides.insert("ShowAsync", f);

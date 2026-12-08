@@ -34,14 +34,14 @@ pub struct RunHarness {
     pub from_play: bool,
     pub play_started: Option<Instant>,
     /// Play's simulated seconds since it started, when frames step a fixed dt
-    /// (RUSTUDIO_FIXED_DT): then the harness clock is this one, so a run's shots
+    /// (LLOYD_FIXED_DT): then the harness clock is this one, so a run's shots
     /// and exit come at the same game time however loaded the machine is.
     pub play_game_time: Option<f32>,
     /// Frame times (ms) since Play started, for the fidelity report.
     pub frame_ms: Vec<f32>,
     pub last_frame: Option<Instant>,
     /// `--no-ui`: the 3D view (or the game) alone over the whole window; no
-    /// editor UI is built (RustudioApp::no_ui_frame).
+    /// editor UI is built (Lloyd StudioApp::no_ui_frame).
     pub no_ui: bool,
     /// `--no-render`: no GPU device on purpose (src/offscreen.rs); shots
     /// write no picture.
@@ -397,7 +397,7 @@ impl RunHarness {
             })
         });
         if let Some(image) = shot {
-            if let Ok(hdr_path) = std::env::var("RUSTUDIO_DUMP_HDR") {
+            if let Ok(hdr_path) = std::env::var("LLOYD_DUMP_HDR") {
                 if let Some((w,h,data)) = game.renderer.as_ref().zip(game.render_state.as_ref()).and_then(|(r,rs)| r.read_hdr(rs)) {
                     if std::fs::write(&hdr_path, data).is_ok() { eprintln!("HDR {w} {h} RGBA16Float {hdr_path}"); }
                 }
@@ -487,8 +487,8 @@ impl RunHarness {
         let mut bench_done = false;
         if let Some(b) = self.bench.as_mut() {
             // Edit-mode benchmark: turn the camera slowly so several views count.
-            // (RUSTUDIO_BENCH_STILL=1: the camera stays put, an idle editor)
-            if !b.play && std::env::var_os("RUSTUDIO_BENCH_STILL").is_none() {
+            // (LLOYD_BENCH_STILL=1: the camera stays put, an idle editor)
+            if !b.play && std::env::var_os("LLOYD_BENCH_STILL").is_none() {
                 game.cam.yaw += lloyd_core::mech::BENCH_TURN_DEG_PER_S.to_radians() * dt;
                 game.cam.focus = game.cam.pos + game.cam.forward() * (game.cam.focus - game.cam.pos).length();
             }
@@ -1008,7 +1008,7 @@ pub fn save_png(image: &egui::ColorImage, path: &std::path::Path) -> Result<(), 
     .map_err(|e| e.to_string())
 }
 
-/// RUSTUDIO_FRAME_GRID=HZ (tests only): a frame's time snapped to whole
+/// LLOYD_FRAME_GRID=HZ (tests only): a frame's time snapped to whole
 /// periods of a HZ display, the remainder carried, as a vsynced monitor
 /// hands frames out. Headless runs pace frames with a timer that drifts
 /// against the 240 Hz world clock; the drift changes on which tick a frame
@@ -1018,7 +1018,7 @@ pub fn frame_grid(dt: f32) -> f32 {
     use std::sync::{Mutex, OnceLock};
     static HZ: OnceLock<Option<f32>> = OnceLock::new();
     static OWED: Mutex<f32> = Mutex::new(0.0);
-    let Some(hz) = *HZ.get_or_init(|| std::env::var("RUSTUDIO_FRAME_GRID").ok().and_then(|v| v.parse::<f32>().ok()).filter(|h| *h > 0.0))
+    let Some(hz) = *HZ.get_or_init(|| std::env::var("LLOYD_FRAME_GRID").ok().and_then(|v| v.parse::<f32>().ok()).filter(|h| *h > 0.0))
     else {
         return dt;
     };

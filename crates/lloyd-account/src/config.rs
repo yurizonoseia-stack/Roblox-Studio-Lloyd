@@ -1,4 +1,4 @@
-//! `~/.config/rustudio/account.toml`: saved experience/place bookmarks and
+//! `~/.config/lloyd/account.toml`: saved experience/place bookmarks and
 //! whether the person signed out. No secret ever lives here: the session
 //! cookie is in the login keyring (see [`crate::session`]) and the
 //! publishing key in the system keyring (see [`crate::store`]).
@@ -41,7 +41,7 @@ pub struct AccountConfig {
 
 impl AccountConfig {
     pub fn path() -> PathBuf {
-        if let Ok(p) = std::env::var("RUSTUDIO_ACCOUNT_CONFIG") {
+        if let Ok(p) = std::env::var("LLOYD_ACCOUNT_CONFIG") {
             return PathBuf::from(p);
         }
         dirs::config_dir()
@@ -87,8 +87,8 @@ impl AccountConfig {
         }
         let body = toml::to_string_pretty(self)?;
         let text = format!(
-            "# rustudio account settings. See AUTH.md. The Roblox session itself is\n\
-             # in the login keyring (service rustudio, user roblox-cookie), never here.\n\n{body}"
+            "# lloyd account settings. See AUTH.md. The Roblox session itself is\n\
+             # in the login keyring (service lloyd, user roblox-cookie), never here.\n\n{body}"
         );
         std::fs::write(path, text)?;
         Ok(())

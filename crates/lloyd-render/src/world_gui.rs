@@ -55,7 +55,7 @@ pub struct FxVertex {
     pub color: [u8; 4],
     pub uv: [f32; 2],
     pub look: FxLook,
-    /// RUSTUDIO_FX_LIGHT_CHECK: the CPU's light (SceneLight), compared.
+    /// LLOYD_FX_LIGHT_CHECK: the CPU's light (SceneLight), compared.
     pub check: [f32; 3],
     /// The glass in front (first, count in FxFrame::glass_idx).
     pub glass: [u32; 2],
@@ -139,7 +139,7 @@ pub struct FxDraw {
 pub struct FxFrame {
     /// Reverse-Z view-projection the effects were laid out for.
     pub vp: [[f32; 4]; 4],
-    /// Camera position; w 1 = RUSTUDIO_FX_LIGHT_CHECK.
+    /// Camera position; w 1 = LLOYD_FX_LIGHT_CHECK.
     pub cam: [f32; 4],
     /// The camera's right (FaceCamera's fallback side).
     pub right: [f32; 4],
@@ -391,7 +391,7 @@ fn fx_look(look: vec4<f32>, lit: vec3<f32>) -> vec3<f32> {
     return vec3<f32>(look.x) + lit * look.y;
 }
 
-// RUSTUDIO_FX_LIGHT_CHECK: the CPU's light against the GPU's.
+// LLOYD_FX_LIGHT_CHECK: the CPU's light against the GPU's.
 fn fx_checked(o: ptr<function, VOut>, gpu: vec3<f32>, cpu: vec3<f32>) {
     if (tone.cam.w > 0.5 && any(abs(gpu - cpu) > vec3<f32>(2e-3) + abs(cpu) * 2e-3)) {
         (*o).color = vec4<f32>(1.0, 0.0, 1.0, 1.0);
@@ -1119,12 +1119,12 @@ const MIP_RETRY_FRAMES: u64 = 1800;
 /// recently used are let go first, and a copy that still does not fit is
 /// refused (its texture draws unmipped). Phones share the GPU's memory with
 /// everything else and refuse allocations long before a desktop would.
-/// `RUSTUDIO_GUI_MIP_BUDGET_MB` overrides.
+/// `LLOYD_GUI_MIP_BUDGET_MB` overrides.
 pub fn mip_budget() -> u64 {
     static BUDGET: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
     *BUDGET.get_or_init(|| {
         let default_mb: u64 = if cfg!(target_os = "android") { 64 } else { 512 };
-        std::env::var("RUSTUDIO_GUI_MIP_BUDGET_MB").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(default_mb) << 20
+        std::env::var("LLOYD_GUI_MIP_BUDGET_MB").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(default_mb) << 20
     })
 }
 
@@ -1732,7 +1732,7 @@ impl WorldGuiPass {
         let size = tex.size();
         let levels = 32 - size.width.max(size.height).max(1).leading_zeros();
         let _scope = lloyd_core::bench::scope(if reuse.is_some() { "gui_mip_update" } else { "gui_mip_new" });
-        if reuse.is_none() && std::env::var_os("RUSTUDIO_ATLAS_TRACE").is_some() {
+        if reuse.is_none() && std::env::var_os("LLOYD_ATLAS_TRACE").is_some() {
             eprintln!("[mips] new {}x{} ({} levels) for {:?}", size.width, size.height, levels, revision);
         }
         let mipped = if let Some((copy, _)) = &reuse {

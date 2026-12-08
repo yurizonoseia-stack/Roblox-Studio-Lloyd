@@ -1,6 +1,6 @@
-//! `rustudio --solver-ticks SCENE.json [--out FILE]`: builds a compiled scene
+//! `lloyd --solver-ticks SCENE.json [--out FILE]`: builds a compiled scene
 //! (checks/humanoid-physics/ticks/solver/scene.py) in a fresh place, steps the
-//! physics one 240 Hz tick at a time with whichever solver RUSTUDIO_SOLVER picks,
+//! physics one 240 Hz tick at a time with whichever solver LLOYD_SOLVER picks,
 //! and prints after every tick, per tracked body, the columns Studio's
 //! `workspace:StepPhysics(1/240, parts)` lab prints:
 //!
@@ -149,7 +149,7 @@ pub fn run(path: &str, out: Option<&str>) -> Result<(), String> {
         None => Box::new(std::io::BufWriter::new(std::io::stdout())),
     };
     let solver = crate::solver::kind().name();
-    writeln!(w, "# scene {name} engine rustudio solver {solver} ticks {ticks}").ok();
+    writeln!(w, "# scene {name} engine lloyd solver {solver} ticks {ticks}").ok();
     let print = |w: &mut Box<dyn Write>, t: usize, d: &Document, p: &Physics| {
         for (n, r) in &track {
             let Some(cf) = (match d.prop(*r, "CFrame") {
@@ -175,7 +175,7 @@ pub fn run(path: &str, out: Option<&str>) -> Result<(), String> {
     };
     print(&mut w, 0, &d, &p);
     let h = 1.0 / lloyd_core::mech::PHYSICS_HZ;
-    let per_tick = std::env::var_os("RUSTUDIO_BENCH_INSTR").is_some();
+    let per_tick = std::env::var_os("LLOYD_BENCH_INSTR").is_some();
     let mut last = 0.0;
     // `at`: Luau run before a tick's step in Studio's lab. The one form the scenes use,
     // `I["Name"].AssemblyLinearVelocity / AssemblyAngularVelocity = Vector3.new(x, y, z)`,
@@ -209,9 +209,9 @@ pub fn run(path: &str, out: Option<&str>) -> Result<(), String> {
             }
         }
     }
-    // Harness: RUSTUDIO_SOLVER_REPLAY=FILE:T[,T2..] puts every tracked body at the
+    // Harness: LLOYD_SOLVER_REPLAY=FILE:T[,T2..] puts every tracked body at the
     // recorded state of tick T (a Studio run's columns) before the step to T+1.
-    let replay: Option<(HashMap<(usize, String), Vec<f64>>, Vec<usize>)> = std::env::var("RUSTUDIO_SOLVER_REPLAY").ok().and_then(|v| {
+    let replay: Option<(HashMap<(usize, String), Vec<f64>>, Vec<usize>)> = std::env::var("LLOYD_SOLVER_REPLAY").ok().and_then(|v| {
         let (file, ts) = v.rsplit_once(':')?;
         let ts: Vec<usize> = ts.split(',').filter_map(|x| x.parse().ok()).collect();
         let raw = std::fs::read(file).ok()?;
@@ -256,7 +256,7 @@ pub fn run(path: &str, out: Option<&str>) -> Result<(), String> {
                 }
             }
         }
-        if std::env::var_os("RUSTUDIO_SOLVER_CONTACT_TRACE").is_some() {
+        if std::env::var_os("LLOYD_SOLVER_CONTACT_TRACE").is_some() {
             eprintln!("# harness tick {t}");
         }
         p.step(&mut d, h);
@@ -273,9 +273,9 @@ pub fn run(path: &str, out: Option<&str>) -> Result<(), String> {
         }
         print(&mut w, t, &d, &p);
     }
-    // RUSTUDIO_BENCH_INSTR=1 (with RUSTUDIO_SOLVER_SERIAL=1): the world steps'
+    // LLOYD_BENCH_INSTR=1 (with LLOYD_SOLVER_SERIAL=1): the world steps'
     // cost, and the Studio path's stages.
-    if std::env::var_os("RUSTUDIO_BENCH_INSTR").is_some() {
+    if std::env::var_os("LLOYD_BENCH_INSTR").is_some() {
         let mut line = String::from("# cost (M instr per tick)");
         for k in ["ph_step_thread", "sv_collide", "sv_gather", "sv_islands", "sv_solve", "sv_integrate"] {
             let (v, n) = lloyd_core::bench::section_total(k);

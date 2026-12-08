@@ -5,7 +5,7 @@
 //! ScriptInjection) and shows each as a row under the plugin in Manage
 //! Plugins; the first time a plugin needs one, Studio asks with a prompt.
 //!
-//! rustudio keeps them per account in
+//! lloyd keeps them per account in
 //! `<root>/<userId>/InstalledPlugins/PluginPermissions.json`, seeded from
 //! the account's rows for installed plugins, and edited by the prompts and
 //! Manage Plugins. One store per process ([`global`]) so the host's
@@ -151,7 +151,7 @@ impl Permissions {
         self.prompts.retain(|p| p.plugin_id != plugin_id);
     }
 
-    /// Seeds from the account's rows (installed plugins): rows rustudio has
+    /// Seeds from the account's rows (installed plugins): rows lloyd has
     /// no answer for yet are taken.
     pub fn merge_cloud(&mut self, rows: &[lloyd_account::plugins::CloudPermission]) {
         let mut changed = false;

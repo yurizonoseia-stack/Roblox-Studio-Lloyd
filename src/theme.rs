@@ -1039,7 +1039,7 @@ fn slugify_theme_id(name: &str) -> String {
     }
 }
 
-/// Parses and validates a Rustudio XML theme document.
+/// Parses and validates a Lloyd Studio XML theme document.
 /// Any omitted `<Color>` tokens cleanly inherit from `base="dark"` or `base="light"`.
 pub fn parse_xml_theme(xml: &str) -> Result<CustomTheme, String> {
     let cleaned = strip_xml_comments(xml.trim_start_matches('\u{FEFF}'))?;
@@ -1199,7 +1199,7 @@ pub fn parse_xml_theme(xml: &str) -> Result<CustomTheme, String> {
     })
 }
 
-/// Generates a richly commented, complete, valid & immediately importable `rustudio-theme-guide.xml`
+/// Generates a richly commented, complete, valid & immediately importable `lloyd-theme-guide.xml`
 /// documenting every single UI color token with Dark & Light defaults.
 pub fn generate_xml_documentation() -> String {
     let dark = dark_palette();
@@ -1209,7 +1209,7 @@ pub fn generate_xml_documentation() -> String {
         r#"<?xml version="1.0" encoding="UTF-8"?>
 <!--
   ============================================================================
-  RUSTUDIO CUSTOM XML THEME GUIDE & REFERENCE TEMPLATE
+  LLOYD CUSTOM XML THEME GUIDE & REFERENCE TEMPLATE
   ============================================================================
 
   HOW TO CREATE & IMPORT YOUR OWN THEME:
@@ -1226,12 +1226,12 @@ pub fn generate_xml_documentation() -> String {
      - #RRGGBBAA  (e.g. #1D63FF33 for translucent overlays/highlights)
   5. Contrast tip: keep at least 4.5:1 contrast between `text` and `panel`/`card`,
      and keep `text_on_accent` readable over `accent`.
-  6. Import via Studio Settings -> RUSTUDIO -> Themes -> "Import XML Theme File".
+  6. Import via Studio Settings -> LLOYD -> Themes -> "Import XML Theme File".
 
   NOTE: This file is itself a valid, immediately importable XML theme!
   ============================================================================
 -->
-<RustudioTheme name="Lloyd Custom Template" base="dark" author="Lloyd" version="1">
+<Lloyd StudioTheme name="Lloyd Custom Template" base="dark" author="Lloyd" version="1">
   <Colors>
 "#,
     );
@@ -1263,7 +1263,7 @@ pub fn generate_xml_documentation() -> String {
 
 // ------------------------------------------------------------------ Persistence & Disk Management
 
-/// Directory where imported user XML themes are stored (`<config_dir>/rustudio/themes`).
+/// Directory where imported user XML themes are stored (`<config_dir>/lloyd/themes`).
 pub fn themes_dir() -> PathBuf {
     lloyd_core::paths::config().join("lloyd").join("themes")
 }
@@ -1296,7 +1296,7 @@ fn load_themes_from_dir(dir: &Path) -> Vec<CustomTheme> {
     themes
 }
 
-/// Returns all user-imported XML themes from `<config_dir>/rustudio/themes/*.xml`.
+/// Returns all user-imported XML themes from `<config_dir>/lloyd/themes/*.xml`.
 pub fn list_imported_themes() -> Vec<CustomTheme> {
     let mut s = state().write().unwrap();
     if !s.loaded_dir {
@@ -1313,7 +1313,7 @@ pub fn reload_imported_themes() {
     s.loaded_dir = true;
 }
 
-/// Imports and validates an XML theme file, saves a copy into `<config_dir>/rustudio/themes/`,
+/// Imports and validates an XML theme file, saves a copy into `<config_dir>/lloyd/themes/`,
 /// and returns the imported `CustomTheme`.
 pub fn import_xml_theme_from_path(path: &Path) -> Result<CustomTheme, String> {
     let xml = std::fs::read_to_string(path)
@@ -1414,13 +1414,13 @@ mod tests {
         // #RGB, #RRGGBB, #RRGGBBAA + base="light" inheritance
         let xml = r##"<?xml version="1.0" encoding="UTF-8"?>
         <!-- Custom test theme -->
-        <RustudioTheme name="Solar Mint" base="light" author="Tester" version="2">
+        <Lloyd StudioTheme name="Solar Mint" base="light" author="Tester" version="2">
           <Colors>
             <Color name="canvas" value="#abc" />
             <Color name="accent" value="#123456" />
             <Color name="overlay_scrim" value="#11223380" />
           </Colors>
-        </RustudioTheme>"##;
+        </Lloyd StudioTheme>"##;
 
         let parsed = parse_xml_theme(xml).expect("valid XML theme should parse");
         assert_eq!(parsed.name, "Solar Mint");
@@ -1447,7 +1447,7 @@ mod tests {
             <Color name="joystick_knob" value="#F5F9F7" />
             <Color name="joystick_accent" value="#C83746" />
           </Colors>
-        </RustudioTheme>"##;
+        </Lloyd StudioTheme>"##;
         let parsed_joy = parse_xml_theme(joy_xml).expect("joystick XML overrides should parse");
         assert_eq!(parsed_joy.palette.joystick_bg, Color32::from_rgb(0x10, 0x20, 0x1C));
         assert_eq!(parsed_joy.palette.joystick_ring, Color32::from_rgb(0xE6, 0xBA, 0x5E));
@@ -1549,7 +1549,7 @@ mod tests {
         let light = light_palette();
         let xmas = christmas_palette();
         let custom_xml = r##"<?xml version="1.0" encoding="UTF-8"?>
-        <RustudioTheme name="Amber Slate" base="dark" author="Test" version="1">
+        <Lloyd StudioTheme name="Amber Slate" base="dark" author="Test" version="1">
           <Colors>
             <Color name="panel" value="#1D1A18" />
             <Color name="popup_bg" value="#24201D" />
@@ -1560,7 +1560,7 @@ mod tests {
             <Color name="checkbox_bg" value="#2D2724" />
             <Color name="pill_bg" value="#322B27" />
           </Colors>
-        </RustudioTheme>"##;
+        </Lloyd StudioTheme>"##;
         let custom = parse_xml_theme(custom_xml).expect("custom XML theme should parse");
 
         let v_dark = visuals_for(&dark);

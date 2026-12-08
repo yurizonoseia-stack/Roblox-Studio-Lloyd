@@ -214,8 +214,8 @@ print("NDONE")
             snap.tree.iter().filter(|n| n.script.contains("ProfNative")).collect::<Vec<_>>()
         )
     });
-    // Native code needs codegen support on this CPU (and no RUSTUDIO_NO_NATIVE).
-    if std::env::var_os("RUSTUDIO_NO_NATIVE").is_none() {
+    // Native code needs codegen support on this CPU (and no LLOYD_NO_NATIVE).
+    if std::env::var_os("LLOYD_NO_NATIVE").is_none() {
         assert!(f.native, "{f:?}");
     }
 }

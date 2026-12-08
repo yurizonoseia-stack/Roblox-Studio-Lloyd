@@ -104,7 +104,7 @@ pub struct DecalDesc {
 /// offline Studio reads the pack instead of ColorMap, can't fetch it
 /// ("Failed to fetch TexturePack in …") and draws the part's plain Color
 /// (round 26: Place B Newer's sky domes, orange and pale in Studio, clouds in
-/// rustudio). With packs on rustudio keeps the ColorMap, the online look.
+/// lloyd). With packs on lloyd keeps the ColorMap, the online look.
 fn sa_unloaded(doc: &Document, sa: Ref) -> bool {
     !crate::matpack::enabled()
         && (content_string(doc.prop(sa, "TexturePack")).is_some()
@@ -1342,7 +1342,7 @@ pub fn part_draw(doc: &Document, inst: &Instance) -> Option<ScenePart> {
     }
     if class == "TrussPart" {
         mesh_asset = Some(MeshAsset {
-            id: format!("rustudio-truss:{:08x}:{:08x}:{:08x}:{}", size.x.to_bits(), size.y.to_bits(), size.z.to_bits(), enum_u32(doc.prop(r, "Style").or_else(|| doc.prop(r, "style"))).unwrap_or(0)),
+            id: format!("lloyd-truss:{:08x}:{:08x}:{:08x}:{}", size.x.to_bits(), size.y.to_bits(), size.z.to_bits(), enum_u32(doc.prop(r, "Style").or_else(|| doc.prop(r, "style"))).unwrap_or(0)),
             fit_to_part: true,
             scale: Vec3::ONE,
             offset: Vec3::ZERO,
@@ -1774,7 +1774,7 @@ mod tint_tests {
 
     /// A CharacterMesh scales with its limb over the standard R6 size and
     /// sits by its own origin (Studio 0.747: the Boy
-    /// package on a game's 1.46× rig fills the limbs; rustudio drew it at 1×).
+    /// package on a game's 1.46× rig fills the limbs; lloyd drew it at 1×).
     #[test]
     fn character_mesh_scales_with_its_limb() {
         let size = |x: f32, y: f32, z: f32| rbx_dom_weak::types::Vector3::new(x, y, z);
@@ -1872,7 +1872,7 @@ fn studio_avatar_mesh(rel: &str) -> Option<String> {
         .entry(rel.to_string())
         .or_insert_with(|| {
             let bytes = std::fs::read(lloyd_core::default_scripts::studio_dir()?.join("content/avatar").join(rel)).ok()?;
-            let id = format!("rbxtemp://rustudio/avatar/{rel}");
+            let id = format!("rbxtemp://lloyd/avatar/{rel}");
             lloyd_core::assets::register_generated(&id, bytes);
             Some(id)
         })

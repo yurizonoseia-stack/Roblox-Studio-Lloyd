@@ -1,9 +1,9 @@
 //! The person's own take on "Open a Template": Roblox templates they hid,
 //! templates they added from local place files, and the order of them all.
 //!
-//! Kept in `~/.config/rustudio/templates.json`. An added template's place
+//! Kept in `~/.config/lloyd/templates.json`. An added template's place
 //! file (and its thumbnail, if one was set) is copied into
-//! `~/.local/share/rustudio/templates/`, so moving or editing the original
+//! `~/.local/share/lloyd/templates/`, so moving or editing the original
 //! afterwards doesn't change the template.
 
 use std::path::{Path, PathBuf};
@@ -67,14 +67,14 @@ impl Entry {
 }
 
 pub fn prefs_file() -> PathBuf {
-    match std::env::var_os("RUSTUDIO_TEMPLATE_PREFS") {
+    match std::env::var_os("LLOYD_TEMPLATE_PREFS") {
         Some(p) => PathBuf::from(p),
         None => lloyd_core::paths::config().join("lloyd").join("templates.json"),
     }
 }
 
 fn store_dir() -> PathBuf {
-    match std::env::var_os("RUSTUDIO_TEMPLATE_PREFS") {
+    match std::env::var_os("LLOYD_TEMPLATE_PREFS") {
         Some(p) => PathBuf::from(p).with_extension("d"),
         None => lloyd_core::paths::data().join("lloyd").join("templates"),
     }
@@ -299,10 +299,10 @@ mod tests {
 
     #[test]
     fn order_hide_add_remove() {
-        let dir = std::env::temp_dir().join(format!("rustudio-tpl-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lloyd-tpl-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         // SAFETY: only this test reads the variable.
-        unsafe { std::env::set_var("RUSTUDIO_TEMPLATE_PREFS", dir.join("templates.json")) };
+        unsafe { std::env::set_var("LLOYD_TEMPLATE_PREFS", dir.join("templates.json")) };
         let roblox = measured();
         let mut p = TemplatePrefs::default();
         assert_eq!(p.entries(&roblox)[0].key(), "r:95206881");

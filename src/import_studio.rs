@@ -1748,7 +1748,7 @@ impl Editor {
             }
         };
         let seq = next_seq();
-        let tex_id = format!("rbxtemp://rustudio/import/image/{seq}");
+        let tex_id = format!("rbxtemp://lloyd/import/image/{seq}");
         lloyd_core::assets::register_generated(&tex_id, normalized);
         let stem = path
             .file_stem()
@@ -1840,7 +1840,7 @@ impl Editor {
             return;
         }
         let seq = next_seq();
-        let sound_id = format!("rbxtemp://rustudio/import/audio/{seq}");
+        let sound_id = format!("rbxtemp://lloyd/import/audio/{seq}");
         lloyd_core::assets::register_generated(&sound_id, bytes);
         let stem = path
             .file_stem()

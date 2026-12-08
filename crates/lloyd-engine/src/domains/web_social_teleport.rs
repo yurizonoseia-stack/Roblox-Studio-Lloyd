@@ -60,7 +60,7 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
     })?)?;
     let module: Table = lua
         .load(SOURCE)
-        .set_name("=rustudio.web_social.teleport")
+        .set_name("=lloyd.web_social.teleport")
         .call(ctx)?;
     let target: Table = lua.globals().get("__rs_lua_methods")?;
     for pair in module

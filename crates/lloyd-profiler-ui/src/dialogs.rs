@@ -107,9 +107,9 @@ impl Dialogs {
 fn export_name(chrome: bool) -> (String, &'static str, &'static str) {
     let stamp = chrono_like_stamp();
     if chrome {
-        (format!("rustudio-profile-{stamp}.json"), "Chrome trace", "json")
+        (format!("lloyd-profile-{stamp}.json"), "Chrome trace", "json")
     } else {
-        (format!("rustudio-profile-{stamp}.rsprof"), "rustudio capture", "rsprof")
+        (format!("lloyd-profile-{stamp}.rsprof"), "lloyd capture", "rsprof")
     }
 }
 

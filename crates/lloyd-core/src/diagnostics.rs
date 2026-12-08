@@ -34,7 +34,7 @@ pub fn open_folder() -> io::Result<()> {
     } else {
         "xdg-open"
     };
-    if std::env::var_os("RUSTUDIO_NO_OPEN").is_none() {
+    if std::env::var_os("LLOYD_NO_OPEN").is_none() {
         std::process::Command::new(opener).arg(dir).spawn()?;
     }
     Ok(())
@@ -47,7 +47,7 @@ fn create_session() -> io::Result<Session> {
         let name = entry.file_name();
         if name
             .to_str()
-            .is_some_and(|s| s.starts_with("rustudio-") && s.ends_with(".log"))
+            .is_some_and(|s| s.starts_with("lloyd-") && s.ends_with(".log"))
             && entry
                 .metadata()
                 .and_then(|m| m.modified())
@@ -60,7 +60,7 @@ fn create_session() -> io::Result<Session> {
     }
 
     let stamp = chrono::Utc::now().format("%Y%m%d-%H%M%S-%3f");
-    let path = dir.join(format!("rustudio-{stamp}-{}.log", std::process::id()));
+    let path = dir.join(format!("lloyd-{stamp}-{}.log", std::process::id()));
     let mut options = OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]
@@ -156,7 +156,7 @@ pub(crate) fn panic_at(location: &str) {
             write_record(
                 &mut file,
                 ::log::Level::Error,
-                "rustudio::crash",
+                "lloyd::crash",
                 &format!("Panic at {location}; see crash report"),
             );
         }

@@ -1,5 +1,5 @@
 //! Drawing the Asset Manager panel 1:1 with Roblox Studio's modern Asset
-//! Manager, in rustudio's dark Studio theme (`theme.rs`) and Tabler icons.
+//! Manager, in lloyd's dark Studio theme (`theme.rs`) and Tabler icons.
 
 use std::borrow::Cow;
 

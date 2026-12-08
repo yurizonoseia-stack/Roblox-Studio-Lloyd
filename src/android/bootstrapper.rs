@@ -146,7 +146,7 @@ impl Bootstrapper {
                 let inner = card_rect.shrink2(Vec2::new(24.0, 22.0));
                 ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                     ui.vertical_centered(|ui| {
-                        // Authentic Rustudio app logo (with rare 1.5% splash Easter egg).
+                        // Authentic Lloyd Studio app logo (with rare 1.5% splash Easter egg).
                         if self.use_rare_logo {
                             crate::icons::rare_splash_logo(ui, 48.0);
                         } else {

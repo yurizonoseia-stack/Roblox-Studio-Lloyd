@@ -1,4 +1,4 @@
-//! Rustudio logo, bundled primitive artwork, and Tabler class glyphs.
+//! Lloyd Studio logo, bundled primitive artwork, and Tabler class glyphs.
 
 use egui::{Painter, Rect, Sense, Vec2};
 
@@ -9,7 +9,7 @@ const LOGO_PNG: &[u8] = include_bytes!("../assets/icons/lloyd-256.png");
 const RARE_SPLASH_LOGO_PNG: &[u8] = include_bytes!("../assets/icons/lloyd-256.png");
 
 pub fn paint_logo(p: &Painter, r: Rect) {
-    let id = egui::Id::new("rustudio-app-icon");
+    let id = egui::Id::new("lloyd-app-icon");
     let texture = p
         .ctx()
         .data_mut(|data| data.get_temp::<egui::TextureHandle>(id))
@@ -18,7 +18,7 @@ pub fn paint_logo(p: &Painter, r: Rect) {
             let image = egui::ColorImage::from_rgba_unmultiplied([64, 64], &rgba);
             let texture =
                 p.ctx()
-                    .load_texture("rustudio-app-icon", image, egui::TextureOptions::LINEAR);
+                    .load_texture("lloyd-app-icon", image, egui::TextureOptions::LINEAR);
             p.ctx()
                 .data_mut(|data| data.insert_temp(id, texture.clone()));
             texture
@@ -42,7 +42,7 @@ pub fn logo(ui: &mut egui::Ui, size: f32) {
 pub fn rare_splash_logo(ui: &mut egui::Ui, size: f32) {
     let (r, _) = ui.allocate_exact_size(Vec2::splat(size), Sense::hover());
     let p = ui.painter();
-    let id = egui::Id::new("rustudio-rare-splash-icon");
+    let id = egui::Id::new("lloyd-rare-splash-icon");
     let texture = p
         .ctx()
         .data_mut(|data| data.get_temp::<egui::TextureHandle>(id))
@@ -55,7 +55,7 @@ pub fn rare_splash_logo(ui: &mut egui::Ui, size: f32) {
                 rgba.as_raw(),
             );
             let texture = p.ctx().load_texture(
-                "rustudio-rare-splash-icon",
+                "lloyd-rare-splash-icon",
                 image,
                 egui::TextureOptions::LINEAR,
             );

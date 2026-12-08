@@ -1,17 +1,17 @@
 //! The MCP server's settings: on/off, port, token, the tool groups an agent
 //! may use and which calls wait for the person's OK. Kept in
-//! `$XDG_CONFIG_HOME/rustudio/mcp.json` (mode 0600: it holds the token) for
+//! `$XDG_CONFIG_HOME/lloyd/mcp.json` (mode 0600: it holds the token) for
 //! runs a person drives, like the Studio settings (`layout_store::enabled`);
-//! `RUSTUDIO_MCP_SETTINGS=<file>` picks the file for any run. Test and
+//! `LLOYD_MCP_SETTINGS=<file>` picks the file for any run. Test and
 //! harness runs start from the defaults and only listen when
-//! `RUSTUDIO_MCP=<port>` asks them to.
+//! `LLOYD_MCP=<port>` asks them to.
 
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
 pub const DEFAULT_PORT: u16 = 44755;
-/// Ports tried after the configured one when it is taken (another rustudio
+/// Ports tried after the configured one when it is taken (another lloyd
 /// window listens there).
 pub const PORT_TRIES: u16 = 20;
 
@@ -155,7 +155,7 @@ impl Default for McpSettings {
 
 /// The settings file, when this run keeps settings.
 pub fn path() -> Option<PathBuf> {
-    if let Some(p) = std::env::var_os("RUSTUDIO_MCP_SETTINGS") {
+    if let Some(p) = std::env::var_os("LLOYD_MCP_SETTINGS") {
         return Some(PathBuf::from(p));
     }
     Some(dirs::config_dir()?.join("lloyd").join("mcp.json"))
@@ -232,7 +232,7 @@ mod tests {
 
     #[test]
     fn settings_round_trip_through_the_file() {
-        let dir = std::env::temp_dir().join(format!("rustudio-mcp-settings-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lloyd-mcp-settings-{}", std::process::id()));
         let file = dir.join("mcp.json");
         let mut s = McpSettings::load(None);
         s.enabled = true;

@@ -7,13 +7,13 @@
 //!   own HACD, tuned by fast-ints read from Studio:
 //!   HACDConcavityMillionth 10 000 000 against HACDNormalizationDistanceMillionth
 //!   1 000 000 000, i.e. pieces may be at most 1% of the mesh's size concave;
-//!   rustudio decomposes at that concavity (docs/MECHANICS.md, "Collision").
+//!   lloyd decomposes at that concavity (docs/MECHANICS.md, "Collision").
 //!
 //! Hulls are kept in the mesh's unit box (−0.5..0.5, the same space as
 //! assets::mesh_triangles), so one decomposition serves every part using the
 //! mesh: each part stretches the hull points to its Size (a stretched convex
 //! set stays convex). Decompositions run on background threads; results are
-//! kept in memory and in ~/.cache/rustudio/collision (asset ids never change,
+//! kept in memory and in ~/.cache/lloyd/collision (asset ids never change,
 //! so a second run doesn't decompose again).
 
 use std::collections::{HashMap, VecDeque};
@@ -586,7 +586,7 @@ pub fn wait_ready(id: &str, fidelity: u32, timeout: std::time::Duration) -> Look
             }
             // The mesh's bytes are not here yet (still downloading): fetch them now rather
             // than taking the box and asking again 500 ms of wall clock later — that made a
-            // part change shape on a load-dependent tick (RUSTUDIO_DETERMINISTIC runs,
+            // part change shape on a load-dependent tick (LLOYD_DETERMINISTIC runs,
             // CHAR-NOTES round CHAR-5 §4).
             Lookup::Unavailable if !fetched && lloyd_core::assets::mesh_triangles(id).is_none() => {
                 fetched = true;
@@ -789,11 +789,11 @@ mod tests {
 
     #[test]
     fn hull_and_decomposition_of_an_l_shape() {
-        let id = "rbxtemp://rustudio/test/l-shape.obj";
+        let id = "rbxtemp://lloyd/test/l-shape.obj";
         lloyd_core::assets::register_generated(id, l_prism_obj().into_bytes());
         std::env::set_var(
-            "RUSTUDIO_CACHE_DIR",
-            std::env::temp_dir().join("rustudio-collision-test"),
+            "LLOYD_CACHE_DIR",
+            std::env::temp_dir().join("lloyd-collision-test"),
         );
         let Lookup::Ready(hull) = hulls(id, FIDELITY_HULL) else {
             panic!("hull")
@@ -849,11 +849,11 @@ mod tests {
         for t in f {
             obj += &format!("f {} {} {}\n", t[0] + 1, t[1] + 1, t[2] + 1);
         }
-        let id = "rbxtemp://rustudio/test/open-ramp.obj";
+        let id = "rbxtemp://lloyd/test/open-ramp.obj";
         lloyd_core::assets::register_generated(id, obj.into_bytes());
         std::env::set_var(
-            "RUSTUDIO_CACHE_DIR",
-            std::env::temp_dir().join("rustudio-collision-test"),
+            "LLOYD_CACHE_DIR",
+            std::env::temp_dir().join("lloyd-collision-test"),
         );
         let Lookup::Ready(dec) = wait_ready(id, FIDELITY_DEFAULT, std::time::Duration::from_secs(60)) else {
             panic!("decomposition")
@@ -944,11 +944,11 @@ mod tests {
         add_box(3.6, 0.4, 0.0, 4.0, 3.6, 4.0); // +X wall
         add_box(0.0, 0.4, 0.0, 4.0, 3.6, 0.4); // -Z back wall
 
-        let id = "rbxtemp://rustudio/import/fbx/hollow_room_test.obj";
+        let id = "rbxtemp://lloyd/import/fbx/hollow_room_test.obj";
         lloyd_core::assets::register_generated(id, obj.into_bytes());
         std::env::set_var(
-            "RUSTUDIO_CACHE_DIR",
-            std::env::temp_dir().join("rustudio-collision-room-test"),
+            "LLOYD_CACHE_DIR",
+            std::env::temp_dir().join("lloyd-collision-room-test"),
         );
 
         let size = Vec3::splat(10.0);
@@ -1029,7 +1029,7 @@ f {} {} {}
                 vi += 4;
             }
         }
-        let id = "rbxtemp://rustudio/import/glb/tiny_scale_002_test.obj";
+        let id = "rbxtemp://lloyd/import/glb/tiny_scale_002_test.obj";
         lloyd_core::assets::register_generated(id, obj.into_bytes());
         let tri = trimesh(id, Vec3::splat(0.02))
             .expect("0.02-scale imported mesh must keep its valid triangles");
@@ -1072,7 +1072,7 @@ f {} {} {}
         add_box(0.0, 0.5, 0.0, 0.5, 3.5, 8.0); // -X wall
         add_box(3.5, 0.5, 0.0, 4.0, 3.5, 8.0); // +X wall
 
-        let id = "rbxtemp://rustudio/import/gltf/open_tunnel_test.obj";
+        let id = "rbxtemp://lloyd/import/gltf/open_tunnel_test.obj";
         lloyd_core::assets::register_generated(id, obj.into_bytes());
         let size = Vec3::new(10.0, 10.0, 20.0);
         let pose = rp::Pose::IDENTITY;
@@ -1100,10 +1100,10 @@ f {} {} {}
 
     #[test]
     fn rbxtemp_mesh_skips_persistent_disk_cache() {
-        let dir = std::env::temp_dir().join("rustudio-rbxtemp-nocache-test");
+        let dir = std::env::temp_dir().join("lloyd-rbxtemp-nocache-test");
         let _ = std::fs::remove_dir_all(&dir);
-        std::env::set_var("RUSTUDIO_CACHE_DIR", &dir);
-        let id = "rbxtemp://rustudio/import/stl/ephemeral_test.obj";
+        std::env::set_var("LLOYD_CACHE_DIR", &dir);
+        let id = "rbxtemp://lloyd/import/stl/ephemeral_test.obj";
         lloyd_core::assets::register_generated(id, l_prism_obj().into_bytes());
         let Lookup::Ready(_) = hulls(id, FIDELITY_HULL) else {
             panic!("hull");

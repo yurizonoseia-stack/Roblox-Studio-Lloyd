@@ -82,7 +82,7 @@ pub fn call(lua: &Lua, class: &str, name: &str, this: Ref, args: &MultiValue) ->
             t.set("ImageRectSize", vector2(lua, 16.0, 16.0)?)?;
             ret1(Value::Table(t))
         })(),
-        // Studio's gizmo raycast hits its own handles / adornments; rustudio
+        // Studio's gizmo raycast hits its own handles / adornments; lloyd
         // draws plugin adornments in the viewport without pickable gizmo
         // geometry, so nothing is hit (Studio with no gizmos up: nil).
         ("StudioService", "GizmoRaycast") => (|| {
@@ -322,7 +322,7 @@ fn import_anim(lua: &Lua, path: &std::path::Path, rig: &Value, is_r15: &Value) -
     Ok(v)
 }
 
-/// ImportFbxRig: the file's meshes as a parentless Model (rustudio's FBX
+/// ImportFbxRig: the file's meshes as a parentless Model (lloyd's FBX
 /// importer, crates/lloyd-core/src/fbx.rs).
 fn import_3d(lua: &Lua, path: &std::path::Path, rig: bool, _extra: &Value) -> Result<Value, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("Could not read {}: {e}", path.display()))?;
@@ -383,5 +383,5 @@ M.PromptSaveSelectionAsync = M.PromptSaveSelection
 pub fn install(lua: &Lua) -> mlua::Result<()> {
     let open = lua.create_function(prompt_open)?;
     let poll = lua.create_function(prompt_poll)?;
-    lua.load(LUA_CODE).set_name("=rustudio.plugin.prompts").call::<()>((open, poll))
+    lua.load(LUA_CODE).set_name("=lloyd.plugin.prompts").call::<()>((open, poll))
 }

@@ -107,7 +107,7 @@ struct Dump {
 fn dump() -> Option<&'static Dump> {
     static D: OnceLock<Option<Dump>> = OnceLock::new();
     D.get_or_init(|| {
-        let path = std::env::var_os("RUSTUDIO_API_DUMP")
+        let path = std::env::var_os("LLOYD_API_DUMP")
             .map(std::path::PathBuf::from)
             .unwrap_or_else(|| lloyd_core::paths::resource("api-dump.json"));
         let v: J = serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()?;

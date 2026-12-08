@@ -255,7 +255,7 @@ impl Game {
     /// frame, every drawn frame showed the root one frame of camera turn behind,
     /// plus whatever the world steps turned it by, e.g. Freefall's air yaw toward
     /// a strafe: 0.13 rad a 60 Hz frame, probe T24_shiftlock_strafe_*).
-    /// RUSTUDIO_SOLVER=studio: called right after the client's RenderStepped /
+    /// LLOYD_SOLVER=studio: called right after the client's RenderStepped /
     /// PreRender (play.rs), with the Focus heading; the rapier path keeps the old
     /// call at the start of the next frame with the view camera's look.
     pub(super) fn hum_face_camera(&mut self) {
@@ -896,7 +896,7 @@ impl Game {
             ceiling,
         };
         // Swimming: round 26's measured swim law (SWIM_* in mech.rs, Studio
-        // movement_probe water) on the body; rustudio's water has no
+        // movement_probe water) on the body; lloyd's water has no
         // buoyancy for the swim force Studio to work against.
         let swim = (hd.hum.state == State::Swimming).then(|| {
             if hd.swim_vy.is_none() {
@@ -1470,7 +1470,7 @@ mod presim_mover_tests {
     /// Studio (probe T26_presim_echo, Studio 2026-11-19): a client's LinearVelocity on
     /// its character, set in RunService.PreSimulation, is solved in that frame's world
     /// steps: PostSimulation reads the write back (6 / 12 on alternate frames, 12.2 /
-    /// 6.15 with the Humanoid's floor forces). rustudio read the client's movers before
+    /// 6.15 with the Humanoid's floor forces). lloyd read the client's movers before
     /// PreSimulation fired, so it solved the frame before's write (12 → 6.35, 6 →
     /// 11.65), which made Place A' pmove friction act at half rate.
     #[test]
@@ -1989,7 +1989,7 @@ mod script_moves_player_character_tests {
     /// the player's LocalScript sets the door's CanCollide false for 2 s): the
     /// player walks through the door, which the server still has solid. The owning
     /// client simulates its character against its own copy of the world.
-    /// rustudio's character stopped against the server's door.
+    /// lloyd's character stopped against the server's door.
     #[test]
     fn client_cancollide_false_lets_the_player_through() {
         let (mut game, ctx) = playing();

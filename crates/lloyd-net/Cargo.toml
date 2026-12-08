@@ -1,6 +1,6 @@
 [package]
 name = "lloyd-net"
-description = "Roblox Team Create live-session client for rustudio: matchmaker, join-script parsing, transport, and the CloudEdit DataModel stream"
+description = "Roblox Team Create live-session client for lloyd: matchmaker, join-script parsing, transport, and the CloudEdit DataModel stream"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

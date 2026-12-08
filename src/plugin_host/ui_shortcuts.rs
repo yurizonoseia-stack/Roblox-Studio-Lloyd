@@ -17,8 +17,8 @@
 //! "" when unbound), and pressing it fires Triggered. Defaults: no
 //! shortcut. A PluginMenu shows a bound action's shortcut on the right.
 //!
-//! rustudio keeps the bindings in `<config>/rustudio/plugin-shortcuts.json`
-//! under the same keys. rustudio's own menu commands are listed with their
+//! lloyd keeps the bindings in `<config>/lloyd/plugin-shortcuts.json`
+//! under the same keys. lloyd's own menu commands are listed with their
 //! fixed shortcuts (not rebindable here).
 
 use std::collections::{BTreeMap, HashMap};
@@ -43,7 +43,7 @@ pub struct Shortcuts {
 }
 
 pub fn file() -> PathBuf {
-    if let Some(p) = std::env::var_os("RUSTUDIO_PLUGIN_SHORTCUTS") {
+    if let Some(p) = std::env::var_os("LLOYD_PLUGIN_SHORTCUTS") {
         return PathBuf::from(p);
     }
     lloyd_core::paths::config().join("lloyd").join("plugin-shortcuts.json")

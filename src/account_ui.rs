@@ -1,5 +1,5 @@
 //! Roblox account window (docs/AUTH.md): one sign-in, the session cookie from the
-//! login keyring (imported once from ~/.config/rustudio/roblox-cookie).
+//! login keyring (imported once from ~/.config/lloyd/roblox-cookie).
 //! Network and keyring work runs on background threads; results come back
 //! over a channel and are polled each frame. The cookie never reaches this
 //! module: it stays inside lloyd_account's Session.

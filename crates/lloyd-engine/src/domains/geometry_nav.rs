@@ -1465,7 +1465,7 @@ fn path_pool(task: PathTask) {
         for i in 0..PATH_WORKERS {
             let rx = rx.clone();
             let ok = std::thread::Builder::new()
-                .name(format!("rustudio-path-{i}"))
+                .name(format!("lloyd-path-{i}"))
                 .spawn(move || loop {
                     let next = rx.lock().ok().and_then(|r| r.recv().ok());
                     match next {

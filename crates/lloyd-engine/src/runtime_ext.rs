@@ -723,7 +723,7 @@ fn terrain_call(lua: &Lua, name: &str, this: Ref, args: &MultiValue) -> mlua::Re
                     // LiquidOccupancy reads (byte + 1) / 255 where ReadVoxels
                     // reads (byte + 1) / 256 (round 26, region_probe.luau:
                     // WriteVoxels Water 0.1 reads 0.101562 and 0.101961;
-                    // Place B's lake one step over rustudio's above half).
+                    // Place B's lake one step over lloyd's above half).
                     (0, 0.0, (o * 256.0 / 255.0).min(1.0))
                 } else {
                     (m, o, voxels.water(v.x, v.y, v.z))
@@ -3558,7 +3558,7 @@ pub fn sound_ev(lua: &Lua, r: Ref, cmd: SoundCmd, events: bool) -> mlua::Result<
 }
 
 /// InsertService:LoadAsset: a Model holding the asset's instances, from the
-/// local asset store (the offline Studio's ~/.local/share/rustudio/assets) or the asset cache.
+/// local asset store (the offline Studio's ~/.local/share/lloyd/assets) or the asset cache.
 fn load_asset(lua: &Lua, id: u64) -> mlua::Result<Ref> {
     let path = lloyd_core::assets::local_asset_path(id);
     if let Some(bytes) = path
@@ -3708,9 +3708,9 @@ pub fn dress_from_description(lua: &Lua, model: Ref, desc: Ref) -> mlua::Result<
                     Some(Variant::Attributes(a)) => a.clone(),
                     _ => rbx_dom_weak::types::Attributes::new(),
                 };
-                attrs.insert("RustudioAssetId".into(), Variant::Float64(a.asset_id as f64));
+                attrs.insert("Lloyd StudioAssetId".into(), Variant::Float64(a.asset_id as f64));
                 if a.layered {
-                    attrs.insert("RustudioLayered".into(), Variant::Bool(true));
+                    attrs.insert("Lloyd StudioLayered".into(), Variant::Bool(true));
                 }
                 i.properties.insert(ustr("Attributes"), Variant::Attributes(attrs));
             }
@@ -3885,7 +3885,7 @@ fn dress_clothing_from_description(
 
 /// An FBX upload, imported the way Roblox imports FBX models (see fbx.rs):
 /// a Model of MeshParts (empty nodes become Models), each re-centred on its
-/// own bounds. Meshes and embedded textures get `rbxtemp://rustudio/fbx/…`
+/// own bounds. Meshes and embedded textures get `rbxtemp://lloyd/fbx/…`
 /// ids, so every copy of the parts (clones, the client's) draws them.
 pub fn load_fbx(lua: &Lua, id: u64, bytes: &[u8]) -> mlua::Result<Ref> {
     use rbx_dom_weak::types::{CFrame, Color3, Matrix3};
@@ -3911,13 +3911,13 @@ pub fn load_fbx(lua: &Lua, id: u64, bytes: &[u8]) -> mlua::Result<Ref> {
                             lloyd_core::fbx::mesh_v2(g)
                         };
                         lloyd_core::assets::register_generated(
-                            &format!("rbxtemp://rustudio/fbx/{id}/{i}"),
+                            &format!("rbxtemp://lloyd/fbx/{id}/{i}"),
                             mesh_bytes,
                         );
                     }
                     if let Some((_, tex)) = &node.texture {
                         lloyd_core::assets::register_generated(
-                            &format!("rbxtemp://rustudio/fbx/{id}/{i}.tex"),
+                            &format!("rbxtemp://lloyd/fbx/{id}/{i}.tex"),
                             tex.clone(),
                         );
                     }
@@ -3973,7 +3973,7 @@ pub fn load_fbx(lua: &Lua, id: u64, bytes: &[u8]) -> mlua::Result<Ref> {
                     .with_name(n.name.clone())
                     .with_property(
                         "MeshId",
-                        Variant::ContentId(format!("rbxtemp://rustudio/fbx/{id}/{i}").into()),
+                        Variant::ContentId(format!("rbxtemp://lloyd/fbx/{id}/{i}").into()),
                     )
                     .with_property("Size", Vector3::new(size.x, size.y, size.z))
                     .with_property("InitialSize", Vector3::new(size.x, size.y, size.z))
@@ -3990,7 +3990,7 @@ pub fn load_fbx(lua: &Lua, id: u64, bytes: &[u8]) -> mlua::Result<Ref> {
                 if n.texture.is_some() {
                     b = b.with_property(
                         "TextureID",
-                        Variant::ContentId(format!("rbxtemp://rustudio/fbx/{id}/{i}.tex").into()),
+                        Variant::ContentId(format!("rbxtemp://lloyd/fbx/{id}/{i}.tex").into()),
                     );
                 }
                 let part_ref = dom.insert(parent, b);
@@ -7188,7 +7188,7 @@ fn call_inner(lua: &Lua, name: &str, this: Ref, args: &MultiValue, domains: u16)
                 .iter()
                 .any(|(_, t)| t.starts_with("Terrain editing"));
             if first {
-                world(lua)?.output.push((Level::Warn, format!("Terrain editing from scripts (Terrain:{name}) isn't supported in rustudio yet; the terrain stays as saved")));
+                world(lua)?.output.push((Level::Warn, format!("Terrain editing from scripts (Terrain:{name}) isn't supported in lloyd yet; the terrain stays as saved")));
             }
             none()
         }
@@ -8311,14 +8311,14 @@ end
         assert!(p.y.abs() < 1e-3, "water surface at {p}");
     }
 
-    /// Dev probe (ignored): runs the Luau file in $RUSTUDIO_PROBE as a
+    /// Dev probe (ignored): runs the Luau file in $LLOYD_PROBE as a
     /// Script and prints its output.
     #[test]
     #[ignore]
     fn probe_file() {
-        let Ok(path) = std::env::var("RUSTUDIO_PROBE") else { return };
+        let Ok(path) = std::env::var("LLOYD_PROBE") else { return };
         let src = std::fs::read_to_string(path).unwrap();
-        let mut d = match std::env::var("RUSTUDIO_PROBE_PLACE") {
+        let mut d = match std::env::var("LLOYD_PROBE_PLACE") {
             Ok(p) => Document::open(std::path::Path::new(&p)).unwrap(),
             Err(_) => Document::new_place(),
         };

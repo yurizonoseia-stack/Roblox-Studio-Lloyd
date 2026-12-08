@@ -1,7 +1,7 @@
 //! Self-test step for what client scripts read off moving parts. The client
 //! simulates the parts its own scripts made (physics_client.rs); Studio's
 //! client reports their velocities from that simulation, and a replicated
-//! part's from the server. rustudio read 0 for every client-made part
+//! part's from the server. lloyd read 0 for every client-made part
 //! (AssemblyLinearVelocity / Velocity / AssemblyAngularVelocity): the
 //! client's velocity table held only the server's parts.
 //!

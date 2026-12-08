@@ -1,5 +1,5 @@
 //! The fidelity gate: a real playthrough of Place A judged against real Studio.
-//! rustudio runs Place A the way tools/fidelity does (its own process, signed in,
+//! lloyd runs Place A the way tools/fidelity does (its own process, signed in,
 //! the viewport 863×675 like Studio's hidden window), started on the
 //! self-test's first frame so it runs alongside the other steps. The lobby
 //! at 10 s is compared with Studio's own 10 s shot
@@ -23,7 +23,7 @@ const STUDIO_SHOT: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../checks/compare/place_a/studio/shot-10s.png"
 );
-/// tools/fidelity's rustudio window: an 863×675 viewport, as Studio's.
+/// tools/fidelity's lloyd window: an 863×675 viewport, as Studio's.
 const WINDOW: &str = "1148x1072"; // viewport 863x675 (round 16 chrome; was 1148x1105)
 const SHOT_AT_S: f32 = 10.0;
 /// The match: START GAME at 12 s; the probes watch WATCH_S of play from
@@ -137,7 +137,7 @@ impl SelfTest {
             ));
             return;
         }
-        let dir = std::env::temp_dir().join("rustudio-selftest-fidelity");
+        let dir = std::env::temp_dir().join("lloyd-selftest-fidelity");
         let _ = std::fs::create_dir_all(&dir);
         for f in ["output.log", "place-a-server.luau", "place-a-client.luau"] {
             let _ = std::fs::write(dir.join(f), "");
@@ -173,9 +173,9 @@ impl SelfTest {
             .arg(dir.join("output.log"))
             // As a person runs it: the real caches and content; silent
             // (the person can hear test runs; sounds still keep their time).
-            .env_remove("RUSTUDIO_CACHE_DIR")
-            .env_remove("RUSTUDIO_CONTENT_DIR")
-            .env("RUSTUDIO_NO_AUDIO", "1")
+            .env_remove("LLOYD_CACHE_DIR")
+            .env_remove("LLOYD_CONTENT_DIR")
+            .env("LLOYD_NO_AUDIO", "1")
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null())

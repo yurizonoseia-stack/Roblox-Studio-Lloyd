@@ -12,7 +12,7 @@ pub fn install(lua:&Lua)->mlua::Result<()> {
         http::background(lua,move|session,scope|lloyd_account::web_social::Read::ShopWidgets{universe,request:key}.fetch_in(&session,&scope).map_err(|e|e.to_string()))
     })?)?;
     ctx.set("poll",lua.globals().get::<mlua::Function>("__ws_poll")?)?;
-    let module:Table=lua.load(SOURCE).set_name("=rustudio.web_social.shop").call(ctx)?;
+    let module:Table=lua.load(SOURCE).set_name("=lloyd.web_social.shop").call(ctx)?;
     lua.globals().get::<Table>("__rs_lua_methods")?.set("OpenShop",module.get::<mlua::Function>("open")?)?;
     lua.set_named_registry_value("web_social.shop",module)
 }

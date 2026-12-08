@@ -1,5 +1,5 @@
 //! Roblox account window (docs/AUTH.md): one sign-in, the session cookie from the
-//! login keyring (imported once from ~/.config/rustudio/roblox-cookie).
+//! login keyring (imported once from ~/.config/lloyd/roblox-cookie).
 //! Network and keyring work runs on background threads; results come back
 //! over a channel and are polled each frame. The cookie never reaches this
 //! module: it stays inside lloyd_account's Session.
@@ -396,7 +396,7 @@ impl Account {
         self.connect("Checking the Roblox session", false, move |cfg| {
             let cached = Client::cached_profile().map(|c| c.profile.display());
             let _ = tx.send(Msg::CachedName(cached));
-            // Tokens an older (OAuth) rustudio left in the keyring go.
+            // Tokens an older (OAuth) lloyd left in the keyring go.
             PublishKeyStore::forget_oauth_tokens();
             Client::open(cfg)
         });

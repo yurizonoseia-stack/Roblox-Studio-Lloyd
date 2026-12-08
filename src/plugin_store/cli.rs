@@ -1,19 +1,19 @@
 //! Plugin commands (no window, usable headless):
 //!
 //! ```text
-//! rustudio --list-plugins [--json]
-//! rustudio --install-plugin <assetId>      Get (if free and not owned) + download + store
-//! rustudio --uninstall-plugin <assetId>    remove from rustudio's store
-//! rustudio --enable-plugin <id>            id: cloud_<n>, user_<file>, an asset id or a file name
-//! rustudio --disable-plugin <id>
-//! rustudio --update-plugin <assetId>       install the newest version
-//! rustudio --sync-plugins                  read the account's installed plugins from Roblox
-//! rustudio --import-studio-plugins [N]     list Studio installs, or import install N
-//! rustudio --search-plugins <words>        Creator Store plugin search
-//! rustudio --publish-plugin <file.rbxm|rbxmx> <name> [--overwrite <assetId>] [--dry-run]
+//! lloyd --list-plugins [--json]
+//! lloyd --install-plugin <assetId>      Get (if free and not owned) + download + store
+//! lloyd --uninstall-plugin <assetId>    remove from lloyd's store
+//! lloyd --enable-plugin <id>            id: cloud_<n>, user_<file>, an asset id or a file name
+//! lloyd --disable-plugin <id>
+//! lloyd --update-plugin <assetId>       install the newest version
+//! lloyd --sync-plugins                  read the account's installed plugins from Roblox
+//! lloyd --import-studio-plugins [N]     list Studio installs, or import install N
+//! lloyd --search-plugins <words>        Creator Store plugin search
+//! lloyd --publish-plugin <file.rbxm|rbxmx> <name> [--overwrite <assetId>] [--dry-run]
 //! ```
-//! Plugin roots: `RUSTUDIO_PLUGIN_ROOT` overrides `<data>/rustudio`,
-//! `RUSTUDIO_PLUGIN_USER` the account id used for installed plugins.
+//! Plugin roots: `LLOYD_PLUGIN_ROOT` overrides `<data>/lloyd`,
+//! `LLOYD_PLUGIN_USER` the account id used for installed plugins.
 
 use lloyd_account::plugins as rp;
 
@@ -47,7 +47,7 @@ pub fn run(argv: &[String]) -> Option<i32> {
         } else if has("--uninstall-plugin") {
             let a = id_arg("--uninstall-plugin")?;
             store.uninstall(a)?;
-            println!("removed cloud_{a} from rustudio (your Roblox account is unchanged)");
+            println!("removed cloud_{a} from lloyd (your Roblox account is unchanged)");
         } else if has("--import-studio-plugins") {
             let found = import::detect();
             match arg("--import-studio-plugins").and_then(|n| n.parse::<usize>().ok()) {
@@ -77,7 +77,7 @@ pub fn run(argv: &[String]) -> Option<i32> {
             }
         } else {
             // Commands that need the session.
-            if std::env::var_os("RUSTUDIO_NO_SESSION").is_some() {
+            if std::env::var_os("LLOYD_NO_SESSION").is_some() {
                 return Err(rp::Failure::SignedOut.describe());
             }
             let client = lloyd_account::Client::open(lloyd_account::AccountConfig::load().map_err(|e| e.0)?)

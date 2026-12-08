@@ -2,7 +2,7 @@
 //! a signed-in session):
 //!
 //! ```text
-//! rustudio --toolbox-get <url> [--out FILE]        read-only GET with the session (recording replies)
+//! lloyd --toolbox-get <url> [--out FILE]        read-only GET with the session (recording replies)
 //! ```
 //! The editor-side deep links are `--action toolbox:search:<category>:<query>`
 //! and `--action toolbox:insert:<assetId>` (src/toolbox/mod.rs).
@@ -16,7 +16,7 @@ pub fn run(argv: &[String]) -> Option<i32> {
     }
     let r: Result<(), String> = (|| {
         let url = arg("--toolbox-get").ok_or("--toolbox-get URL")?;
-        let signed_out = std::env::var_os("RUSTUDIO_NO_SESSION").is_some();
+        let signed_out = std::env::var_os("LLOYD_NO_SESSION").is_some();
         let (st, body) = if signed_out {
             super::api::anon_get(&url).map_err(|e| e.to_string())?
         } else {

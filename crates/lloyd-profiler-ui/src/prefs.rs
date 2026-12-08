@@ -1,4 +1,4 @@
-//! What the user customised, saved with the rustudio settings (key
+//! What the user customised, saved with the lloyd settings (key
 //! "profiler_ui"; the capture engine's own settings are under "profiler").
 
 use lloyd_core::profiler::Cat;

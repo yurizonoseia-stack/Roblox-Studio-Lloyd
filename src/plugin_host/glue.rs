@@ -52,7 +52,7 @@ impl Editor {
         // only while the session check is still in flight, else 0 when signed out.
         let uid = self.game.account.user_id().unwrap_or_else(|| {
             if matches!(self.game.account.state, crate::account_ui::SessionState::Checking(_))
-                && std::env::var_os("RUSTUDIO_NO_SESSION").is_none()
+                && std::env::var_os("LLOYD_NO_SESSION").is_none()
             {
                 static CACHED_FALLBACK_UID: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
                 *CACHED_FALLBACK_UID.get_or_init(crate::plugin_store::current_user_id)
@@ -250,7 +250,7 @@ impl Editor {
                 }
                 // The ribbon's tool changes (Studio's Group / Ungroup act
                 // on the selection; the color / material pickers have no
-                // rustudio tool and only report back).
+                // lloyd tool and only report back).
                 super::EditorRequest::SelectRibbonTool { tool } => {
                     use crate::app::Tool;
                     let roblox_draggers = self

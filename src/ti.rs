@@ -1,7 +1,7 @@
 //! Tabler Icons (MIT, https://tabler.io/icons; app/assets/tabler, credited
 //! in CREDITS.md): the outline and filled icon fonts, drawn by name. Every
 //! ribbon, menu and Explorer icon comes from this one set so they read as
-//! one family; colours are rustudio's own.
+//! one family; colours are lloyd's own.
 //!
 //! The editor's text font is Studio's Builder Sans, read at run time from
 //! the content folder like the other Studio files (CREDITS.md), else egui's.
@@ -34,10 +34,10 @@ fn filled() -> &'static HashMap<&'static str, char> {
     T.get_or_init(|| table(include_str!("../assets/tabler/codepoints-filled.txt")))
 }
 
-/// rustudio's own drawn icons (not glyphs). `rs-model`: three coloured
+/// lloyd's own drawn icons (not glyphs). `rs-model`: three coloured
 /// shapes in a triangle (pink triangle on top, blue circle bottom left,
 /// amber square bottom right), Roblox's colourful Model idea with
-/// rustudio's own shapes.
+/// lloyd's own shapes.
 const DRAWN: &[&str] = &["rs-model"];
 
 fn paint_model(p: &Painter, r: Rect) {

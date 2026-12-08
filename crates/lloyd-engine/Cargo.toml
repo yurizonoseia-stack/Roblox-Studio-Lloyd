@@ -1,6 +1,6 @@
 [package]
 name = "lloyd-engine"
-description = "Luau runtime, API domains, replication, GUI objects, audio and rigs for rustudio"
+description = "Luau runtime, API domains, replication, GUI objects, audio and rigs for lloyd"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -14,7 +14,7 @@ lloyd-render = { path = "../lloyd-render" }
 # a leaf.
 lloyd-account = { path = "../lloyd-account" }
 # luau-jit: Luau's code generator for --!native scripts (vendor mlua: only
-# those, as Roblox; RUSTUDIO_NO_NATIVE=1 turns it off).
+# those, as Roblox; LLOYD_NO_NATIVE=1 turns it off).
 mlua = { version = "0.12", features = ["luau", "luau-jit"] }
 # theme.rs's dock_style and gui.rs's paint callback take egui's (and the dock's)
 # types; gui.rs hands the renderer egui_wgpu's RenderState.

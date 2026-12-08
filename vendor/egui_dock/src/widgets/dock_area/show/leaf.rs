@@ -1191,7 +1191,7 @@ impl<Tab> DockArea<'_, Tab> {
         };
         let close_button_size = if show_close_button { base_btn } else { 0.0 };
 
-        // rustudio: minimize & pop-out buttons sit just left of the close button.
+        // lloyd: minimize & pop-out buttons sit just left of the close button.
         let min_button_size = if show_minimize_button { side_btn } else { 0.0 };
         let pop_button_size = if pop_out.is_some() { side_btn } else { 0.0 };
 
@@ -1261,7 +1261,7 @@ impl<Tab> DockArea<'_, Tab> {
         ui.painter()
             .add(TextShape::new(text_pos, galley, tab_style.text_color));
 
-        // rustudio: minimize button (horizontal bar) left of pop-out.
+        // lloyd: minimize button (horizontal bar) left of pop-out.
         let min_response = show_minimize_button.then(|| {
             let mut min_rect = tab_rect;
             min_rect.set_left(text_rect.right());
@@ -1289,7 +1289,7 @@ impl<Tab> DockArea<'_, Tab> {
             min_response
         });
 
-        // rustudio: the pop-out button (a box with an arrow leaving it).
+        // lloyd: the pop-out button (a box with an arrow leaving it).
         let pop_response = pop_out.map(|(tip, back)| {
             let mut pop_rect = tab_rect;
             pop_rect.set_left(text_rect.right() + min_button_size);

@@ -63,6 +63,6 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
         end
     "#,
     )
-    .set_name("=rustudio.plugin_playtest")
+    .set_name("=lloyd.plugin_playtest")
     .call(queue)
 }

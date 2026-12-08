@@ -1527,7 +1527,7 @@ pub(crate) fn round_turned(xf: Xform) -> Xform {
 /// and moves the selected Models' WorldPivots with them, as one undo step.
 /// Studio takes the box's frame from the last part of its list, which is
 /// sorted by heap address (a std::set in Studio), so effectively any
-/// part; rustudio uses the last selected part. Locked parts turn too, the
+/// part; lloyd uses the last selected part. Locked parts turn too, the
 /// grid is ignored, nothing is pushed out of overlaps.
 pub(crate) fn quarter_turn_selection(doc: &mut lloyd_core::doc::Document, parts: &[Ref], m: Mat3, tilt: bool) {
     let boxes: Vec<(Ref, Xform, Vec3)> = parts
@@ -2080,7 +2080,7 @@ pub(crate) mod mode_cases {
     ];
 
     /// Camera:ViewportPointToRay(px).Direction in that Studio for the pixels
-    /// used (the measured drags are reproduced from these rays; rustudio's
+    /// used (the measured drags are reproduced from these rays; lloyd's
     /// own Camera::ray at 1506x842 differs, so the self-test turns them
     /// back into its view pixels with Camera::project).
     pub fn studio_ray(px: f32, py: f32) -> Option<Vec3> {

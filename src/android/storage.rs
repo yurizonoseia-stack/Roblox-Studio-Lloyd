@@ -1891,7 +1891,7 @@ fn shorten(p: &Path) -> String {
 }
 
 /// The place or model this activity was started to open ("Open with
-/// rustudio" in a file manager, a share sheet, a download notification):
+/// lloyd" in a file manager, a share sheet, a download notification):
 /// the Intent's data URI, copied into the app's folder when it is a
 /// `content:` URI (another app's document, readable only through its
 /// ContentResolver) — unless the last start ended while opening that same
@@ -2114,8 +2114,8 @@ fn skip_crashed(p: &Path) -> bool {
     }
     let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let line = format!(
-        "rustudio ended within {} s of opening {name} the last time, so it wasn't opened again by itself. \
-         File ▸ Open Recent opens it on purpose (adb logcat -s rustudio RustStdoutStderr tells what ended the last start).",
+        "lloyd ended within {} s of opening {name} the last time, so it wasn't opened again by itself. \
+         File ▸ Open Recent opens it on purpose (adb logcat -s lloyd RustStdoutStderr tells what ended the last start).",
         SETTLED.as_secs()
     );
     log::warn!("{line}");

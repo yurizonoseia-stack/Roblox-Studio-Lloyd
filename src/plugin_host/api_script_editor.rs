@@ -501,7 +501,7 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
             None => Ok(MultiValue::new()),
         }
     })?;
-    lua.load(LUA_CODE).set_name("=rustudio.plugin.script_editor").call::<()>(close)
+    lua.load(LUA_CODE).set_name("=lloyd.plugin.script_editor").call::<()>(close)
 }
 
 /// StudioService.ActiveScript (testing_studio.rs asks).

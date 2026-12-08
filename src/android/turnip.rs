@@ -90,11 +90,11 @@
 //! offer the switch. The swap is also skipped on other ABIs than
 //! arm64-v8a, below Android 12 (the fork's floor), when the files aren't
 //! in the APK, when turned off (Graphics Settings > GPU driver, or
-//! `RUSTUDIO_TURNIP=0`), and after a start that didn't get to its first
+//! `LLOYD_TURNIP=0`), and after a start that didn't get to its first
 //! frames with Turnip (a marker file this module keeps; the window
-//! offers "Try again"). `RUSTUDIO_TURNIP=1` overrides the window's choice
-//! and the marker; `RUSTUDIO_TURNIP=force` also skips the device checks
-//! (the GPU, model, HyperOS and Android version ones). `RUSTUDIO_GPU_TURBO=1` asks libadrenotools for the GPU's top
+//! offers "Try again"). `LLOYD_TURNIP=1` overrides the window's choice
+//! and the marker; `LLOYD_TURNIP=force` also skips the device checks
+//! (the GPU, model, HyperOS and Android version ones). `LLOYD_GPU_TURBO=1` asks libadrenotools for the GPU's top
 //! clocks (`adrenotools_set_turbo`; thermal limits still apply; an ioctl
 //! some Adreno kernels crash on, so not for a device that has rebooted);
 //! Turnip's own switches (`TU_DEBUG`): Graphics Settings > GPU driver
@@ -104,7 +104,7 @@
 //! at once, the others at the next start; `nolrz` is on by default, and
 //! on an Adreno 6xx `noubwc` — with UBWC on, Turnip's first frame
 //! restarted a Snapdragon 865 phone outright — see [`default_switches`]);
-//! `RUSTUDIO_TU_DEBUG=<flags>` replaces the start-time set the fork's
+//! `LLOYD_TU_DEBUG=<flags>` replaces the start-time set the fork's
 //! constructor would leave ([`TU_DEBUG_BASE`]).
 
 use std::ffi::{c_char, c_int, c_void, CStr, CString};
@@ -260,7 +260,7 @@ pub fn mark_healthy() {
         if STATUS.get().map_or(false, |s| s.active) {
             let d = dir();
             let _ = std::fs::remove_file(d.join("pending"));
-            // A good start after a failed one (RUSTUDIO_TURNIP=1) clears it.
+            // A good start after a failed one (LLOYD_TURNIP=1) clears it.
             let _ = std::fs::remove_file(d.join("failed"));
             log::info!("turnip: first frames drawn, the driver swap is marked good");
         }
@@ -273,7 +273,7 @@ pub fn mark_healthy() {
 /// 5xx to 8xx) less `dynamic`, which the switches file owns below; the
 /// names Mesa 26.3 doesn't know (`noconform`, `noflushall`, `deck_emu`)
 /// do nothing there and stay for builds of Turnip that might know them
-/// (`TURNIP_ZIP_URL`). `RUSTUDIO_TU_DEBUG` replaces the whole list.
+/// (`TURNIP_ZIP_URL`). `LLOYD_TU_DEBUG` replaces the whole list.
 pub const TU_DEBUG_BASE: &str = "noconform,hiprio,noflushall,deck_emu";
 
 /// One of Turnip's `TU_DEBUG` options the window offers (Graphics
@@ -784,7 +784,7 @@ fn version(v: u32) -> String {
     format!("{}.{}.{}", vk::api_version_major(v), vk::api_version_minor(v), vk::api_version_patch(v))
 }
 
-/// The switch: `RUSTUDIO_TURNIP`.
+/// The switch: `LLOYD_TURNIP`.
 #[derive(Clone, Copy, PartialEq)]
 enum Mode {
     /// Unset: on where the device qualifies, unless the window turned it
@@ -798,7 +798,7 @@ enum Mode {
 }
 
 fn mode() -> Mode {
-    match std::env::var("RUSTUDIO_TURNIP").ok().as_deref().map(str::trim).map(str::to_ascii_lowercase).as_deref() {
+    match std::env::var("LLOYD_TURNIP").ok().as_deref().map(str::trim).map(str::to_ascii_lowercase).as_deref() {
         Some("0") | Some("off") | Some("false") | Some("no") => Mode::Off,
         Some("1") | Some("on") | Some("true") | Some("yes") => Mode::On,
         Some("force") => Mode::Force,
@@ -807,7 +807,7 @@ fn mode() -> Mode {
 }
 
 /// Swaps the driver in where it applies, before wgpu exists. Never fails
-/// the start: anything that goes wrong is logged under `rustudio` (and
+/// the start: anything that goes wrong is logged under `lloyd` (and
 /// libadrenotools' own lines under `AdrenoToolsPatch`) and the device's
 /// driver stays.
 pub fn activate() {
@@ -885,7 +885,7 @@ impl Shim {
 fn try_activate() -> Result<Status, Status> {
     let mode = mode();
     if mode == Mode::Off {
-        return Err(skip("RUSTUDIO_TURNIP=0", true));
+        return Err(skip("LLOYD_TURNIP=0", true));
     }
     if cfg!(not(target_arch = "aarch64")) {
         return Err(skip("the Mesa drivers (Turnip, PanVK) ship for arm64-v8a only", false));
@@ -895,7 +895,7 @@ fn try_activate() -> Result<Status, Status> {
     let _ = ADRENO_MODEL.set(dev.adreno_model());
     log::info!("turnip: device: {}; Android API {sdk}", dev.describe());
     // Which Mesa driver this device gets: PanVK on a Mali, Turnip on an
-    // Adreno (RUSTUDIO_TURNIP=force takes the same choice without the
+    // Adreno (LLOYD_TURNIP=force takes the same choice without the
     // checks below).
     let mesa = if dev.mali() { Mesa::PanVk } else { Mesa::Turnip };
     if mode != Mode::Force {
@@ -987,7 +987,7 @@ fn try_activate() -> Result<Status, Status> {
             // The last start never got to its first frames.
             let _ = std::fs::rename(markers.join("pending"), markers.join("failed"));
             let _ = std::fs::write(markers.join("failed"), b"");
-            log::warn!("turnip: the last start with {} didn't reach its first frames; keeping the device's driver until Graphics Settings > GPU driver > Try again (or RUSTUDIO_TURNIP=1)", mesa.name());
+            log::warn!("turnip: the last start with {} didn't reach its first frames; keeping the device's driver until Graphics Settings > GPU driver > Try again (or LLOYD_TURNIP=1)", mesa.name());
         }
         if failed_last_time() {
             return Err(skip(format!("off since a start with {} didn't reach its first frames (Graphics Settings > GPU driver > Try again)", mesa.name()), true));
@@ -1012,7 +1012,7 @@ fn try_activate() -> Result<Status, Status> {
         // by those get it once)
         add_default_once("noubwc");
     }
-    let tu_debug = std::env::var("RUSTUDIO_TU_DEBUG").ok().map(|v| v.trim().to_string()).filter(|v| !v.is_empty()).unwrap_or_else(|| TU_DEBUG_BASE.to_string());
+    let tu_debug = std::env::var("LLOYD_TU_DEBUG").ok().map(|v| v.trim().to_string()).filter(|v| !v.is_empty()).unwrap_or_else(|| TU_DEBUG_BASE.to_string());
     let switches_file = debug_file();
     let set_tu_debug = || {
         if mesa != Mesa::Turnip {
@@ -1173,16 +1173,16 @@ fn try_activate() -> Result<Status, Status> {
     // libadrenotools-native stopped sending it at init (its 2026-11-18
     // reboot fixes); the build pinned in tools/android/fetch-turnip.sh
     // has that.
-    if std::env::var("RUSTUDIO_GPU_TURBO").map_or(false, |v| v.trim() == "1") {
+    if std::env::var("LLOYD_GPU_TURBO").map_or(false, |v| v.trim() == "1") {
         type SetTurbo = unsafe extern "C" fn(bool);
         match unsafe { symbol::<SetTurbo>(handle, c"adrenotools_set_turbo") } {
             // SAFETY: the library's documented entry; takes a bool.
             Ok(f) => {
                 unsafe { f(true) };
-                log::info!("turnip: adrenotools_set_turbo(true) (RUSTUDIO_GPU_TURBO=1)");
+                log::info!("turnip: adrenotools_set_turbo(true) (LLOYD_GPU_TURBO=1)");
                 status.note.push_str("; GPU turbo asked for");
             }
-            Err(e) => log::warn!("turnip: RUSTUDIO_GPU_TURBO: {e}"),
+            Err(e) => log::warn!("turnip: LLOYD_GPU_TURBO: {e}"),
         }
     }
     Ok(status)

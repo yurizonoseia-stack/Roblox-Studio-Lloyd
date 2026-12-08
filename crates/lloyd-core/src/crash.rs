@@ -1,7 +1,7 @@
 //! Crash reports: a panic (any thread) or a fatal signal writes
-//! `~/.cache/rustudio/crash/<timestamp>-<pid>.txt` with a backtrace, and the
+//! `~/.cache/lloyd/crash/<timestamp>-<pid>.txt` with a backtrace, and the
 //! next start lists any report it hasn't mentioned yet in Output. A crash is
-//! never silent, even when rustudio was started from a launcher with no
+//! never silent, even when lloyd was started from a launcher with no
 //! terminal.
 
 use std::backtrace::Backtrace;
@@ -69,7 +69,7 @@ fn header(kind: &str) -> String {
     format!(
         "lloyd {} ({}) crashed: {kind}\npid {}\nargs: {}\n\n",
         env!("CARGO_PKG_VERSION"),
-        option_env!("RUSTUDIO_GIT").unwrap_or("unknown commit"),
+        option_env!("LLOYD_GIT").unwrap_or("unknown commit"),
         std::process::id(),
         args_line()
     )
@@ -251,7 +251,7 @@ extern "C" fn on_signal(sig: libc::c_int, info: *mut libc::siginfo_t, ctx: *mut 
                     let w = |b: &[u8]| {
                         libc::write(fd, b.as_ptr().cast(), b.len());
                     };
-                    w(b"rustudio crashed: fatal signal ");
+                    w(b"lloyd crashed: fatal signal ");
                     w(sig_name(sig));
                     w(b"\n\n");
                     // On Android the backtrace is debuggerd's: the handler
@@ -331,7 +331,7 @@ pub fn unseen_reports() -> Vec<String> {
         // The first line after the header that says what happened.
         let what = text
             .lines()
-            .find(|l| l.starts_with("panic in thread") || l.starts_with("rustudio crashed: fatal"))
+            .find(|l| l.starts_with("panic in thread") || l.starts_with("lloyd crashed: fatal"))
             .unwrap_or("crash")
             .to_string();
         let msg = text
@@ -341,7 +341,7 @@ pub fn unseen_reports() -> Vec<String> {
             .map(|m| format!(" — {m}"))
             .unwrap_or_default();
         lines.push(format!(
-            "rustudio crashed last time: {what}{msg}. Report: {}",
+            "lloyd crashed last time: {what}{msg}. Report: {}",
             p.display()
         ));
         if let Some(n) = p.file_name().and_then(|n| n.to_str()) {

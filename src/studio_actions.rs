@@ -1,5 +1,5 @@
-//! What each Studio menu and ribbon item does in rustudio, and whether it
-//! is available (src/studio_ui.rs lists them). Anything rustudio can't do
+//! What each Studio menu and ribbon item does in lloyd, and whether it
+//! is available (src/studio_ui.rs lists them). Anything lloyd can't do
 //! yet is disabled rather than faked.
 
 
@@ -1112,7 +1112,7 @@ impl Editor {
                     .duration_since(std::time::UNIX_EPOCH)
                     .map(|d| d.as_secs())
                     .unwrap_or(0);
-                self.pending_user_shot = Some(dir.join(format!("rustudio-{secs}.png")));
+                self.pending_user_shot = Some(dir.join(format!("lloyd-{secs}.png")));
                 ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::UserData::default()));
             }
             "mute" => {
@@ -1296,7 +1296,7 @@ impl Editor {
         let name = self.game.doc.dom.get_by_ref(self.game.doc.selection[0]).map(|i| i.name.to_string()).unwrap_or_else(|| "Plugin".into());
         let _ = self.plugin_store.store.ensure_plugins_dir();
         let default = self.plugin_store.store.local_save_path(&name, "rbxmx");
-        if std::env::var_os("RUSTUDIO_NO_DIALOGS").is_some() {
+        if std::env::var_os("LLOYD_NO_DIALOGS").is_some() {
             self.save_local_plugin_to(default);
             return;
         }
@@ -1392,7 +1392,7 @@ impl Editor {
         }
 
         // switch window to main viewport when playtesting
-        // (the dock lives on RustudioApp, which consumes this flag in ui())
+        // (the dock lives on Lloyd StudioApp, which consumes this flag in ui())
         self.switch_to_viewport = true;
     }
 
@@ -1561,7 +1561,7 @@ impl Editor {
         lloyd_core::rustudio_settings::tick();
     }
 
-    /// File > About rustudio.
+    /// File > About lloyd.
     pub fn about_ui(&mut self, ctx: &egui::Context) {
         if !self.ui.about {
             return;

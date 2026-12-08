@@ -395,7 +395,7 @@ impl StartPage {
         find(&self.templates).or_else(|| find(&templates::measured())).expect("Baseplate is in the measured list")
     }
 
-    /// RUSTUDIO_START_PAGE=recent|mine|shared|files|group:<id>: start
+    /// LLOYD_START_PAGE=recent|mine|shared|files|group:<id>: start
     /// scrolled there.
     pub fn open_page(&mut self, name: &str) {
         if matches!(name, "home" | "recent" | "mine" | "shared" | "files") || group_id(name).is_some() {
@@ -1388,7 +1388,7 @@ impl Editor {
     /// "Open a Template", as Studio's Home page has it: Roblox's templates
     /// in its order with their icons and names, the first HOME_MAX with
     /// "See All" for the rest, and the Templates page's tabs (All, Blank,
-    /// Gameplay, Themed). Plus rustudio's Edit mode: hide templates, drag
+    /// Gameplay, Themed). Plus lloyd's Edit mode: hide templates, drag
     /// them into another order, and add the person's own from place files
     /// ("My Templates"; template_prefs.rs).
     fn start_templates_section(&mut self, ui: &mut egui::Ui, searching: bool, todo: &mut Vec<Do>) {
@@ -2506,7 +2506,7 @@ mod tests {
         assert_eq!(arrived[0].name, "Fresh Name");
 
         let root = std::env::temp_dir().join(format!(
-            "rustudio-start-page-sync-{}",
+            "lloyd-start-page-sync-{}",
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
@@ -2550,7 +2550,7 @@ mod tests {
             }
             let got = doc.prop(r, prop).map(|v| super::studio_diff::norm(doc, &v)).unwrap_or_else(|| "<none>".into());
             if got != *value {
-                bad.push(format!("{path}.{prop}: Studio {value}, rustudio {got}"));
+                bad.push(format!("{path}.{prop}: Studio {value}, lloyd {got}"));
             }
         }
         assert!(bad.is_empty(), "{}", bad.join("\n"));
@@ -2791,41 +2791,41 @@ mod tests {
         }
     }
 
-    /// RUSTUDIO_GEN_BUILTIN=<dir of studio-<placeId>.rbxlx dumps> cargo test
+    /// LLOYD_GEN_BUILTIN=<dir of studio-<placeId>.rbxlx dumps> cargo test
     /// generate_builtin_templates -- --ignored: rewrites start_page/builtin.rs.
     #[test]
     #[ignore]
     fn generate_builtin_templates() {
-        let dir = std::path::PathBuf::from(std::env::var("RUSTUDIO_GEN_BUILTIN").expect("RUSTUDIO_GEN_BUILTIN"));
+        let dir = std::path::PathBuf::from(std::env::var("LLOYD_GEN_BUILTIN").expect("LLOYD_GEN_BUILTIN"));
         let load = |id: u64| Document::open(&dir.join(format!("studio-{id}.rbxlx"))).unwrap();
         let (base, classic, flat) = (load(95206881), load(6560363541), load(95206192));
         let src = super::studio_diff::generate(&base, &[("CLASSIC_BASEPLATE", &classic), ("FLAT_TERRAIN", &flat)]);
         std::fs::write(concat!(env!("CARGO_MANIFEST_DIR"), "/src/start_page/builtin.rs"), src).unwrap();
     }
 
-    /// RUSTUDIO_TEMPLATE_WRITE=<dir> cargo test write_builtin_templates --
+    /// LLOYD_TEMPLATE_WRITE=<dir> cargo test write_builtin_templates --
     /// --ignored: the built-in templates as <placeId>.rbxl (screenshots).
     #[test]
     #[ignore]
     fn write_builtin_templates() {
-        let dir = std::path::PathBuf::from(std::env::var("RUSTUDIO_TEMPLATE_WRITE").expect("RUSTUDIO_TEMPLATE_WRITE"));
+        let dir = std::path::PathBuf::from(std::env::var("LLOYD_TEMPLATE_WRITE").expect("LLOYD_TEMPLATE_WRITE"));
         for id in [templates::DEFAULT_PLACE_ID, templates::CLASSIC_BASEPLATE_PLACE_ID, templates::FLAT_TERRAIN_PLACE_ID] {
             std::fs::write(dir.join(format!("{id}.rbxl")), builtin(id).encode_all(false).unwrap()).unwrap();
         }
         std::fs::write(dir.join("old-new-place.rbxl"), Document::new_place().encode_all(false).unwrap()).unwrap();
     }
 
-    /// RUSTUDIO_TEMPLATE_DUMP=<Studio's .rbxlx of a template>
-    /// RUSTUDIO_TEMPLATE=<name> cargo test studio_template_diff -- --ignored --nocapture
+    /// LLOYD_TEMPLATE_DUMP=<Studio's .rbxlx of a template>
+    /// LLOYD_TEMPLATE=<name> cargo test studio_template_diff -- --ignored --nocapture
     #[test]
     #[ignore]
     fn studio_template_diff() {
-        let path = std::env::var("RUSTUDIO_TEMPLATE_DUMP").expect("RUSTUDIO_TEMPLATE_DUMP");
-        let name = std::env::var("RUSTUDIO_TEMPLATE").unwrap_or_else(|_| "Baseplate".into());
+        let path = std::env::var("LLOYD_TEMPLATE_DUMP").expect("LLOYD_TEMPLATE_DUMP");
+        let name = std::env::var("LLOYD_TEMPLATE").unwrap_or_else(|_| "Baseplate".into());
         let t = templates::measured().into_iter().find(|t| t.name == name).expect("template name");
         let studio = Document::open(std::path::Path::new(&path)).unwrap();
-        // RUSTUDIO_TEMPLATE_OURS=<file>: how rustudio loads that file instead.
-        let ours = match std::env::var("RUSTUDIO_TEMPLATE_OURS") {
+        // LLOYD_TEMPLATE_OURS=<file>: how lloyd loads that file instead.
+        let ours = match std::env::var("LLOYD_TEMPLATE_OURS") {
             Ok(f) => Document::open(std::path::Path::new(&f)).unwrap(),
             Err(_) => templates::new_place(&t, None).unwrap(),
         };
@@ -2834,7 +2834,7 @@ mod tests {
             println!("DIFF {p} . {k}\n     studio {s}\n     ours   {o}");
         }
         println!("{} differences in {n} properties compared", d.len());
-        if std::env::var("RUSTUDIO_TEMPLATE_VOXELS").is_ok() {
+        if std::env::var("LLOYD_TEMPLATE_VOXELS").is_ok() {
             for (label, doc) in [("studio", &studio), ("ours", &ours)] {
                 let Some(t) = doc.workspace().and_then(|w| doc.find_child(w, "Terrain")) else { continue };
                 if let Some(rbx_dom_weak::types::Variant::BinaryString(b)) = doc.prop(t, "SmoothGrid") {

@@ -1,6 +1,6 @@
 [package]
 name = "lloyd-render"
-description = "GPU renderer, scene build, lighting, skinning and effects for rustudio"
+description = "GPU renderer, scene build, lighting, skinning and effects for lloyd"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

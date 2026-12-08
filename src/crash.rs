@@ -1,4 +1,4 @@
-//! Crash detection, diagnostics, and startup recovery for Rustudio (Android + desktop).
+//! Crash detection, diagnostics, and startup recovery for Lloyd Studio (Android + desktop).
 //!
 //! - Captures Rust panics on any thread to `<crash_dir>/pending_crash.txt` (with
 //!   backtrace, device/GPU/memory info, recent Studio logs, and best-effort Android logcat).
@@ -42,7 +42,7 @@ const SIGNAL_HEADER_CAP: usize = 4096;
 /// Where crash reports live.
 ///
 /// On Android: `<filesDir>/crashes` (persistent app data directory).
-/// On desktop: `<cache>/rustudio/crashes`.
+/// On desktop: `<cache>/lloyd/crashes`.
 pub fn dir() -> PathBuf {
     #[cfg(target_os = "android")]
     {
@@ -223,7 +223,7 @@ impl CrashContext {
     fn new_default() -> Self {
         Self {
             app_version: env!("CARGO_PKG_VERSION").to_string(),
-            git_commit: option_env!("RUSTUDIO_GIT").unwrap_or("unknown").to_string(),
+            git_commit: option_env!("LLOYD_GIT").unwrap_or("unknown").to_string(),
             target_os: std::env::consts::OS.to_string(),
             target_arch: std::env::consts::ARCH.to_string(),
             build_profile: if cfg!(debug_assertions) {
@@ -322,12 +322,12 @@ const CAUGHT_SIGNALS: [libc::c_int; 6] = [
 static mut OLD_ACTIONS: [libc::sigaction; 6] = unsafe { std::mem::zeroed() };
 #[cfg(unix)]
 static OLD_ACTIONS_SAVED: AtomicBool = AtomicBool::new(false);
-/// Pre-computed CString path in public shared storage (`Download/Rustudio/crashes/`)
+/// Pre-computed CString path in public shared storage (`Download/Lloyd Studio/crashes/`)
 /// so even a black-screen native crash leaves a user-visible `.txt`.
 static PUBLIC_SIGNAL_PATH: OnceLock<CString> = OnceLock::new();
 
 /// Best-effort automatic export of a crash report `.txt` into
-/// `Download/Rustudio/crashes/` (preferring Android `MediaStore.Downloads` so it
+/// `Download/Lloyd Studio/crashes/` (preferring Android `MediaStore.Downloads` so it
 /// works on API 29+ even without All Files Access, with direct filesystem write
 /// as fallback) so users can recover logs even after a black-screen crash.
 fn auto_export_public_crash(file_name: &str, body: &str) -> bool {
@@ -910,7 +910,7 @@ pub fn unseen_reports() -> Vec<String> {
     let mut lines = Vec::new();
     if let Some(report) = load_pending_crash() {
         lines.push(format!(
-            "rustudio crashed last time ({}): {}. Report: {}",
+            "lloyd crashed last time ({}): {}. Report: {}",
             report.title,
             report.summary,
             report.source_path.display()
@@ -963,7 +963,7 @@ fn record_exported_download(crash_dir: &Path, file_path: &Path, file_name: &str)
 
 /// Scans `src/crash.rs::dir()` and `lloyd_core::crash::dir()` for any `.txt`
 /// crash reports not yet listed in `<crash_dir>/.exported_downloads`, exports
-/// each to `Download/Rustudio/crashes/` via `save_to_downloads_android()`, and
+/// each to `Download/Lloyd Studio/crashes/` via `save_to_downloads_android()`, and
 /// records it so every panic, signal, or core crash appears in Downloads.
 pub fn sync_unexported_crashes_to_downloads() {
     #[cfg(target_os = "android")]
@@ -1031,7 +1031,7 @@ pub fn sync_unexported_crashes_to_downloads() {
                         file_name.trim_end_matches(".txt"),
                         stamp_filename()
                     )
-                } else if file_name.starts_with("rustudio-") {
+                } else if file_name.starts_with("lloyd-") {
                     file_name.to_string()
                 } else {
                     format!("lloyd-crash-{file_name}")

@@ -1,6 +1,6 @@
 [package]
 name = "lloyd-android"
-description = "The Android app: a cdylib NativeActivity loads, around the rustudio library"
+description = "The Android app: a cdylib NativeActivity loads, around the lloyd library"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

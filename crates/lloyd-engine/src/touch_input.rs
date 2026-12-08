@@ -26,7 +26,7 @@
 //!   bottom-right the jump button: they hold the W / A / S / D and Space
 //!   keys down, which the character and UserInputService already follow.
 //!   That is the fallback for a game run without touch identity
-//!   (`RUSTUDIO_TOUCH=0`). With it ([`Zones::game`], the default on
+//!   (`LLOYD_TOUCH=0`). With it ([`Zones::game`], the default on
 //!   Android), the fingers that land on the game view are the game's:
 //!   they go out as they came through [`Touch::take_game_events`] — one
 //!   `UserInputType.Touch` InputObject each, for the game's GUIs, its
@@ -1176,8 +1176,8 @@ impl Touch {
 }
 
 /// Whether the game gets the fingers (touch identity: the module doc,
-/// src/play_game.rs "Fingers in Play"): on Android unless `RUSTUDIO_TOUCH=0`,
-/// elsewhere with `RUSTUDIO_TOUCH=1` (a touch-screen laptop; the game then
+/// src/play_game.rs "Fingers in Play"): on Android unless `LLOYD_TOUCH=0`,
+/// elsewhere with `LLOYD_TOUCH=1` (a touch-screen laptop; the game then
 /// reports UserInputService.TouchEnabled and PreferredInput Touch too).
 static HAS_HW_KB: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static HAS_HW_MOUSE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -1253,7 +1253,7 @@ pub fn kbm_active() -> bool {
 
 fn env_touch_override() -> Option<bool> {
     static ENV: std::sync::OnceLock<Option<bool>> = std::sync::OnceLock::new();
-    *ENV.get_or_init(|| match std::env::var("RUSTUDIO_TOUCH").as_deref() {
+    *ENV.get_or_init(|| match std::env::var("LLOYD_TOUCH").as_deref() {
         Ok("0") | Ok("off") | Ok("false") => Some(false),
         Ok("1") | Ok("on") | Ok("true") => Some(true),
         _ => None,

@@ -1,11 +1,11 @@
-//! Update screen: on every start, rustudio asks GitHub for the latest
+//! Update screen: on every start, lloyd asks GitHub for the latest
 //! release. When it is newer than this build, a sleek full-panel Update
 //! Available screen offers it. Update downloads this platform's file, checks
 //! it against the release's SHA256SUMS, puts it in place of the running copy
 //! and asks for a restart (or invokes the Android APK installer). A build from
 //! source (running out of a cargo `target` folder) gets `git pull`
 //! instructions instead. Dismissing the notice hides it for 12 hours.
-//! `RUSTUDIO_NO_UPDATE_CHECK=1` turns the check off; `RUSTUDIO_UPDATE_URL`
+//! `LLOYD_NO_UPDATE_CHECK=1` turns the check off; `LLOYD_UPDATE_URL`
 //! points it at another release feed (for testing).
 
 use crate::studio_ui::theme;
@@ -254,7 +254,7 @@ impl Updater {
                 let bg_resp = ui.allocate_rect(screen, Sense::click_and_drag());
                 ui.painter().rect_filled(bg_resp.rect, 0.0, pal.canvas);
 
-                // Top-left Rustudio brand lockup (own bundled app icon + bold "lloyd").
+                // Top-left Lloyd Studio brand lockup (own bundled app icon + bold "lloyd").
                 let brand_pos = screen.min + Vec2::new(18.0, 14.0);
                 let brand_rect = egui::Rect::from_min_size(brand_pos, Vec2::new(180.0, 28.0));
                 ui.scope_builder(egui::UiBuilder::new().max_rect(brand_rect), |ui| {
@@ -291,7 +291,7 @@ impl Updater {
                                 ui.set_width(card_w);
                                 ui.spacing_mut().item_spacing = Vec2::new(8.0, 0.0);
 
-                                // Centered Rustudio app icon.
+                                // Centered Lloyd Studio app icon.
                                 crate::icons::logo(ui, 52.0);
                                 ui.add_space(14.0);
 
@@ -669,7 +669,7 @@ fn agent() -> ureq::Agent {
             .timeout_per_read(Some(Duration::from_secs(60)))
             .max_idle_connections_per_host(lloyd_account::http::MAX_IDLE_CONNECTIONS_PER_HOST)
             .max_idle_connections(lloyd_account::http::MAX_IDLE_CONNECTIONS)
-            .user_agent(concat!("rustudio/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("lloyd/", env!("CARGO_PKG_VERSION")))
             .build(),
     )
 }
@@ -797,7 +797,7 @@ fn download(url: &str, progress: &Progress) -> Result<Vec<u8>, String> {
     Err(last_err)
 }
 
-/// A release version that orders like semver for the tags rustudio uses:
+/// A release version that orders like semver for the tags lloyd uses:
 /// `0.3.3-alpha.1 < 0.3.3-beta.1 < 0.3.3-rc.1 < 0.3.3`. A pre-release
 /// sorts below its own release, so someone on an alpha is offered the
 /// stable version once it is out. Build metadata (`+...`) is ignored.
@@ -864,13 +864,13 @@ fn asset_suffix() -> Option<&'static str> {
 }
 
 fn check() -> Result<Option<Release>, String> {
-    let url = std::env::var("RUSTUDIO_UPDATE_URL").unwrap_or_else(|_| FEED.into());
+    let url = std::env::var("LLOYD_UPDATE_URL").unwrap_or_else(|_| FEED.into());
     let feed: serde_json::Value = serde_json::from_slice(&get(&url)?).map_err(|e| format!("{url}: {e}"))?;
     let tag = feed["tag_name"].as_str().ok_or("release without tag_name")?;
     let (Some(latest), Some(ours)) = (version_of(tag), version_of(env!("CARGO_PKG_VERSION"))) else {
         return Err(format!("can't compare versions {tag} and {}", env!("CARGO_PKG_VERSION")));
     };
-    // A feed that does list a pre-release (RUSTUDIO_UPDATE_URL) offers it
+    // A feed that does list a pre-release (LLOYD_UPDATE_URL) offers it
     // only to someone already on a pre-release.
     let stable = ours.pre.0 >= 3;
     if latest <= ours || (stable && feed["prerelease"].as_bool() == Some(true)) {
@@ -953,14 +953,14 @@ fn snooze() {
 /// The folder whose contents an update replaces: the `.app` bundle on macOS,
 /// else the executable's folder.
 fn install_root() -> Result<PathBuf, String> {
-    let exe = std::env::current_exe().and_then(|e| e.canonicalize()).map_err(|e| format!("can't find rustudio's own file: {e}"))?;
+    let exe = std::env::current_exe().and_then(|e| e.canonicalize()).map_err(|e| format!("can't find lloyd's own file: {e}"))?;
     if cfg!(target_os = "macos") {
         exe.ancestors()
             .find(|p| p.extension().is_some_and(|x| x == "app"))
             .map(Path::to_path_buf)
-            .ok_or_else(|| "rustudio isn't running from an .app bundle".into())
+            .ok_or_else(|| "lloyd isn't running from an .app bundle".into())
     } else {
-        exe.parent().map(Path::to_path_buf).ok_or_else(|| "rustudio's folder is unknown".into())
+        exe.parent().map(Path::to_path_buf).ok_or_else(|| "lloyd's folder is unknown".into())
     }
 }
 
@@ -984,7 +984,7 @@ fn install(r: &Release, progress: &Progress) -> Result<PathBuf, String> {
     let bytes = download(url, progress)?;
     let cache = crate::android::cache_dir();
     let _ = std::fs::create_dir_all(&cache);
-    let apk_path = cache.join("rustudio-update.apk");
+    let apk_path = cache.join("lloyd-update.apk");
     std::fs::write(&apk_path, &bytes).map_err(|e| format!("Failed to write update APK: {e}"))?;
     let status = crate::android::jni::install_apk(&apk_path)
         .map_err(|e| format!("Failed to launch Android installer: {e}"))?;
@@ -1014,7 +1014,7 @@ fn install(r: &Release, progress: &Progress) -> Result<PathBuf, String> {
         return Err(format!("{name}: checksum mismatch, nothing was changed"));
     }
     // Unpack next to the install so the final renames stay on one disk.
-    let stage = root.parent().ok_or("no folder above the install")?.join(format!(".rustudio-update-{}", std::process::id()));
+    let stage = root.parent().ok_or("no folder above the install")?.join(format!(".lloyd-update-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&stage);
     std::fs::create_dir_all(&stage).map_err(|e| format!("can't write next to {}: {e}", root.display()))?;
     let result = unpack_and_swap(&data, &name, &stage, &root);
@@ -1039,9 +1039,9 @@ fn unpack_and_swap(data: &[u8], name: &str, stage: &Path, root: &Path) -> Result
         Err(e) => return Err(format!("can't run the unpacker: {e}")),
     }
     if cfg!(target_os = "macos") {
-        let new_app = out.join("rustudio.app");
+        let new_app = out.join("lloyd.app");
         if !new_app.is_dir() {
-            return Err(format!("{name} has no rustudio.app"));
+            return Err(format!("{name} has no lloyd.app"));
         }
         let old = root.with_extension("app.old");
         let _ = std::fs::remove_dir_all(&old);
@@ -1050,7 +1050,7 @@ fn unpack_and_swap(data: &[u8], name: &str, stage: &Path, root: &Path) -> Result
             let _ = std::fs::rename(&old, root);
             return Err(format!("can't put the new app in place: {e}"));
         }
-        return Ok(root.join("Contents/MacOS/rustudio"));
+        return Ok(root.join("Contents/MacOS/lloyd"));
     }
     // Linux / Windows: one folder holding the executable and its data files.
     let folder = std::fs::read_dir(&out)
@@ -1059,7 +1059,7 @@ fn unpack_and_swap(data: &[u8], name: &str, stage: &Path, root: &Path) -> Result
         .map(|e| e.path())
         .find(|p| p.is_dir())
         .ok_or_else(|| format!("{name} has no folder inside"))?;
-    let exe_name = if cfg!(windows) { "rustudio.exe" } else { "lloyd" };
+    let exe_name = if cfg!(windows) { "lloyd.exe" } else { "lloyd" };
     if !folder.join(exe_name).is_file() {
         return Err(format!("{name} has no {exe_name}"));
     }

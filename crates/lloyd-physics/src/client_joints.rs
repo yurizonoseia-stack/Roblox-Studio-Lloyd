@@ -46,16 +46,16 @@ struct RigPoseScratch {
     placed: rustc_hash::FxHashSet<Ref>,
     queue: VecDeque<(Ref, Xform)>,
     writes: Vec<(Ref, Xform)>,
-    /// Per write: from a rig kept as posed (RUSTUDIO_CJ_CHECK only).
+    /// Per write: from a rig kept as posed (LLOYD_CJ_CHECK only).
     kept: Vec<bool>,
 }
 
-/// RUSTUDIO_CJ_CHECK=1: rigs kept as posed are posed anyway and every part
+/// LLOYD_CJ_CHECK=1: rigs kept as posed are posed anyway and every part
 /// that would have moved is counted (`cj_check_moved`) and printed; the
 /// kept rigs' writes are still not applied.
 fn check_kept() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("RUSTUDIO_CJ_CHECK").is_some())
+    *ON.get_or_init(|| std::env::var_os("LLOYD_CJ_CHECK").is_some())
 }
 
 #[derive(Default)]

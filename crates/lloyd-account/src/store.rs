@@ -70,7 +70,7 @@ fn entry(user: &str) -> Result<keyring::Entry> {
         .map_err(|e| Error(format!("system keyring unavailable: {e}")))
 }
 
-/// The secret stored for `user` under service `rustudio`, if any. Raw
+/// The secret stored for `user` under service `lloyd`, if any. Raw
 /// bytes, so Windows (which stores a password as UTF-16) fits twice as much.
 #[cfg(not(test))]
 pub(crate) fn load(user: &str) -> Result<Option<Vec<u8>>> {
@@ -148,7 +148,7 @@ impl PublishKeyStore {
         }
     }
 
-    /// Deletes the OAuth tokens an older rustudio saved.
+    /// Deletes the OAuth tokens an older lloyd saved.
     pub fn forget_oauth_tokens() {
         if let Ok(e) = Self::entry(OLD_OAUTH_USER) {
             let _ = e.delete_credential();

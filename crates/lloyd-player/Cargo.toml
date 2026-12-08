@@ -1,6 +1,6 @@
 [package]
 name = "lloyd-player"
-description = "Play Roblox places with the rustudio engine"
+description = "Play Roblox places with the lloyd engine"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

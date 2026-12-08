@@ -588,9 +588,9 @@ pub fn write_obj(path: &Path, parts: &[ExportPart]) -> Result<(), String> {
 
     let mut obj = String::with_capacity(parts.len() * 512);
     let mut mtl = String::with_capacity(parts.len() * 128);
-    let _ = writeln!(obj, "# Exported by rustudio");
+    let _ = writeln!(obj, "# Exported by lloyd");
     let _ = writeln!(obj, "mtllib {mtl_name}");
-    let _ = writeln!(mtl, "# Materials exported by rustudio");
+    let _ = writeln!(mtl, "# Materials exported by lloyd");
 
     // Deduplicate exported PNG textures by raw bytes so shared textures are written once.
     let mut written_textures: HashMap<Vec<u8>, String> = HashMap::new();
@@ -6742,9 +6742,9 @@ mod gltf_import_tests {
         let mut doc = Document::new_place();
         let ws = doc.default_parent();
 
-        let tex_mesh_id = "rbxtemp://rustudio/import/test_export/mesh_tex_1";
-        let tex_sa_id = "rbxtemp://rustudio/import/test_export/sa_tex_2";
-        let tex_decal_id = "rbxtemp://rustudio/import/test_export/decal_tex_3";
+        let tex_mesh_id = "rbxtemp://lloyd/import/test_export/mesh_tex_1";
+        let tex_sa_id = "rbxtemp://lloyd/import/test_export/sa_tex_2";
+        let tex_decal_id = "rbxtemp://lloyd/import/test_export/decal_tex_3";
         lloyd_core::assets::register_generated(tex_mesh_id, make_tiny_png([255, 0, 0, 255]));
         lloyd_core::assets::register_generated(tex_sa_id, make_tiny_png([0, 255, 0, 255]));
         lloyd_core::assets::register_generated(tex_decal_id, make_tiny_png([0, 0, 255, 255]));

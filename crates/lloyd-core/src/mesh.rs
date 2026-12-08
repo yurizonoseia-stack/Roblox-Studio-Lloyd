@@ -145,7 +145,7 @@ fn parse_impl(bytes: &[u8], lods: Option<&mut MeshLods>, depth: usize) -> Result
 
 /// Whether `bytes` are a mesh in one of Roblox's own formats (what Studio
 /// can load as a MeshId: .mesh 1.00-7.00, possibly gzip-wrapped, a
-/// PartOperationAsset, the CSG / solid-model formats), not one only rustudio
+/// PartOperationAsset, the CSG / solid-model formats), not one only lloyd
 /// reads for local files (Wavefront OBJ). The same dispatch as `parse`.
 pub fn studio_format(bytes: &[u8]) -> bool {
     studio_format_depth(bytes, 0)
@@ -3335,7 +3335,7 @@ mod facs_tests {
             "csgk-dict".into(),
         );
         let asset = union_mesh(&doc2, u2r).expect("CSGDictionaryService lookup");
-        assert!(asset.id.starts_with("rbxtemp://rustudio/union/"));
+        assert!(asset.id.starts_with("rbxtemp://lloyd/union/"));
     }
 }
 
@@ -3665,7 +3665,7 @@ pub fn union_mesh(doc: &Document, r: Ref) -> Option<MeshAsset> {
         }
         return Some(MeshAsset { id, fit_to_part: true, scale: Vec3::ONE, offset: Vec3::ZERO, vertex_colors: true, origin: false });
     };
-    if std::env::var_os("RUSTUDIO_UNION_DENSITY_TRACE").is_some() {
+    if std::env::var_os("LLOYD_UNION_DENSITY_TRACE").is_some() {
         static SEEN: std::sync::OnceLock<std::sync::Mutex<std::collections::HashSet<String>>> = std::sync::OnceLock::new();
         if SEEN.get_or_init(Default::default).lock().unwrap().insert(hash.clone()) {
             if let Ok(m) = crate::mesh::parse(&bytes) {
@@ -3673,7 +3673,7 @@ pub fn union_mesh(doc: &Document, r: Ref) -> Option<MeshAsset> {
             }
         }
     }
-    let base = format!("rbxtemp://rustudio/union/{hash}");
+    let base = format!("rbxtemp://lloyd/union/{hash}");
     if crate::assets::generated(&base).is_none() {
         crate::assets::register_generated(&base, bytes.clone());
     }

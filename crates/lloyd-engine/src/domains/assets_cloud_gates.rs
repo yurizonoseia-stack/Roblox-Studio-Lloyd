@@ -166,7 +166,7 @@ for name,fn in pairs(M) do
         end
     end
 end
-"#).set_name("=rustudio.assets_cloud.gates").call::<()>(owners)
+"#).set_name("=lloyd.assets_cloud.gates").call::<()>(owners)
 }
 #[cfg(test)]
 mod tests {

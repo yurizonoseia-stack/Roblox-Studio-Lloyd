@@ -285,7 +285,7 @@ pub struct Editor {
     /// Plugin dock widgets' panels, CoreGui over the edit viewport, and the
     /// edit-mode input plugins hear (src/plugin_host/widgets_ui.rs).
     pub plugin_ui: crate::plugin_host::widgets_ui::PluginUi,
-    /// RUSTUDIO_CONTROL: the comparison-capture socket (src/control.rs).
+    /// LLOYD_CONTROL: the comparison-capture socket (src/control.rs).
     #[cfg(unix)]
     pub control: Option<crate::control::Control>,
     /// The built-in MCP server and its panel (src/mcp).
@@ -325,7 +325,7 @@ pub struct Editor {
     /// The hovered instance's outline parts, for (hover, journal end).
     pub hover_outline_refs: (Option<(rbx_dom_weak::types::Ref, u64, u64)>, Vec<rbx_dom_weak::types::Ref>),
     /// Android: the points of the window's bottom the soft keyboard lies
-    /// over while a game TextBox is typed into (`RustudioApp::frame`; the
+    /// over while a game TextBox is typed into (`Lloyd StudioApp::frame`; the
     /// panels are not laid out above it then: `Editor::keyboard_pan`).
     /// 0 otherwise, and on a desktop.
     pub keyboard_cover: f32,
@@ -420,11 +420,11 @@ pub enum PendingAction {
     /// File > Close Place: back to the Start Page.
     Close,
     Quit,
-    /// File > Restart rustudio: a fresh process on the same place.
+    /// File > Restart lloyd: a fresh process on the same place.
     Restart,
 }
 
-pub struct RustudioApp {
+pub struct Lloyd StudioApp {
     watchdog: crate::frame_watchdog::Watchdog,
     updater: crate::update::Updater,
     changelog_screen: crate::changelog_screen::ChangelogScreen,
@@ -530,7 +530,7 @@ fn strip_disabled_native_tabs(
     }
 }
 
-impl RustudioApp {
+impl Lloyd StudioApp {
     pub fn new(
         cc: &eframe::CreationContext<'_>,
         open: Option<PathBuf>,
@@ -709,10 +709,10 @@ impl RustudioApp {
             // Deterministic play-session timing for the scripted test.
             ed.game.fixed_dt = Some(1.0 / 60.0);
         }
-        // RUSTUDIO_FIXED_DT=HZ (tests only): Play steps 1/HZ s a frame however
-        // long frames take (with RUSTUDIO_GAME_CLOCK, probes timed by os.clock
+        // LLOYD_FIXED_DT=HZ (tests only): Play steps 1/HZ s a frame however
+        // long frames take (with LLOYD_GAME_CLOCK, probes timed by os.clock
         // see an unloaded machine).
-        if let Some(hz) = std::env::var("RUSTUDIO_FIXED_DT").ok().and_then(|v| v.parse::<f32>().ok()).filter(|h| *h > 0.0) {
+        if let Some(hz) = std::env::var("LLOYD_FIXED_DT").ok().and_then(|v| v.parse::<f32>().ok()).filter(|h| *h > 0.0) {
             ed.game.fixed_dt = Some(1.0 / hz);
         }
         // --fixed-dt (crates/lloyd-core/src/sim_clock.rs): the same fixed step, every clock on it.
@@ -720,14 +720,14 @@ impl RustudioApp {
             ed.game.fixed_dt = Some(dt);
         }
         if ((ed.harness.selftest.is_none() && ed.harness.run.bench.is_none())
-            || std::env::var_os("RUSTUDIO_SESSION").is_some())
-            && std::env::var_os("RUSTUDIO_NO_SESSION").is_none()
+            || std::env::var_os("LLOYD_SESSION").is_some())
+            && std::env::var_os("LLOYD_NO_SESSION").is_none()
         {
             // The session (login keyring) is checked in the background, for
             // real playthroughs too (--screenshot): asset downloads and the
             // avatar. LoadAsset at Play start waits for the check. The
-            // self-test and --bench opt in with RUSTUDIO_SESSION=1;
-            // RUSTUDIO_NO_SESSION=1 keeps any run signed out.
+            // self-test and --bench opt in with LLOYD_SESSION=1;
+            // LLOYD_NO_SESSION=1 keeps any run signed out.
             ed.game.account.restore();
         }
         if let Some((u, p)) = ed.harness.team_create { ed.open_team_create(u, p); }
@@ -735,7 +735,7 @@ impl RustudioApp {
         ed.cloud.picker_when_ready = ed.harness.roblox_picker;
         ed.cloud.settings_open = ed.harness.roblox_settings;
         #[cfg(unix)]
-        if let Ok(path) = std::env::var("RUSTUDIO_CONTROL") {
+        if let Ok(path) = std::env::var("LLOYD_CONTROL") {
             match crate::control::Control::listen(&path) {
                 Ok(c) => {
                     ed.control = Some(c);
@@ -754,13 +754,13 @@ impl RustudioApp {
             ed.frame_all();
         }
         // Nothing to open: the Start Page, as Studio starts. Test and harness
-        // runs (and RUSTUDIO_NO_START_PAGE=1) go straight to the editor.
+        // runs (and LLOYD_NO_START_PAGE=1) go straight to the editor.
         let plain = ed.harness.plain();
-        // RUSTUDIO_START_PAGE=1 forces it (screenshots of the page itself).
-        let forced = std::env::var_os("RUSTUDIO_START_PAGE").is_some();
-        if !ed.harness.run.no_ui && (forced || (open_none && !demo && plain && std::env::var_os("RUSTUDIO_NO_START_PAGE").is_none())) {
+        // LLOYD_START_PAGE=1 forces it (screenshots of the page itself).
+        let forced = std::env::var_os("LLOYD_START_PAGE").is_some();
+        if !ed.harness.run.no_ui && (forced || (open_none && !demo && plain && std::env::var_os("LLOYD_NO_START_PAGE").is_none())) {
             ed.show_start_page();
-            let page = std::env::var("RUSTUDIO_START_PAGE").unwrap_or_default();
+            let page = std::env::var("LLOYD_START_PAGE").unwrap_or_default();
             ed.start.open_page(&page);
         }
         // The last session's layout and view settings (plain runs only).
@@ -817,7 +817,7 @@ impl RustudioApp {
             dock = DockState::new(vec![Tab::Viewport]);
         }
         // `--play` starts once the 3D view has its size (Camera.ViewportSize).
-        RustudioApp {
+        Lloyd StudioApp {
             watchdog: crate::frame_watchdog::Watchdog::new(egui_ctx.clone()),
             updater: crate::update::Updater::start(),
             changelog_screen: {
@@ -888,7 +888,7 @@ impl RustudioApp {
 }
 
 #[cfg(target_os = "android")]
-impl RustudioApp {
+impl Lloyd StudioApp {
     /// Polls Android window insets (system bars + display cutout) via JNI,
     /// converting physical pixels to logical egui points and publishing them
     /// to the engine's GUI safe-area insets.
@@ -942,9 +942,9 @@ impl Editor {
     pub fn push_log(&mut self, level: Level, text: impl Into<String>) {
         let text = text.into();
         match level {
-            Level::Info => log::info!(target: "rustudio::editor", "{text}"),
-            Level::Warn => log::warn!(target: "rustudio::editor", "{text}"),
-            Level::Error => log::error!(target: "rustudio::editor", "{text}"),
+            Level::Info => log::info!(target: "lloyd::editor", "{text}"),
+            Level::Warn => log::warn!(target: "lloyd::editor", "{text}"),
+            Level::Error => log::error!(target: "lloyd::editor", "{text}"),
         }
         self.game.push_log(level, text);
         self.flush_output_changes();
@@ -1136,8 +1136,8 @@ impl Editor {
         }
         // A copy downloaded from Roblox (places/<id>/origin.json beside it):
         // assets are asked for in that place's context, as when opened from
-        // Roblox. RUSTUDIO_PLACE_CONTEXT (harness) wins.
-        if std::env::var_os("RUSTUDIO_PLACE_CONTEXT").is_none() {
+        // Roblox. LLOYD_PLACE_CONTEXT (harness) wins.
+        if std::env::var_os("LLOYD_PLACE_CONTEXT").is_none() {
             let origin = path.parent().map(|d| d.join("origin.json"));
             let place = origin
                 .and_then(|o| std::fs::read_to_string(o).ok())
@@ -1827,7 +1827,7 @@ impl Editor {
                         use std::fmt::Write;
                         let _ = write!(&mut hex, "{b:02x}");
                     }
-                    let id = format!("rbxtemp://rustudio/import/{prefix}/{seq}/{hex}");
+                    let id = format!("rbxtemp://lloyd/import/{prefix}/{seq}/{hex}");
                     let is_png = data.starts_with(b"\x89PNG\r\n\x1a\n");
                     let is_jpeg = data.len() >= 3 && data[0] == 0xFF && data[1] == 0xD8 && data[2] == 0xFF;
                     let bytes_out = if is_png || is_jpeg {
@@ -1876,7 +1876,7 @@ impl Editor {
                         let centre = (part.mesh.max + part.mesh.min) * 0.5;
                         let pos = centre * import_scale + offset;
                         let centered: Vec<Vec3> = part.mesh.positions.iter().map(|pt| (*pt - centre) * import_scale).collect();
-                        let mesh_id = format!("rbxtemp://rustudio/import/obj/{seq}/{i}");
+                        let mesh_id = format!("rbxtemp://lloyd/import/obj/{seq}/{i}");
                         let colors_u8: Vec<[u8; 4]> = part
                             .mesh
                             .colors
@@ -1994,7 +1994,7 @@ impl Editor {
                     let size = (raw_size * import_scale).max(Vec3::splat(0.001));
                     let centre = (m.max + m.min) * 0.5;
                     let pos = centre * import_scale + placement_offset(m.min, m.max);
-                    let mesh_id = format!("rbxtemp://rustudio/import/mesh/{seq}");
+                    let mesh_id = format!("rbxtemp://lloyd/import/mesh/{seq}");
                     lloyd_core::assets::register_generated(&mesh_id, bytes);
                     lloyd_core::assets::bump_mesh_generation();
                     let has_skin = m.skin.as_ref().is_some_and(|s| !s.bones.is_empty());
@@ -2209,7 +2209,7 @@ impl Editor {
                                         .collect(),
                                     uvs: g.uvs.clone(),
                                 };
-                                let mesh_id = format!("rbxtemp://rustudio/import/fbx/{seq}/{i}");
+                                let mesh_id = format!("rbxtemp://lloyd/import/fbx/{seq}/{i}");
                                 let mesh_bytes = if let Some(skin) = &n.skin {
                                     let scaled_skin = lloyd_core::fbx::FbxSkin {
                                         bones: skin
@@ -2502,7 +2502,7 @@ impl Editor {
                         let centre = (hi + lo) * 0.5;
                         let pos = centre * import_scale + offset;
                         let centered: Vec<Vec3> = m.positions.iter().map(|pt| (*pt - centre) * import_scale).collect();
-                        let mesh_id = format!("rbxtemp://rustudio/import/{mesh_prefix}/{seq}/{i}");
+                        let mesh_id = format!("rbxtemp://lloyd/import/{mesh_prefix}/{seq}/{i}");
                         let mesh_bytes = if let Some(skin) = &m.skin {
                             let scaled_skin = crate::export_3d::ImportedSkin {
                                 bones: skin
@@ -2788,7 +2788,7 @@ impl Editor {
         let _ = std::fs::create_dir_all(&dir);
         #[cfg(not(target_os = "android"))]
         {
-            if std::env::var_os("RUSTUDIO_NO_OPEN").is_some() {
+            if std::env::var_os("LLOYD_NO_OPEN").is_some() {
                 self.configs_window_open = true;
                 return;
             }
@@ -3072,7 +3072,7 @@ impl Editor {
                                     ui.horizontal_wrapped(|ui| {
                                         ui.colored_label(
                                             pal.warning,
-                                            "Restart rustudio for all beta feature changes to take effect.",
+                                            "Restart lloyd for all beta feature changes to take effect.",
                                         );
                                         if ui
                                             .add(egui::Button::new("Restart Now").min_size(egui::vec2(88.0, 26.0)))
@@ -3125,7 +3125,7 @@ impl Editor {
         if self.game.doc.selection == self.last_selection {
             return;
         }
-        if std::env::var_os("RUSTUDIO_PICK_TRACE").is_some() {
+        if std::env::var_os("LLOYD_PICK_TRACE").is_some() {
             eprintln!("[pick selection] {:?}", self.game.doc.selection.iter().map(|r| self.game.doc.dom.get_by_ref(*r).map(|i| (&i.name, &i.class))).collect::<Vec<_>>());
         }
         let last_added = self.game.doc.selection.iter().rev().find(|r| !self.last_selection.contains(r));
@@ -3819,7 +3819,7 @@ impl Editor {
         }
     }
 
-    /// Starts a new rustudio on what's open now (the live Team Create
+    /// Starts a new lloyd on what's open now (the live Team Create
     /// session, the file or project folder, or a Roblox place's local copy)
     /// and exits this one.
     fn restart(&mut self) {
@@ -4585,7 +4585,7 @@ impl TabViewer for Viewer<'_> {
     }
 
     // The button: its own OS window and back (dragging a tab out floats it
-    // inside rustudio instead).
+    // inside lloyd instead).
     fn pop_out_docks_back(&self, _tab: &Tab) -> bool {
         self.window.is_some()
     }
@@ -4714,7 +4714,7 @@ impl TabViewer for Viewer<'_> {
     }
 }
 
-impl RustudioApp {
+impl Lloyd StudioApp {
     fn reset_document_tabs(&mut self) {
         if std::mem::take(&mut self.ed.document_tabs_reset) {
             crate::panels::close_document_tabs(&mut self.dock, &mut self.panels);
@@ -4891,7 +4891,7 @@ impl RustudioApp {
     }
 }
 
-impl eframe::App for RustudioApp {
+impl eframe::App for Lloyd StudioApp {
     fn on_exit(&mut self) {
         crate::crash::begin_shutdown();
         lloyd_core::crash::begin_shutdown();
@@ -4982,7 +4982,7 @@ impl eframe::App for RustudioApp {
         // pointer is dropped before the script's own input goes in.
         if cfg!(windows)
             && (self.ed.harness.selftest.is_some() || self.ed.harness.run.screenshot.is_some() || self.ed.harness.ui_shots.is_some())
-            && std::env::var_os("RUSTUDIO_VISIBLE_TESTS").is_none()
+            && std::env::var_os("LLOYD_VISIBLE_TESTS").is_none()
         {
             raw.events.retain(|e| {
                 !matches!(
@@ -5043,7 +5043,7 @@ impl eframe::App for RustudioApp {
         // `RustStdoutStderr` has the renderer's and the first frame's share
         // of its start, render.rs `ensure_pipelines` the viewport's)
         let first = self.last_ui_frame.is_none()
-            && (cfg!(target_os = "android") || std::env::var_os("RUSTUDIO_STARTUP_TRACE").is_some());
+            && (cfg!(target_os = "android") || std::env::var_os("LLOYD_STARTUP_TRACE").is_some());
         let t0 = Instant::now();
         self.last_ui_frame = Some(t0);
         if self.egui_ctx.is_none() {
@@ -5068,7 +5068,7 @@ const HIDDEN_PLAY_INTERVAL: std::time::Duration = std::time::Duration::from_micr
 /// Team Create alone: often enough that edits keep arriving in order.
 const HIDDEN_LIVE_INTERVAL: std::time::Duration = std::time::Duration::from_millis(50);
 
-impl RustudioApp {
+impl Lloyd StudioApp {
     /// Work due between frames: plugin ticks, and while the compositor sends
     /// no redraws (`hidden`: another workspace, minimized) the playtest and
     /// Team Create, which Studio keeps running behind other windows.
@@ -5755,7 +5755,7 @@ impl RustudioApp {
                 crate::studio_settings::ThemeUiAction::ExportXmlThemeDocs => {
                     let req = Request::new()
                         .set_title("Export XML Theme Documentation")
-                        .set_file_name("rustudio-theme-guide.xml")
+                        .set_file_name("lloyd-theme-guide.xml")
                         .add_filter("XML File", &["xml"]);
                     self.ed.dialogs.start(Purpose::ExportXmlThemeDocs, req, Kind::SaveFile);
                 }
@@ -6456,7 +6456,7 @@ impl RustudioApp {
                         if let Some(w) = self.dock.get_window_state_mut(surface) {
                             w.set_position(at).set_size(size);
                         }
-                    } else if tab == Tab::Profiler && std::env::var_os("RUSTUDIO_PROFILER_DOCKED").is_some() {
+                    } else if tab == Tab::Profiler && std::env::var_os("LLOYD_PROFILER_DOCKED").is_some() {
                         // (checks: docked under the 3D view so a window shot shows both)
                         crate::panels::place(&mut self.dock, tab, &self.panels.homes);
                     } else if tab == Tab::Profiler {
@@ -6621,7 +6621,7 @@ impl RustudioApp {
 static STUDIO_CONTENT_OFFLINE_DISMISSED: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 
-impl RustudioApp {
+impl Lloyd StudioApp {
     fn discord_prompt_visible(&self) -> bool {
         #[cfg(target_os = "android")]
         let ready = !self.bootstrapper.is_active()
@@ -6683,7 +6683,7 @@ impl RustudioApp {
                 tc.set((s, r));
             });
         }
-        // RUSTUDIO_GPU_TIMING: resolve this frame's GPU timestamps, collect finished ones.
+        // LLOYD_GPU_TIMING: resolve this frame's GPU timestamps, collect finished ones.
         if let Some(rs) = ed.game.render_state.as_ref() {
             lloyd_render::gpu_timing::end_frame(&rs.device, &rs.queue);
         }

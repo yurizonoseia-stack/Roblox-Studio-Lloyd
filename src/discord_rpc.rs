@@ -1,5 +1,5 @@
 //! Discord Social SDK Rich Presence + Android OAuth2 PKCE integration
-//! (`RustudioAndroid - <Place Name>`).
+//! (`Lloyd StudioAndroid - <Place Name>`).
 //!
 //! On Android, dynamically loads `libdiscord_partner_sdk.so` (bundled from the
 //! Discord Social SDK AAR) via `dlopen`/`dlsym` using the exact C ABI from
@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-/// Public Discord Application ID for Rustudio Android.
+/// Public Discord Application ID for Lloyd Studio Android.
 pub const DISCORD_APP_ID: u64 = 1576945794349662238;
 
 const CALLBACK_POLL_ACTIVE: Duration = Duration::from_millis(75);
@@ -607,7 +607,7 @@ mod ffi {
         pub result_fns: ResultFns,
     }
 
-    // SAFETY: Discord Social SDK client is driven strictly from the UI thread in RustudioApp.
+    // SAFETY: Discord Social SDK client is driven strictly from the UI thread in Lloyd StudioApp.
     unsafe impl Send for Lib {}
 
     unsafe fn sym<T>(handle: *mut c_void, name: &[u8]) -> Option<T> {

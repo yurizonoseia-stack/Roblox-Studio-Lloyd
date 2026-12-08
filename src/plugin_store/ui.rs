@@ -174,7 +174,7 @@ fn header(ui: &mut egui::Ui, m: &mut PluginManager, client: Option<SharedClient>
             _ => {}
         }
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            // "+": find plugins (Studio opens the Toolbox's Plugins; rustudio
+            // "+": find plugins (Studio opens the Toolbox's Plugins; lloyd
             // searches the Creator Store here).
             let plus = ui.add(egui::Button::new(RichText::new("+").strong().color(pal.text_on_accent).size(16.0)).fill(pal.accent).min_size(Vec2::new(28.0, 28.0)));
             if plus.on_hover_text("Find Plugins").clicked() {
@@ -590,7 +590,7 @@ fn import_window(ctx: &egui::Context, m: &mut PluginManager) {
     let pal = theme::current();
     let mut open = true;
     egui::Window::new("Import Plugins from Studio").order(egui::Order::Foreground).open(&mut open).collapsible(false).default_width(460.0).show(ctx, |ui| {
-        ui.label("Copies the local and installed plugins (and their settings) of a Roblox Studio install into rustudio. Studio's files are only read.");
+        ui.label("Copies the local and installed plugins (and their settings) of a Roblox Studio install into lloyd. Studio's files are only read.");
         ui.separator();
         let found = super::import::detect();
         if found.is_empty() {
@@ -719,7 +719,7 @@ pub fn open_plugins_folder(m: &mut PluginManager) {
             #[cfg(not(target_os = "android"))]
             {
                 let opener = if cfg!(windows) { "explorer" } else if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
-                if std::env::var_os("RUSTUDIO_NO_OPEN").is_none() {
+                if std::env::var_os("LLOYD_NO_OPEN").is_none() {
                     let _ = std::process::Command::new(opener).arg(&d).spawn();
                 }
             }

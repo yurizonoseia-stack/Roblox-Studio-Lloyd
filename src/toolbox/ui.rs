@@ -1,5 +1,5 @@
 //! Drawing the Toolbox panel in Studio's layout (checks/toolbox/ref/NOTES.md,
-//! "Panel layout"), in rustudio's dark Studio theme (theme.rs).
+//! "Panel layout"), in lloyd's dark Studio theme (theme.rs).
 
 use std::collections::{HashMap, HashSet};
 
@@ -1594,7 +1594,7 @@ impl Editor {
         };
         self.toolbox.ensure(&req);
         let mut l = self.toolbox.list(&req).cloned().unwrap_or_default();
-        // Recent: inserts made in rustudio first, then Roblox's list.
+        // Recent: inserts made in lloyd first, then Roblox's list.
         if tab == Tab::Recent {
             let kind = req.kind;
             let local: Vec<u64> = self.toolbox.st.recent_local.iter().filter(|(_, t)| Kind::from_asset_type(*t).map(|k| k == kind || (kind == Kind::Model && k == Kind::Package)).unwrap_or(false)).map(|r| r.0).collect();
@@ -1874,7 +1874,7 @@ impl Editor {
             ),
             Ask::Paid { asset } => (
                 "Buy Item",
-                format!("\"{}\" costs {}. rustudio doesn't buy anything: open its Creator Store page to buy it there.", asset.name, asset.price.label(false)),
+                format!("\"{}\" costs {}. lloyd doesn't buy anything: open its Creator Store page to buy it there.", asset.name, asset.price.label(false)),
                 vec![("Open Store Page", true, false), ("Cancel", false, false)],
             ),
         };

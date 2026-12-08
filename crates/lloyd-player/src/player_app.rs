@@ -82,17 +82,17 @@ impl PlayerApp {
             game.cam.focus = game.cam.pos + game.cam.forward() * 50.0;
         }
         game.fixed_dt = lloyd_core::sim_clock::dt().or_else(|| {
-            std::env::var("RUSTUDIO_FIXED_DT").ok()?.parse::<f32>().ok()
+            std::env::var("LLOYD_FIXED_DT").ok()?.parse::<f32>().ok()
                 .filter(|hz| *hz > 0.0).map(|hz| 1.0 / hz)
         });
-        if (run.bench.is_none() || std::env::var_os("RUSTUDIO_SESSION").is_some())
-            && std::env::var_os("RUSTUDIO_NO_SESSION").is_none()
+        if (run.bench.is_none() || std::env::var_os("LLOYD_SESSION").is_some())
+            && std::env::var_os("LLOYD_NO_SESSION").is_none()
         {
             game.account.restore();
         }
         game.keep_game_settings = run.bench.is_none() && run.screenshot.is_none()
             && run.input.actions.is_empty() && run.shots.is_empty()
-            && std::env::var_os("RUSTUDIO_NO_LAYOUT").is_none();
+            && std::env::var_os("LLOYD_NO_LAYOUT").is_none();
         Self { game, host: PlayerHost::default(), run, last_frame: Instant::now(), last_work_ms: 0.0, profiler: None }
     }
 
@@ -133,7 +133,7 @@ impl PlayerApp {
             game.player_viewport(ui, self.run.started);
         });
         // Ctrl+F6 (Studio's MicroProfiler key in a game): the profiler overlay;
-        // RUSTUDIO_PROFILER_OVERLAY=1 opens it from the start (checks).
+        // LLOYD_PROFILER_OVERLAY=1 opens it from the start (checks).
         if let Some(on) = lloyd_engine::gui::share().microprofiler_req.take() {
             self.profiler = if on {
                 Some(self.profiler.take().unwrap_or_else(lloyd_profiler_ui::ProfilerWindow::new))
@@ -142,7 +142,7 @@ impl PlayerApp {
             };
         }
         let toggle = ctx.input_mut(|i| i.consume_key(egui::Modifiers::CTRL, egui::Key::F6))
-            || (self.profiler.is_none() && game.frame_no == 2 && std::env::var_os("RUSTUDIO_PROFILER_OVERLAY").is_some());
+            || (self.profiler.is_none() && game.frame_no == 2 && std::env::var_os("LLOYD_PROFILER_OVERLAY").is_some());
         if toggle {
             self.profiler = match self.profiler.take() {
                 Some(_) => None,
@@ -409,13 +409,13 @@ pub fn run() -> eframe::Result<()> {
             _ => open = Some(PathBuf::from(a)),
         }
     }
-    if headless && !argv.iter().any(|a| a == "--audio") && std::env::var_os("RUSTUDIO_NO_AUDIO").is_none() {
-        std::env::set_var("RUSTUDIO_NO_AUDIO", "1");
+    if headless && !argv.iter().any(|a| a == "--audio") && std::env::var_os("LLOYD_NO_AUDIO").is_none() {
+        std::env::set_var("LLOYD_NO_AUDIO", "1");
     }
     if headless && std::env::var_os("DISABLE_LSFGVK").is_none() {
         std::env::set_var("DISABLE_LSFGVK", "1");
     }
-    let place_context = std::env::var("RUSTUDIO_PLACE_CONTEXT").ok().and_then(|v| v.parse().ok())
+    let place_context = std::env::var("LLOYD_PLACE_CONTEXT").ok().and_then(|v| v.parse().ok())
         .or_else(|| {
             let origin = open.as_ref()?.parent()?.join("origin.json");
             let text = std::fs::read_to_string(origin).ok()?;
@@ -429,7 +429,7 @@ pub fn run() -> eframe::Result<()> {
     let _ = lloyd_engine::runtime::process_start();
     lloyd_engine::runtime::luau_flags();
     lloyd_render::matpack::init_from_env();
-    lloyd_core::rustudio_settings::init(std::env::var_os("RUSTUDIO_LAYOUT").is_some());
+    lloyd_core::rustudio_settings::init(std::env::var_os("LLOYD_LAYOUT").is_some());
     if profile_capture.is_none() {
         lloyd_core::profiler::load_saved_config();
     }
@@ -488,7 +488,7 @@ pub fn run() -> eframe::Result<()> {
         std::process::exit(code.max(EXIT_CODE.load(std::sync::atomic::Ordering::Relaxed)));
     }
     // Uncap FPS via AutoNoVsync by default while still honoring explicit
-    // Presentation settings and RUSTUDIO_PRESENT_MODE overrides.
+    // Presentation settings and LLOYD_PRESENT_MODE overrides.
     let mut wgpu_options = wgpu_options;
     if !bench_mode {
         wgpu_options.surface.present_mode = crate::offscreen::present_mode(true);

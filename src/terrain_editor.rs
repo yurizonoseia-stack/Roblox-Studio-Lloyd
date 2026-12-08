@@ -1171,7 +1171,7 @@ fn selection_rows(ui: &mut egui::Ui, te: &mut TerrainEditor, transform: bool) {
     tui::row(ui, "Snap to Voxels", tui::ROW_H, |ui| tui::checkbox(ui, &mut te.snap_selection, None));
     if changed {
         // Whole voxels (the box snaps outward to the grid either way:
-        // rustudio's regions are voxel boxes).
+        // lloyd's regions are voxel boxes).
         if te.snap_selection {
             size = size.map(snap4);
         }

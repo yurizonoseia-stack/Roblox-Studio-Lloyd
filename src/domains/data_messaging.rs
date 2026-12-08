@@ -147,7 +147,7 @@ pub fn install_backend(lua:&Lua,local:bool)->mlua::Result<()> {
         let state=lua.app_data_ref::<Transport>();let frames:Vec<_>=state.as_ref().map(|s|s.rx.try_iter().collect()).unwrap_or_default();
         serde_json::to_string(&frames).map_err(mlua::Error::external)
     })?;
-    lua.load(REMOTE_SOURCE).set_name("=rustudio.data.csm").call::<()>((remote,wire,submit,poll))
+    lua.load(REMOTE_SOURCE).set_name("=lloyd.data.csm").call::<()>((remote,wire,submit,poll))
 }
 const REMOTE_SOURCE:&str=r###"
 local remote,wire,submit,poll=...

@@ -1,4 +1,4 @@
-//! rustudio's plugin store: the local Plugins folder and the installed
+//! lloyd's plugin store: the local Plugins folder and the installed
 //! (Creator Store) plugins on disk, laid out like Studio's own folders so a
 //! Studio install can be copied in as is.
 //!
@@ -12,7 +12,7 @@
 //! * installed plugins: `%LOCALAPPDATA%\Roblox\<userId>\InstalledPlugins\<assetId>\<assetVersionId>\Plugin.rbxm`
 //!   (older versions stay beside the current one), id `cloud_<assetId>`;
 //!   the account's list, enabled flags and versions come from Roblox
-//!   (studio-user-data-api/plugin-metadata) and rustudio keeps its copy in
+//!   (studio-user-data-api/plugin-metadata) and lloyd keeps its copy in
 //!   `<userId>/InstalledPlugins/PluginMetadata.json`;
 //! * plugin settings (plugin:SetSetting): `InstalledPlugins\<assetId>\settings.json`
 //!   per installed plugin, `InstalledPlugins\0\settings.json` shared by the
@@ -22,7 +22,7 @@
 //!   "loadPlugin … / Running plugin …"); plugins load when a place opens
 //!   (F3), not at the Start Page.
 //!
-//! rustudio's root is `<data>/rustudio` (crates/lloyd-core/src/paths.rs): `Plugins/` (unless
+//! lloyd's root is `<data>/lloyd` (crates/lloyd-core/src/paths.rs): `Plugins/` (unless
 //! Studio Settings > Plugins Dir points elsewhere) and `<userId>/InstalledPlugins/`.
 
 pub mod cli;
@@ -114,7 +114,7 @@ pub struct InstalledMeta {
     pub updated: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub description: String,
-    /// Installed by rustudio itself (not on the account's Roblox list), so a
+    /// Installed by lloyd itself (not on the account's Roblox list), so a
     /// sync with Roblox keeps it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub local_only: bool,
@@ -140,8 +140,8 @@ pub struct Metadata {
     /// Local plugins by id (`user_…`); missing = enabled.
     #[serde(default)]
     pub local: BTreeMap<String, LocalMeta>,
-    /// Installed plugins uninstalled in rustudio: the account still lists
-    /// them (rustudio doesn't change the account's list), so a sync must
+    /// Installed plugins uninstalled in lloyd: the account still lists
+    /// them (lloyd doesn't change the account's list), so a sync must
     /// not bring them back. Installing again clears the entry.
     #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
     pub uninstalled: std::collections::BTreeSet<u64>,
@@ -156,17 +156,17 @@ pub struct Store {
     pub meta: Metadata,
 }
 
-/// rustudio's data root (`<data>/rustudio`), or `RUSTUDIO_PLUGIN_ROOT`.
+/// lloyd's data root (`<data>/lloyd`), or `LLOYD_PLUGIN_ROOT`.
 pub fn default_root() -> PathBuf {
-    std::env::var_os("RUSTUDIO_PLUGIN_ROOT")
+    std::env::var_os("LLOYD_PLUGIN_ROOT")
         .map(PathBuf::from)
         .unwrap_or_else(|| lloyd_core::paths::data().join("lloyd"))
 }
 
 /// The local Plugins folder: Studio Settings > Plugins Dir (default
-/// `<root>/Plugins`), or `<RUSTUDIO_PLUGIN_ROOT>/Plugins`.
+/// `<root>/Plugins`), or `<LLOYD_PLUGIN_ROOT>/Plugins`.
 pub fn default_plugins_dir() -> PathBuf {
-    if let Some(r) = std::env::var_os("RUSTUDIO_PLUGIN_ROOT") {
+    if let Some(r) = std::env::var_os("LLOYD_PLUGIN_ROOT") {
         return PathBuf::from(r).join("Plugins");
     }
     match crate::studio_settings::get("Studio", "PluginsDir") {
@@ -177,9 +177,9 @@ pub fn default_plugins_dir() -> PathBuf {
 
 /// The signed-in account for plugin folders without touching the network:
 /// the cached profile of the keyring's session, else 0 (signed out).
-/// `RUSTUDIO_PLUGIN_USER` overrides.
+/// `LLOYD_PLUGIN_USER` overrides.
 pub fn current_user_id() -> u64 {
-    if let Some(u) = std::env::var("RUSTUDIO_PLUGIN_USER").ok().and_then(|v| v.parse().ok()) {
+    if let Some(u) = std::env::var("LLOYD_PLUGIN_USER").ok().and_then(|v| v.parse().ok()) {
         return u;
     }
     lloyd_account::Client::cached_profile().map(|c| c.profile.id).unwrap_or(0)
@@ -621,8 +621,8 @@ impl Store {
 
     /// Merges the account's list from Roblox: new rows are added with the
     /// account's flags, rows gone from the account are dropped (unless
-    /// rustudio installed them), versions and names refresh; the enabled
-    /// flag set in rustudio wins for rows already here.
+    /// lloyd installed them), versions and names refresh; the enabled
+    /// flag set in lloyd wins for rows already here.
     pub fn merge_cloud(&mut self, rows: &[lloyd_account::plugins::CloudPlugin]) {
         let removed = self.meta.uninstalled.clone();
         let rows: Vec<&lloyd_account::plugins::CloudPlugin> = rows.iter().filter(|r| !removed.contains(&r.plugin_asset_id)).collect();
@@ -638,7 +638,7 @@ impl Store {
                     if m.asset_version_id == 0 {
                         m.asset_version_id = r.asset_version_id;
                     }
-                    // First time the account lists a row rustudio made (an
+                    // First time the account lists a row lloyd made (an
                     // import): the account's on/off and auto-update apply.
                     if m.local_only {
                         m.enabled = r.enabled;
@@ -658,7 +658,7 @@ impl Store {
                 }),
             }
         }
-        // The account's order (Manage Plugins lists them so); rustudio's own after.
+        // The account's order (Manage Plugins lists them so); lloyd's own after.
         let order: std::collections::HashMap<u64, usize> = rows.iter().enumerate().map(|(i, r)| (r.plugin_asset_id, i)).collect();
         self.meta.plugin_metadata.sort_by_key(|m| order.get(&m.plugin_asset_id).copied().unwrap_or(usize::MAX));
     }
@@ -802,7 +802,7 @@ pub(crate) mod tests {
     use super::*;
 
     pub fn tmp(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("rustudio-plugin-store-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("lloyd-plugin-store-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
@@ -899,9 +899,9 @@ pub(crate) mod tests {
         s.set_enabled("cloud_1", false).unwrap();
         s.merge_cloud(&[row(1, true)]);
         let ids: Vec<_> = s.list().iter().map(|p| p.id.clone()).collect();
-        assert_eq!(ids, ["cloud_1", "cloud_3"], "2 left the account; 3 was installed by rustudio");
-        assert!(!s.get("cloud_1").unwrap().enabled, "rustudio's choice wins");
-        // Uninstalled in rustudio: a sync doesn't bring it back; installing does.
+        assert_eq!(ids, ["cloud_1", "cloud_3"], "2 left the account; 3 was installed by lloyd");
+        assert!(!s.get("cloud_1").unwrap().enabled, "lloyd's choice wins");
+        // Uninstalled in lloyd: a sync doesn't bring it back; installing does.
         s.uninstall(1).unwrap();
         s.merge_cloud(&[row(1, true)]);
         assert!(s.get("cloud_1").is_none());

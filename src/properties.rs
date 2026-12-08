@@ -100,7 +100,7 @@ pub struct PropertiesState {
     /// A slider being dragged: the property and the values before.
     pub slider_drag: Option<SliderDrag>,
     /// The ranged row last clicked: its editor stays shown (Studio shows it
-    /// on the selected row; rustudio also on hover).
+    /// on the selected row; lloyd also on hover).
     pub active_row: Option<String>,
     active_for: Option<Ref>,
     /// Each drawn row's rect, by property name (the self-test reads them).

@@ -1,11 +1,11 @@
 //! Roblox Studio's built-in content, downloaded on demand.
 //!
-//! rustudio ships no Roblox files. When this machine has no Studio install
-//! (no `RUSTUDIO_STUDIO_DIR`, no `~/.local/share/rustudio/content` link),
-//! rustudio downloads the parts of Studio it reads from Roblox's own
+//! lloyd ships no Roblox files. When this machine has no Studio install
+//! (no `LLOYD_STUDIO_DIR`, no `~/.local/share/lloyd/content` link),
+//! lloyd downloads the parts of Studio it reads from Roblox's own
 //! deployment CDN (`setup.rbxcdn.com`), the same packages the Studio
 //! installer and Linux launchers such as Vinegar fetch, and unpacks them in
-//! Studio's folder layout under `~/.local/share/rustudio/studio`:
+//! Studio's folder layout under `~/.local/share/lloyd/studio`:
 //!
 //! - `content/{avatar,fonts,sky,sounds,textures,models,configs}`: default
 //!   characters, fonts, sky, sounds and `rbxasset://` textures,
@@ -15,9 +15,9 @@
 //! - `ReflectionMetadata.xml`, taken alone out of `RobloxStudio.zip` with
 //!   HTTP range requests (about 30 KB instead of the 120 MB package).
 //!
-//! About 70 MB to download, a few packages at a time. `rustudio
+//! About 70 MB to download, a few packages at a time. `lloyd
 //! --install-studio-content` does it in the terminal; a normal launch does
-//! it in the background the first time (`RUSTUDIO_NO_STUDIO_FETCH=1` turns
+//! it in the background the first time (`LLOYD_NO_STUDIO_FETCH=1` turns
 //! that off). The install counts as complete — Play uses it — once the
 //! packages and ReflectionMetadata.xml are there; the retired textures and
 //! the View Selector follow, and are made good at a later start if they
@@ -52,13 +52,13 @@ const SINGLE_FILES: &[(&str, &str)] = &[("RobloxStudio.zip", "ReflectionMetadata
 
 const VERSION_URL: &str = "https://clientsettingscdn.roblox.com/v2/client-version/WindowsStudio64";
 const CDN: &str = "https://setup.rbxcdn.com";
-const MARKER: &str = ".rustudio-studio-version";
+const MARKER: &str = ".lloyd-studio-version";
 // Bump when the installed content layout changes, even within one CDN version.
 const CONTENT_REVISION: &str = "legacy-textures-1";
 
 /// Where the downloaded content lives.
 pub fn install_dir() -> PathBuf {
-    if let Ok(p) = std::env::var("RUSTUDIO_STUDIO_DOWNLOAD_DIR") {
+    if let Ok(p) = std::env::var("LLOYD_STUDIO_DOWNLOAD_DIR") {
         if !p.is_empty() {
             return PathBuf::from(p);
         }
@@ -233,7 +233,7 @@ pub fn note(err: bool, text: String) {
 /// background and report to Output.
 pub fn spawn_background_install_if_missing() {
     fetch_classic_oof_once();
-    if std::env::var_os("RUSTUDIO_NO_STUDIO_FETCH").is_some() {
+    if std::env::var_os("LLOYD_NO_STUDIO_FETCH").is_some() {
         return;
     }
     if IN_FLIGHT.swap(true, Ordering::AcqRel) {
@@ -241,7 +241,7 @@ pub fn spawn_background_install_if_missing() {
     }
     let guard = InFlightGuard;
     if let Some(root) = crate::default_scripts::studio_dir() {
-        // Upgrade older rustudio downloads without replacing the rest of
+        // Upgrade older lloyd downloads without replacing the rest of
         // their content: packages listed since, the View Selector, the
         // LuaPackages assets and the Studio UI textures.
         let packages = if root == install_dir() { missing_packages(&root) } else { Vec::new() };
@@ -264,7 +264,7 @@ pub fn spawn_background_install_if_missing() {
                         if !packages.is_empty() {
                             let names: Vec<&str> = packages.iter().map(|(p, _)| *p).collect();
                             set_download_status(DownloadUiStatus::Downloading(format!("Downloading {}…", names.join(", "))));
-                            post(false, format!("Studio content: downloading {} (new in this version of rustudio)…", names.join(", ")));
+                            post(false, format!("Studio content: downloading {} (new in this version of lloyd)…", names.join(", ")));
                             match install_missing_packages(&a, &version, &root, &|msg| {
                                 set_download_status(DownloadUiStatus::Downloading(msg.to_string()));
                             }) {
@@ -358,7 +358,7 @@ pub fn spawn_background_install_if_missing() {
                     bump_install_generation();
                     set_download_status(DownloadUiStatus::Ready);
                     post(false, format!(
-                        "Studio content {v} installed in {}. Play now uses Roblox's default character and player scripts; restart rustudio to use Studio's fonts everywhere.",
+                        "Studio content {v} installed in {}. Play now uses Roblox's default character and player scripts; restart lloyd to use Studio's fonts everywhere.",
                         install_dir().display()
                     ));
                     break;
@@ -374,7 +374,7 @@ pub fn spawn_background_install_if_missing() {
                 Err(e) => {
                     set_download_status(DownloadUiStatus::OfflineError(e.clone()));
                     post(true, format!(
-                        "Couldn't download Studio's built-in content: {e}. It continues where it stopped at the next start; `rustudio --install-studio-content` retries now, or point RUSTUDIO_STUDIO_DIR at a Studio install."
+                        "Couldn't download Studio's built-in content: {e}. It continues where it stopped at the next start; `lloyd --install-studio-content` retries now, or point LLOYD_STUDIO_DIR at a Studio install."
                     ));
                 }
             }
@@ -406,7 +406,7 @@ fn agent() -> ureq::Agent {
             .timeout_recv_body(None)
             .timeout_global(None)
             .max_idle_connections_per_host(0)
-            .user_agent(concat!("rustudio/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("lloyd/", env!("CARGO_PKG_VERSION")))
             .build();
         lloyd_account::http::agent(config)
     });
@@ -423,7 +423,7 @@ fn meta_agent() -> ureq::Agent {
             .timeout_per_read(Some(Duration::from_secs(30)))
             .timeout_global(Some(Duration::from_secs(45)))
             .max_idle_connections_per_host(0)
-            .user_agent(concat!("rustudio/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("lloyd/", env!("CARGO_PKG_VERSION")))
             .build();
         lloyd_account::http::agent(config)
     });
@@ -916,7 +916,7 @@ fn content_length(agent: &ureq::Agent, url: &str) -> Result<u64, String> {
 /// classic death sound `uuhhh.mp3` ("Oof"); later Studios play a replacement.
 const CLASSIC_OOF_PKG: &str = "version-58ed123c874e44c1-content-sounds.zip";
 
-/// Where rustudio keeps the classic Oof it fetched from Roblox's CDN (its own
+/// Where lloyd keeps the classic Oof it fetched from Roblox's CDN (its own
 /// data folder: never inside a Studio install, never in the repo).
 pub fn classic_oof() -> PathBuf {
     crate::paths::data().join("lloyd/classic-sounds/uuhhh.mp3")
@@ -925,7 +925,7 @@ pub fn classic_oof() -> PathBuf {
 /// Fetch the classic Oof in the background, once, unless it is already here.
 pub fn fetch_classic_oof_once() {
     static STARTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-    // (RUSTUDIO_NO_STUDIO_FETCH or the rustudio option turns it off)
+    // (LLOYD_NO_STUDIO_FETCH or the lloyd option turns it off)
     if cfg!(test)
         || !crate::rustudio_settings::classic_death_sound_fetch()
         || classic_oof().is_file()
@@ -1730,7 +1730,7 @@ mod tests {
 
     #[test]
     fn range_resume_recovers_from_mid_stream_peer_disconnect() {
-        let payload = b"hello rustudio mobile range resume payload!".repeat(256);
+        let payload = b"hello lloyd mobile range resume payload!".repeat(256);
         let zip_bytes = build_stored_zip("plugin.lua", &payload);
         let total = zip_bytes.len();
         let cut1 = total / 3;

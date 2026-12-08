@@ -68,12 +68,12 @@ import android.widget.FrameLayout;
 
 /**
  * Custom NativeActivity subclass that exposes a real Android InputConnection
- * directly to Rustudio's syntax-highlighted egui Script Editor (and other text
+ * directly to Lloyd Studio's syntax-highlighted egui Script Editor (and other text
  * fields) with zero visible overlay views.
  *
  * This lets Gboard / Samsung Keyboard / SwiftKey deliver clipboard pastes,
  * swipe typing, smart backspace, and spacebar cursor sliding straight into
- * Rustudio's real editor buffer.
+ * Lloyd Studio's real editor buffer.
  */
 public class LloydStudioActivity extends NativeActivity {
     private static final int REQ_UNKNOWN_SOURCES = 4107;
@@ -1079,7 +1079,7 @@ public class LloydStudioActivity extends NativeActivity {
                     }
                     nativeOnSafDocumentOpened(joined.toString());
                 }
-            }, "rustudio-saf-copy").start();
+            }, "lloyd-saf-copy").start();
         }
     }
 
@@ -1364,7 +1364,7 @@ public class LloydStudioActivity extends NativeActivity {
                 public void run() {
                     installApk(path);
                 }
-            }, "rustudio-apk-install").start();
+            }, "lloyd-apk-install").start();
         }
     }
 
@@ -1712,11 +1712,11 @@ public class LloydStudioActivity extends NativeActivity {
                     | EditorInfo.IME_ACTION_NONE;
             outAttrs.initialSelStart = -1;
             outAttrs.initialSelEnd = -1;
-            return new RustudioInputConnection(this);
+            return new Lloyd StudioInputConnection(this);
         }
 
-        private final class RustudioInputConnection extends BaseInputConnection {
-            RustudioInputConnection(View targetView) {
+        private final class Lloyd StudioInputConnection extends BaseInputConnection {
+            Lloyd StudioInputConnection(View targetView) {
                 super(targetView, false);
             }
 

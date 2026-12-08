@@ -9,10 +9,10 @@
 //! place file, downloaded like any other place. Both lists are public; the
 //! place download needs the login session.
 //!
-//! rustudio does the same: the list and icons come from Roblox when it can
+//! lloyd does the same: the list and icons come from Roblox when it can
 //! reach it (else the list measured on 2026-11-11, below); a template's
 //! place is downloaded with the session and kept in
-//! `~/.cache/rustudio/templates`, else read from that cache or the place
+//! `~/.cache/lloyd/templates`, else read from that cache or the place
 //! cache, else, for Baseplate, Classic Baseplate and Flat Terrain, built
 //! from `builtin.rs`: Studio's DataModel after opening each template,
 //! property for property.
@@ -189,7 +189,7 @@ pub enum Source {
     BuiltIn,
 }
 
-/// `~/.cache/rustudio/templates/<placeId>/v<N>.rbxl` (RUSTUDIO_CACHE_DIR
+/// `~/.cache/lloyd/templates/<placeId>/v<N>.rbxl` (LLOYD_CACHE_DIR
 /// moves it with the place cache).
 pub fn cache_dir() -> PathBuf {
     let places = lloyd_account::cloud::PlaceCache::default().root;
@@ -209,7 +209,7 @@ fn newest(dir: &std::path::Path) -> Option<(u64, PathBuf)> {
         .max_by_key(|(v, _)| *v)
 }
 
-/// A cached copy of the template's place: rustudio's template cache, else
+/// A cached copy of the template's place: lloyd's template cache, else
 /// the place cache (a template opened by its place ID).
 pub fn cached(place_id: u64) -> Option<(u64, Vec<u8>)> {
     let dirs = [

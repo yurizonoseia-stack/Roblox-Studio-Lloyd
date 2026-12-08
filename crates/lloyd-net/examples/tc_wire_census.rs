@@ -1,5 +1,5 @@
 //! Offline: how the server itself encodes the values of some classes in a
-//! captured join stream (RUSTUDIO_TC_STREAM_OUT format). Prints, per class,
+//! captured join stream (LLOYD_TC_STREAM_OUT format). Prints, per class,
 //! one decoded NewInstance (property = value) and the decoder's error count.
 //! Reads a file; sends nothing.
 //!

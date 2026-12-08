@@ -28,7 +28,7 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
             result.map_err(|e|e.to_string())
         })
     })?)?;
-    let module:Table=lua.load(SOURCE).set_name("=rustudio.web_social.prompts").call(ctx)?;
+    let module:Table=lua.load(SOURCE).set_name("=lloyd.web_social.prompts").call(ctx)?;
     let methods:Table=module.get("methods")?;
     let target:Table=lua.globals().get("__rs_lua_methods")?;
     for entry in methods.pairs::<String,mlua::Function>() {

@@ -19,7 +19,7 @@ pub fn current_script(lua: &mlua::Lua) -> String {
                     .unwrap_or_default()
             })
         })
-        .find(|s| !s.is_empty() && !s.starts_with("rustudio.") && s != "[C]")
+        .find(|s| !s.is_empty() && !s.starts_with("lloyd.") && s != "[C]")
         .unwrap_or_else(|| "?".into())
 }
 
@@ -71,7 +71,7 @@ pub fn site(lua: &mlua::Lua, kind: &'static str, name: &str) {
         if near.is_none() {
             near = Some((src.clone(), line as usize));
         }
-        if !src.starts_with("rustudio.") {
+        if !src.starts_with("lloyd.") {
             game = Some((src, line as usize));
             break;
         }

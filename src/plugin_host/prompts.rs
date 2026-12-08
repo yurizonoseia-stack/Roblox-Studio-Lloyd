@@ -217,7 +217,7 @@ thread_local! {
     static PICKERS: RefCell<Vec<(u64, String, String)>> = const { RefCell::new(Vec::new()) };
     /// Open Asset Configuration windows (SaveSelectedToRoblox).
     static CONFIGS: RefCell<Vec<AssetConfig>> = const { RefCell::new(Vec::new()) };
-    /// Android: the file dialogs open, rustudio's own picker drawn by `ui`
+    /// Android: the file dialogs open, lloyd's own picker drawn by `ui`
     /// (rfd has no backend there, file_dialog.rs).
     #[cfg(target_os = "android")]
     static FILE_PICKS: RefCell<Vec<(u64, crate::android::storage::Picker, Option<ObjJob>)>> = const { RefCell::new(Vec::new()) };
@@ -343,7 +343,7 @@ fn upload_model(title: &str, description: &str, rbxm: &[u8], is_anim: bool) -> R
 
 /// Shows the dialogs plugins opened (call once a frame with the UI's
 /// context; `doc` answers ExportPlace / ExportSelection). File dialogs are
-/// native (rfd), awaited off the UI thread (on Android rustudio's own
+/// native (rfd), awaited off the UI thread (on Android lloyd's own
 /// picker, drawn here); the asset-id picker is a window like Studio's
 /// Asset Configuration.
 pub fn ui(ctx: &egui::Context, doc: &lloyd_core::doc::Document) {
@@ -478,7 +478,7 @@ fn spawn(ctx: &egui::Context, id: u64, d: crate::file_dialog::Request, pick: Pic
     });
 }
 
-/// Opens the dialog `d` describes: rustudio's own picker over the app's
+/// Opens the dialog `d` describes: lloyd's own picker over the app's
 /// files folder, drawn by `ui` each frame (one file at a time: a
 /// several-files prompt gets the one chosen).
 #[cfg(target_os = "ios")]
@@ -498,7 +498,7 @@ fn spawn(ctx: &egui::Context, id: u64, d: crate::file_dialog::Request, pick: Pic
 /// MeshPart / union as its bounding box).
 pub fn obj_text(doc: &lloyd_core::doc::Document, refs: &[rbx_dom_weak::types::Ref]) -> String {
     use rbx_dom_weak::types::Variant;
-    let mut out = String::from("# Exported by rustudio\n");
+    let mut out = String::from("# Exported by lloyd\n");
     let mut base = 1;
     let mut seen = std::collections::HashSet::new();
     for r in refs {

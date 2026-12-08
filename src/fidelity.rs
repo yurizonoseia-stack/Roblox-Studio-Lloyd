@@ -1,7 +1,7 @@
 //! The fidelity corpus (tools/fidelity): place files both real Studio and
-//! rustudio open, so the same moments can be captured in each and compared.
+//! lloyd open, so the same moments can be captured in each and compared.
 //!
-//! - `demo.rbxlx`: rustudio's sample scene (`--demo`) on the default place.
+//! - `demo.rbxlx`: lloyd's sample scene (`--demo`) on the default place.
 //! - `control.rbxlx`: deterministic geometry, lighting and materials — a
 //!   baseplate and spawn, primary-coloured blocks, every basic shape, a row
 //!   of material cubes, a neon bar, glass, fixed Lighting (ClockTime 14,

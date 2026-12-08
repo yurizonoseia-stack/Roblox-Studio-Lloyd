@@ -2,14 +2,14 @@
 //! Studio does it (checked in an offline Studio: the client's PlayerScripts and the
 //! character after Play start, source lengths matched file by file).
 //!
-//! Nothing is copied into rustudio: the scripts are read at Play start from
-//! the Studio install (read only), found as `RUSTUDIO_STUDIO_DIR`, else an
+//! Nothing is copied into lloyd: the scripts are read at Play start from
+//! the Studio install (read only), found as `LLOYD_STUDIO_DIR`, else an
 //! up-to-date Studio on this machine (Vinegar's newest version folder: it
 //! updates itself, so its scripts are the ones Studio runs today), else the
-//! folder the default content link (`~/.local/share/rustudio/content`) points
-//! into, else the copy rustudio downloaded from Roblox's CDN
-//! (`~/.local/share/rustudio/studio`, see studio_content.rs), else
-//! `~/.local/share/rustudio/studio`.
+//! folder the default content link (`~/.local/share/lloyd/content`) points
+//! into, else the copy lloyd downloaded from Roblox's CDN
+//! (`~/.local/share/lloyd/studio`, see studio_content.rs), else
+//! `~/.local/share/lloyd/studio`.
 //!
 //! Which player scripts a place gets is `Workspace.PlayerScriptsUseInput-
 //! ActionSystem` (Enum.RolloutState Default / Disabled / Enabled), read as
@@ -65,7 +65,7 @@ use crate::rig_type::RigType;
 /// The Studio install the default scripts are read from.
 pub fn studio_dir() -> Option<PathBuf> {
     let has = |p: &Path| p.join("ExtraContent/scripts/PlayerScripts").is_dir();
-    if let Ok(p) = std::env::var("RUSTUDIO_STUDIO_DIR") {
+    if let Ok(p) = std::env::var("LLOYD_STUDIO_DIR") {
         let p = PathBuf::from(p);
         return has(&p).then_some(p);
     }
@@ -94,7 +94,7 @@ pub fn studio_dir() -> Option<PathBuf> {
     if let Some(d) = crate::paths::installed_studio() {
         return Some(d);
     }
-    // Studio's content downloaded by rustudio itself (studio_content.rs).
+    // Studio's content downloaded by lloyd itself (studio_content.rs).
     if let Some(d) = crate::studio_content::installed() {
         if has(&d) {
             return Some(d);
@@ -394,7 +394,7 @@ pub fn insert_player_scripts(doc: &mut Document) -> Result<Vec<&'static str>, St
     insert_player_scripts_from(doc, &root_dir)
 }
 
-/// Roblox's PlayerScriptsLoader in rustudio's words: the client puts this
+/// Roblox's PlayerScriptsLoader in lloyd's words: the client puts this
 /// LocalScript next to PlayerModule, and all it does is require the module
 /// once, which starts its CameraModule and ControlModule. Used when Studio's
 /// content (the real loader) isn't at hand but a PlayerModule is: a place
@@ -402,7 +402,7 @@ pub fn insert_player_scripts(doc: &mut Document) -> Result<Vec<&'static str>, St
 /// all without the content, nothing required the fork, and its camera and
 /// controls never ran while the engine's keyboard stand-in moved the character.
 pub const PLAYER_SCRIPTS_LOADER: &str = "\
--- rustudio: stands in for Roblox's PlayerScriptsLoader, which the client\n\
+-- lloyd: stands in for Roblox's PlayerScriptsLoader, which the client\n\
 -- adds beside PlayerModule. Requiring the module once starts its camera\n\
 -- and control modules.\n\
 local playerModule = script.Parent:WaitForChild(\"PlayerModule\")\n\
@@ -494,7 +494,7 @@ fn insert_player_scripts_from(doc: &mut Document, root_dir: &Path) -> Result<Vec
     );
     add(doc, "PlayerModule", player_module(root_dir));
     // Studio's loader file missing (a partial content folder) with a
-    // module to load: rustudio's own loader.
+    // module to load: lloyd's own loader.
     if child_named(doc, sps, "PlayerModule").is_some() {
         add(doc, "PlayerScriptsLoader", Some(script("LocalScript", "PlayerScriptsLoader", PLAYER_SCRIPTS_LOADER.to_string())));
     }
@@ -621,7 +621,7 @@ mod tests {
     }
 
     /// No Studio content: a place's own PlayerModule in StarterPlayerScripts
-    /// (LBG's fork) still gets a PlayerScriptsLoader, rustudio's, so the
+    /// (LBG's fork) still gets a PlayerScriptsLoader, lloyd's, so the
     /// fork runs; a place without a module, or with its own loader, gets
     /// nothing; a second call adds nothing.
     #[test]
@@ -729,7 +729,7 @@ mod tests {
     fn own_character_sounds_keep_roblox_s_out() {
         let unique = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let root = std::env::temp_dir().join(format!("rustudio-own-sounds-{}-{unique}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("lloyd-own-sounds-{}-{unique}", std::process::id()));
         install_with_both_layouts(&root);
         // A place whose `holder` (one of StarterPlayer's children) holds an
         // instance named `name`.
@@ -787,7 +787,7 @@ mod tests {
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let root = std::env::temp_dir().join(format!("rustudio-custom-player-{unique}"));
+        let root = std::env::temp_dir().join(format!("lloyd-custom-player-{unique}"));
         let base = root.join(PLAYER_SCRIPTS);
         let module = base.join("StarterPlayer/PlayerModule");
         std::fs::create_dir_all(&module).unwrap();

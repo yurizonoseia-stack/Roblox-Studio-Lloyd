@@ -13,7 +13,7 @@ pub fn install(lua:&Lua)->mlua::Result<()> {
         let r=opt_inst(&service).ok_or_else(||rt_err("Service expected"))?;
         world(lua)?.fire(r,"UserSubscriptionStatusChanged",vec![Value::String(lua.create_string(&id)?)]);Ok(())
     })?)?;
-    let module:Table=lua.load(SOURCE).set_name("=rustudio.web_social.cancel_subscription").call(ctx)?;
+    let module:Table=lua.load(SOURCE).set_name("=lloyd.web_social.cancel_subscription").call(ctx)?;
     lua.globals().set("__ws_subscription_override",module.get::<mlua::Function>("cached")?)?;
     lua.globals().get::<Table>("__rs_lua_methods")?.set("PromptCancelSubscription",module.get::<Table>("methods")?.get::<mlua::Function>("PromptCancelSubscription")?)?;
     lua.set_named_registry_value("web_social.cancel_subscription",module)

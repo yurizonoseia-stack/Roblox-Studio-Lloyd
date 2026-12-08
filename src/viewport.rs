@@ -1818,13 +1818,13 @@ impl Editor {
             }
         }
         let mut lines: Vec<LineVertex> = Vec::new();
-        // (RUSTUDIO_NO_GRID hides it for lighting comparisons with Studio;
+        // (LLOYD_NO_GRID hides it for lighting comparisons with Studio;
         // Studio's Play view has none, tools/fidelity demo shots.)
         static NO_GRID: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
         if self.show_grid
             && !self.game.is_playing()
             && self.game.doc.kind == lloyd_core::doc::DocKind::Place
-            && !*NO_GRID.get_or_init(|| std::env::var_os("RUSTUDIO_NO_GRID").is_some())
+            && !*NO_GRID.get_or_init(|| std::env::var_os("LLOYD_NO_GRID").is_some())
             && !self.clean_view
         {
             scene::grid_lines(&mut lines, self.ui.grid_size);
@@ -1885,7 +1885,7 @@ impl Editor {
                     if !extra.contains_key(&vf) {
                         lloyd_engine::gui::vf_snap_complete(snap_id, String::new());
                     } else if let Some(png) = r.readback_vf_png(rs, vf) {
-                        let uri = format!("rbxtemp://rustudio/vf_snap_{snap_id}.png");
+                        let uri = format!("rbxtemp://lloyd/vf_snap_{snap_id}.png");
                         lloyd_core::assets::register_generated(&uri, png);
                         lloyd_engine::gui::vf_snap_complete(snap_id, uri);
                     }
@@ -3399,11 +3399,11 @@ const OUTLINE_PARALLEL_TRIANGLES: usize = 20_000;
 /// At most this many (a low-end laptop has four cores; the main thread is one).
 const OUTLINE_THREADS: usize = 4;
 
-/// OUTLINE_THREADS, or RUSTUDIO_OUTLINE_THREADS (1..=16, for measuring).
+/// OUTLINE_THREADS, or LLOYD_OUTLINE_THREADS (1..=16, for measuring).
 fn outline_threads() -> usize {
     static N: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
     *N.get_or_init(|| {
-        std::env::var("RUSTUDIO_OUTLINE_THREADS").ok().and_then(|v| v.parse().ok()).map_or(OUTLINE_THREADS, |n: usize| n.clamp(1, 16))
+        std::env::var("LLOYD_OUTLINE_THREADS").ok().and_then(|v| v.parse().ok()).map_or(OUTLINE_THREADS, |n: usize| n.clamp(1, 16))
     })
 }
 

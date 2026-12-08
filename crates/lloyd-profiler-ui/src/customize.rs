@@ -1,6 +1,6 @@
 //! The Customize popup: categories and their colours, lanes (drag to
 //! reorder), tabs, display settings and presets. Everything persists with
-//! the rustudio settings.
+//! the lloyd settings.
 
 use egui::{Align, Align2, Color32, Layout, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, Vec2};
 use lloyd_core::profiler::{analysis, Capture, Cat};

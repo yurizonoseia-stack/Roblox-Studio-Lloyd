@@ -1,4 +1,4 @@
-//! The part of rustudio every other crate sits on: the document model, math
+//! The part of lloyd every other crate sits on: the document model, math
 //! and mechanics, the shared data types, the asset cache, terrain data,
 //! logging and benchmarking. The core tests build with
 //! `cargo test -p lloyd-core`.

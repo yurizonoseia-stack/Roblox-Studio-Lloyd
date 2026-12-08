@@ -1,5 +1,5 @@
-//! Compares a place rustudio builds with a DataModel Studio saved, property
-//! by property (the template checks; RUSTUDIO_TEMPLATE_DUMP runs it on a
+//! Compares a place lloyd builds with a DataModel Studio saved, property
+//! by property (the template checks; LLOYD_TEMPLATE_DUMP runs it on a
 //! Studio dump: see `studio_template_diff`).
 
 use std::collections::HashMap;
@@ -320,7 +320,7 @@ fn lit(v: &Variant, path_of: &dyn Fn(Ref) -> Option<String>) -> Option<String> {
     })
 }
 
-/// The properties of a Studio instance that rustudio's class defaults
+/// The properties of a Studio instance that lloyd's class defaults
 /// don't already give, as (name, literal), sorted by name.
 fn table_props(studio: &Document, r: Ref, scratch: &mut Document, path_of: &dyn Fn(Ref) -> Option<String>) -> Vec<(String, String)> {
     let i = studio.dom.get_by_ref(r).unwrap();
@@ -392,10 +392,10 @@ fn props_src(props: &[(String, String)]) -> String {
 pub fn generate(base: &Document, others: &[(&str, &Document)]) -> String {
     let bt = table(base);
     let mut s = String::new();
-    s.push_str("//! Studio's generic templates as rustudio builds them offline: generated\n");
+    s.push_str("//! Studio's generic templates as lloyd builds them offline: generated\n");
     s.push_str("//! by `start_page::tests::generate_builtin_templates` from the DataModels\n");
     s.push_str("//! Studio holds after opening each template place (File >\n");
-    s.push_str("//! Save to File As). Only the values rustudio's class defaults don't give\n");
+    s.push_str("//! Save to File As). Only the values lloyd's class defaults don't give\n");
     s.push_str("//! are listed. Regenerate rather than edit.\n\n");
     s.push_str("use super::templates::{Inst, Patch, V::*};\n\n");
     s.push_str("pub(super) static BASEPLATE: &[Inst] = &[\n");

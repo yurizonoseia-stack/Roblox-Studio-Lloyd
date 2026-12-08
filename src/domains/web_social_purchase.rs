@@ -165,7 +165,7 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
         .set("__ws_send", ctx.get::<mlua::Function>("send")?)?;
     let module: Table = lua
         .load(SOURCE)
-        .set_name("=rustudio.web_social.purchase")
+        .set_name("=lloyd.web_social.purchase")
         .call(ctx)?;
     let methods: Table = module.get("methods")?;
     let target: Table = lua.globals().get("__rs_lua_methods")?;
@@ -326,7 +326,7 @@ local function render(request)
     close.Activated:Connect(function()module.close(request.token)end)
     cancel.Activated:Connect(function()module.close(request.token)end)
     buy.Activated:Connect(function()module.confirm(request.token)end)
-    -- rustudio's renderer currently draws PlayerGui. The modal is engine-owned
+    -- lloyd's renderer currently draws PlayerGui. The modal is engine-owned
     -- and ResetOnSpawn=false, matching the CoreGui prompt lifetime.
     gui.Parent=request.player:FindFirstChild('PlayerGui') or game:GetService('CoreGui')
     request.gui=gui;request.label=label;request.buy=buy;request.cancel=cancel

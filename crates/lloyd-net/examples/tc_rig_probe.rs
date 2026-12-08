@@ -1,7 +1,7 @@
 //! Opt-in live probe: which part of an R6 rig a Team Create server refuses
 //! (0x104). Each case runs on a fresh connection: join, make sure
 //! `ServerStorage.rustudio_tc_probe` exists, send the case's creates into it
-//! (as rustudio's planner sent the rig, 2026-11-21), watch 6 s. Then a last
+//! (as lloyd's planner sent the rig, 2026-11-21), watch 6 s. Then a last
 //! join deletes the probe folder and another checks it is gone. Nothing else
 //! in the place is touched. Run it only against a place whose owner agreed.
 //!
@@ -12,7 +12,7 @@ use lloyd_net::replicator::PropValue as P;
 use std::time::{Duration, Instant};
 
 fn folder_name() -> String {
-    std::env::var("RUSTUDIO_PROBE_FOLDER").unwrap_or_else(|_| "rustudio_tc_probe".into())
+    std::env::var("LLOYD_PROBE_FOLDER").unwrap_or_else(|_| "rustudio_tc_probe".into())
 }
 const FOLDER: &str = "rustudio_tc_probe";
 
@@ -341,7 +341,7 @@ fn main() {
             Err(e) => println!("CASE {name}: SESSION ENDED: {e}"),
         }
     }
-    if std::env::var("RUSTUDIO_PROBE_NO_CLEAN").is_ok() { return; }
+    if std::env::var("LLOYD_PROBE_NO_CLEAN").is_ok() { return; }
     // Clean up: delete every ServerStorage.rustudio_tc_probe*, then check.
     for pass in ["delete", "check"] {
         match join(universe, place) {

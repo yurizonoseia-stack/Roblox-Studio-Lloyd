@@ -11,7 +11,7 @@
 //!   its non-default properties, with the scripts inside as files;
 //! - everything else stays in `<name>.rbxl` beside the project file (the
 //!   exported children are taken out of it, so nothing is doubled);
-//! - `rustudio.toml` with the chosen settings.
+//! - `lloyd.toml` with the chosen settings.
 //!
 //! Opening the folder gives back the same tree (checked by the test below).
 
@@ -101,7 +101,7 @@ fn file_safe(name: &str) -> String {
 }
 
 /// The default of a property, as `Document::prop` reads a missing one:
-/// rustudio's Studio overrides, else the reflection database's
+/// lloyd's Studio overrides, else the reflection database's
 /// (superclasses followed).
 fn default_of(class: &str, prop: &str) -> Option<std::borrow::Cow<'static, Variant>> {
     if let Some(v) = lloyd_core::doc::studio_default(class, prop) {
@@ -487,7 +487,7 @@ mod tests {
         let btn = doc.dom.insert(gui, InstanceBuilder::new("TextButton").with_name("Play").with_property("Text", src("Play!")));
         doc.dom.insert(btn, InstanceBuilder::new("LocalScript").with_name("Click").with_property("Source", src("-- click\n")));
 
-        let dir = std::env::temp_dir().join(format!("rustudio-export-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lloyd-export-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let rep = export(&doc, &dir, &ExportOptions { name: "t".into(), ..Default::default() }).unwrap();
         assert_eq!(rep.scripts, 6, "{rep:?}");
@@ -591,13 +591,13 @@ mod real {
         out
     }
 
-    /// `RUSTUDIO_EXPORT_PLACE=x.rbxl cargo test --release export_real_place -- --ignored`
+    /// `LLOYD_EXPORT_PLACE=x.rbxl cargo test --release export_real_place -- --ignored`
     #[test]
     #[ignore]
     fn export_real_place() {
-        let place = std::env::var("RUSTUDIO_EXPORT_PLACE").expect("RUSTUDIO_EXPORT_PLACE");
+        let place = std::env::var("LLOYD_EXPORT_PLACE").expect("LLOYD_EXPORT_PLACE");
         let doc = Document::open(Path::new(&place)).unwrap();
-        let dir = std::env::temp_dir().join(format!("rustudio-export-real-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lloyd-export-real-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let rep = export(&doc, &dir, &ExportOptions { name: "g".into(), ..Default::default() }).unwrap();
         let (back, _) = crate::project_sync::open(&rep.project_file).unwrap();

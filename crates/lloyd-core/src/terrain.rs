@@ -3256,7 +3256,7 @@ pub fn grass_blades_density(v: &Voxels, key: [i32; 3], length: f32, density: f32
 pub fn grass_geometry_density(v: &Voxels, key: [i32; 3], length: f32, density: f32) -> GrassGeometry {
     // Optional retained RenderDoc diagnostic: captured post-VS positions,
     // with zero encoded displacement, bypass generation only when requested.
-    if let Ok(path) = std::env::var("RUSTUDIO_CAPTURED_GRASS") {
+    if let Ok(path) = std::env::var("LLOYD_CAPTURED_GRASS") {
         if key != [0, 0, 0] { return GrassGeometry::default(); }
         return GrassGeometry { vertices: std::fs::read(path).expect("captured grass diagnostic")
             .chunks_exact(28)
@@ -3268,7 +3268,7 @@ pub fn grass_geometry_density(v: &Voxels, key: [i32; 3], length: f32, density: f
             }).collect(), ..Default::default() };
     }
 
-    let export = std::env::var_os("RUSTUDIO_COVERAGE_EXPORT");
+    let export = std::env::var_os("LLOYD_COVERAGE_EXPORT");
     let mut provenance = std::collections::HashMap::new();
     let mut export_domains = Vec::new();
     let tris = chunk_triangles_impl(v, key, &|_| false, true);
@@ -3818,8 +3818,8 @@ mod tests {
         let meshes = build_water_meshes(&v);
         let ours: Vec<_> = meshes.iter().flat_map(|m| m.positions.iter().copied()).collect();
         let triangles: Vec<[[f32;3];3]> = meshes.iter().flat_map(|m| m.indices.chunks_exact(3).map(|t| [m.positions[t[0] as usize],m.positions[t[1] as usize],m.positions[t[2] as usize]])).collect();
-        std::fs::write(root.join("rustudio-water-triangles.json"),serde_json::to_vec(&triangles).unwrap()).unwrap();
-        std::fs::write(root.join("rustudio-water-positions.json"),serde_json::to_vec(&ours).unwrap()).unwrap();
+        std::fs::write(root.join("lloyd-water-triangles.json"),serde_json::to_vec(&triangles).unwrap()).unwrap();
+        std::fs::write(root.join("lloyd-water-positions.json"),serde_json::to_vec(&ours).unwrap()).unwrap();
         let mut errors = Vec::new();
         for event in [499, 502, 505, 508, 511, 514, 517, 520] {
             let native: Vec<[f32;3]> = serde_json::from_slice(&std::fs::read(root.join(format!("positions-{event}.json"))).unwrap()).unwrap();
@@ -4009,7 +4009,7 @@ mod tests {
             assert!((tall[2].pos[1] - root.y - ((0.45 + 0.825 * 0.6999) / (0.45 + 0.825 * 0.7)) * height).abs() < 8.0 / 512.0);
         }
         assert!(roots.len() > blades.len() / 12, "blades must not pile up at one root");
-        if std::env::var_os("RUSTUDIO_GRASS_MEASURE").is_some() {
+        if std::env::var_os("LLOYD_GRASS_MEASURE").is_some() {
             for batch in 0..=1 {
                 let mut ranges = [[f32::INFINITY, f32::NEG_INFINITY]; 3];
                 for b in blades.chunks_exact(6).filter(|b| b[0].axis[3] == batch) {
@@ -4940,7 +4940,7 @@ fn square_boundary_source_inventory() {
 #[test]
 #[ignore = "explicit CPU production Village coverage export"]
 fn village_coverage_export() {
- let path="/home/user/.cache/rustudio/templates/520390648/v63.rbxl";
+ let path="/home/user/.cache/lloyd/templates/520390648/v63.rbxl";
  let dom=rbx_binary::from_reader(std::fs::File::open(path).unwrap()).unwrap();
  let v=Voxels::from_dom(&dom).unwrap().unwrap();
  let terrain=dom.root().children().iter().filter_map(|r|dom.get_by_ref(*r)).find(|i|i.class=="Workspace").unwrap().children().iter().filter_map(|r|dom.get_by_ref(*r)).find(|i|i.class=="Terrain").unwrap();

@@ -1,4 +1,4 @@
-//! Bare Luau VM costs (no rustudio runtime): instructions per op of the
+//! Bare Luau VM costs (no lloyd runtime): instructions per op of the
 //! same micro loops as the in-engine Luau cost bench, to tell VM
 //! cost from engine cost. `cargo run --profile agent --example luau_raw_cost`
 use mlua::Lua;

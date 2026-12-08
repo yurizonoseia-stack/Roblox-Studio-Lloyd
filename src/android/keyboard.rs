@@ -73,7 +73,7 @@
 //!
 //! With no text field focused the first 0 reading takes the room away:
 //! the keyboard has been hidden. Each change is logged (`adb logcat -s
-//! rustudio`: "soft keyboard ...").
+//! lloyd`: "soft keyboard ...").
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};

@@ -1,8 +1,8 @@
 //! Sign in through the default browser with Roblox's Quick Sign-in (the
-//! "cross-device login" the Roblox app uses): rustudio asks for a short code,
+//! "cross-device login" the Roblox app uses): lloyd asks for a short code,
 //! the person enters it at [`CONFIRM_URL`] in any browser signed in to
 //! Roblox, and once they confirm, the code and its private key are traded for
-//! a `.ROBLOSECURITY` session of rustudio's own. The browser's own cookie is
+//! a `.ROBLOSECURITY` session of lloyd's own. The browser's own cookie is
 //! never read.
 //!
 //! The editor may not live through the browser visit: on Android the system
@@ -139,7 +139,7 @@ impl QuickLogin {
         serde_json::json!({ "code": self.code, "privateKey": self.private_key })
     }
 
-    /// The pending-code file (`RUSTUDIO_ACCOUNT_CONFIG` moves it with the
+    /// The pending-code file (`LLOYD_ACCOUNT_CONFIG` moves it with the
     /// config).
     pub fn pending_path() -> PathBuf {
         AccountConfig::path().with_file_name(PENDING_FILE)
@@ -314,12 +314,12 @@ impl QuickLogin {
 mod tests {
     use super::*;
 
-    /// `RUSTUDIO_ACCOUNT_CONFIG` is process-wide: one test owns it.
+    /// `LLOYD_ACCOUNT_CONFIG` is process-wide: one test owns it.
     #[test]
     fn pending_code_round_trip() {
-        let dir = std::env::temp_dir().join(format!("rustudio-quick-login-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lloyd-quick-login-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        std::env::set_var("RUSTUDIO_ACCOUNT_CONFIG", dir.join("account.toml"));
+        std::env::set_var("LLOYD_ACCOUNT_CONFIG", dir.join("account.toml"));
         assert!(QuickLogin::pending().is_none());
         let q = QuickLogin::from_parts("ABC123".into(), "secret".into());
         q.remember().unwrap();

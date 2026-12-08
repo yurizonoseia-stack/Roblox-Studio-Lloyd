@@ -7,7 +7,7 @@ pub fn install(lua: &Lua, local: bool) -> mlua::Result<()> {
     }
     let wire: Table = lua.named_registry_value("rustudio_data_wire")?;
     lua.load(SOURCE)
-        .set_name("=rustudio.data.ums")
+        .set_name("=lloyd.data.ums")
         .call::<()>(wire)
 }
 pub const SOURCE: &str = r###"

@@ -734,7 +734,7 @@ pub const EVENTS: &[(&str, &str)] = &[
     ("ServerLowMemoryWarning", "DataModel"),
     ("AllowedGearTypeChanged", "DataModel"),
     ("DataChanged", "MicroProfilerService"),
-    // Prediction: nothing is resimulated in rustudio (or in a Studio test),
+    // Prediction: nothing is resimulated in lloyd (or in a Studio test),
     // so neither fires. Game scripts may index both, connect to Rollback,
     // but not to Misprediction (PluginOrOpenCloud: crates/lloyd-engine/src/security.rs).
     ("Misprediction", "RunService"),
@@ -1070,7 +1070,7 @@ fn call_inner(lua: &Lua, name: &str, owner: &str, class: &str, this: Ref, args: 
                 let o = st.streams.0.get(&this).ok_or_else(|| rt_err("WebStreamClient is not connected"))?;
                 (o.kind, o.id, o.state)
             };
-            // (Both wordings are rustudio's: Studio's are not measured.)
+            // (Both wordings are lloyd's: Studio's are not measured.)
             if kind != stream::Kind::WebSocket {
                 return Err(rt_err("Send is only supported for WebSocket clients"));
             }
@@ -1193,7 +1193,7 @@ fn call_inner(lua: &Lua, name: &str, owner: &str, class: &str, this: Ref, args: 
         // ---------------------------------------------------- the rest
         ("ScriptService", "ResolveModulePath") => Err(rt_err("ScriptService:ResolveModulePath is not enabled")),
         ("UniqueIdLookupService", _) => Err(capability("call", name, "RemoteCommand")),
-        // rustudio has no MicroProfiler: no captured data to hand out.
+        // lloyd has no MicroProfiler: no captured data to hand out.
         ("MicroProfilerService", "GetDataSize") => ok(Value::Integer(0)),
         ("MicroProfilerService", _) => ok(Value::Integer(0)),
         ("RomarkService", _) => nothing(),
@@ -1293,7 +1293,7 @@ fn rss_mb() -> f64 {
 
 // ------------------------------------------------------------------ output
 
-/// A line in the session output, as rustudio's own engine lines are pushed.
+/// A line in the session output, as lloyd's own engine lines are pushed.
 fn emit(lua: &Lua, level: lloyd_core::log::Level, text: String) -> mlua::Result<()> {
     world(lua)?.output.push((level, text));
     Ok(())
@@ -2404,19 +2404,19 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
     let poll = crate::cmeta::wrap(lua, lua.create_function(http_poll)?, false)?;
     rs.set("http_internal_start", internal_start.clone())?;
     rs.set("http_poll", poll.clone())?;
-    rs.set("http_debug", std::env::var_os("RUSTUDIO_HTTP_DEBUG").is_some())?;
+    rs.set("http_debug", std::env::var_os("LLOYD_HTTP_DEBUG").is_some())?;
     let m: Table = lua
         .load(include_str!("services.luau"))
-        .set_name("=rustudio.services")
+        .set_name("=lloyd.services")
         .call(rs.clone())?;
     lua.set_named_registry_value("svc_impl", m)?;
     core_members::install(lua, &rs)?;
     lua.load(HTTP_LUA)
-        .set_name("=rustudio.services.http")
+        .set_name("=lloyd.services.http")
         .call::<()>((start, poll, internal_start))?;
     let ser = lua.create_function(serialize)?;
     let deser = lua.create_function(deserialize)?;
-    lua.load(SER_LUA).set_name("=rustudio.services.serialization").call::<()>((ser, deser))?;
+    lua.load(SER_LUA).set_name("=lloyd.services.serialization").call::<()>((ser, deser))?;
     hydrate_persisted_ugs(lua)?;
     Ok(())
 }
@@ -2494,16 +2494,16 @@ pub fn set_keep_game_settings(on: bool) {
 }
 
 fn ugs_settings_path() -> Option<std::path::PathBuf> {
-    if cfg!(test) || std::env::var_os("RUSTUDIO_DETERMINISTIC").is_some() {
+    if cfg!(test) || std::env::var_os("LLOYD_DETERMINISTIC").is_some() {
         return None;
     }
-    if let Ok(p) = std::env::var("RUSTUDIO_GAME_SETTINGS_FILE") {
+    if let Ok(p) = std::env::var("LLOYD_GAME_SETTINGS_FILE") {
         if !p.is_empty() {
             return Some(std::path::PathBuf::from(p));
         }
     }
     if !KEEP_UGS_PERSIST.load(std::sync::atomic::Ordering::Relaxed)
-        || std::env::var_os("RUSTUDIO_NO_SETTINGS_SAVE").is_some()
+        || std::env::var_os("LLOYD_NO_SETTINGS_SAVE").is_some()
     {
         return None;
     }

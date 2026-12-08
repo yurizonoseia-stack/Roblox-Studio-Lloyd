@@ -245,7 +245,7 @@ pub struct Globals {
     pub ssao: [f32; 4],
     pub dof: [f32; 4],
     /// Render tuning: x shading detail (2 high, 1 medium, 0 low), y 1 =
-    /// RUSTUDIO_PROBE_FLAT (a flat colour from every part, measuring the
+    /// LLOYD_PROBE_FLAT (a flat colour from every part, measuring the
     /// raster's cost without the shading), z the terrain probe, w Automatic.
     pub perf: [f32; 4],
     /// Studio's low-quality ambient terms with the environment cubes
@@ -495,7 +495,7 @@ pub mod gpu_check {
             ..Default::default()
         };
         let (device, queue) = crate::gpu_caps::block_on(adapter.request_device(&desc))
-            .unwrap_or_else(|e| panic!("{} ({:?}) refused rustudio's limits: {e}", info.name, info.backend));
+            .unwrap_or_else(|e| panic!("{} ({:?}) refused lloyd's limits: {e}", info.name, info.backend));
         let caps = crate::gpu_caps::GpuCaps::of_adapter(adapter, &device);
         let scope = device.push_error_scope(wgpu::ErrorFilter::Validation);
         let mut r = Renderer::with_caps(&device, &queue, &caps);
@@ -1351,7 +1351,7 @@ pub fn sphere_visible(planes: &[glam::Vec4; 5], c: Vec3, r: f32) -> bool {
 /// an item's bounding sphere (its box's, as frustum culling uses), plus a
 /// margin; a box behind or across the camera plane, or a skinned mesh,
 /// marks the whole view.
-/// RUSTUDIO_SEE_FULL=1: always the whole view.
+/// LLOYD_SEE_FULL=1: always the whole view.
 struct SeeBounds {
     view_proj: Mat4,
     size: [u32; 2],
@@ -1366,7 +1366,7 @@ impl SeeBounds {
     fn new(view_proj: Mat4, size: [u32; 2]) -> Self {
         static FULL: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
         let mut b = SeeBounds { view_proj, size, rows: [0; Self::TILES] };
-        if *FULL.get_or_init(|| std::env::var_os("RUSTUDIO_SEE_FULL").is_some()) {
+        if *FULL.get_or_init(|| std::env::var_os("LLOYD_SEE_FULL").is_some()) {
             b.set_full();
         }
         b
@@ -1583,7 +1583,7 @@ fn upsert_terrain_chunk(
         hi += pad;
     }
     static CULL_EXPORT_ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    let want_diag = *CULL_EXPORT_ON.get_or_init(|| std::env::var_os("RUSTUDIO_CULL_EXPORT").is_some());
+    let want_diag = *CULL_EXPORT_ON.get_or_init(|| std::env::var_os("LLOYD_CULL_EXPORT").is_some());
     let bytes: &[u8] = bytemuck::cast_slice(verts);
     let needed = bytes.len() as u64;
     let max_keep = needed.saturating_mul(4).max(64 * 1024);
@@ -2190,7 +2190,7 @@ impl Mesh {
     fn upload(device: &wgpu::Device, label: &str, verts: &[Vertex], usage: wgpu::BufferUsages, cull: Option<bool>) -> Mesh {
         Self::try_upload(device, label, verts, usage, cull).unwrap_or_else(|| {
             let max = device.limits().max_buffer_size;
-            log::warn!(target: "rustudio::gpu", "{label}: {} corners cannot fit in the GPU's {max}-byte buffer limit; not drawn", verts.len());
+            log::warn!(target: "lloyd::gpu", "{label}: {} corners cannot fit in the GPU's {max}-byte buffer limit; not drawn", verts.len());
             Self::upload(device, label, &[], usage, cull)
         })
     }
@@ -2322,7 +2322,7 @@ struct SeePipes {
 /// covered back (the rest keep their linear value, highlights above the
 /// encoding's ceiling too). The copy and the decode run only over the
 /// screen tiles those layers can cover (SeeBounds), not the whole view.
-/// RUSTUDIO_LINEAR_BLEND=1 blends in linear light as before (for comparisons).
+/// LLOYD_LINEAR_BLEND=1 blends in linear light as before (for comparisons).
 struct SeeThrough {
     layout: wgpu::BindGroupLayout,
     encode: wgpu::RenderPipeline,
@@ -2396,7 +2396,7 @@ impl SeeThrough {
             encode,
             decode,
             layout,
-            linear: cfg!(target_os = "android") || std::env::var_os("RUSTUDIO_LINEAR_BLEND").is_some(),
+            linear: cfg!(target_os = "android") || std::env::var_os("LLOYD_LINEAR_BLEND").is_some(),
         }
     }
 
@@ -3138,7 +3138,7 @@ impl GlPipelineBuilder {
                 self.cutout_two_sided = Some(self.make_cutout(device, "parts-cutout-two-sided", None));
             }
             S::OpaquePlainBack | S::OpaquePlainTwoSided => {
-                let keep = std::env::var("RUSTUDIO_SPEC_KEEP").unwrap_or_default();
+                let keep = std::env::var("LLOYD_SPEC_KEEP").unwrap_or_default();
                 let spec_base = self.spec_base.as_ref().expect("spec_base built in step 0");
                 let part_layout = self.part_layout.as_ref().expect("part_layout built in step 0");
                 let src = (
@@ -3453,11 +3453,11 @@ impl ViewportPipelines {
     }
 }
 
-/// RUSTUDIO_SPEC_PIPELINE: draw plain opaque runs with specialised fs_part
+/// LLOYD_SPEC_PIPELINE: draw plain opaque runs with specialised fs_part
 /// pipelines (shader.wgsl SPEC_*).
 fn spec_pipelines_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("RUSTUDIO_SPEC_PIPELINE").is_some())
+    *ON.get_or_init(|| std::env::var_os("LLOYD_SPEC_PIPELINE").is_some())
 }
 
 /// The frame-wide conditions fs_part branches on (shader.wgsl SPEC_MASK).
@@ -3549,7 +3549,7 @@ impl ViewportPipelines {
             return None;
         }
         static OFF: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        if *OFF.get_or_init(|| std::env::var_os("RUSTUDIO_NO_SPEC_PIPELINE").is_some()) {
+        if *OFF.get_or_init(|| std::env::var_os("LLOYD_NO_SPEC_PIPELINE").is_some()) {
             return None;
         }
         let mut map = self.plain_spec.lock().unwrap_or_else(|e| e.into_inner());
@@ -3559,7 +3559,7 @@ impl ViewportPipelines {
                 map.insert(mask, None);
                 let (device, src, cache) = (device.clone(), self.plain_src.clone(), self.plain_spec.clone());
                 std::thread::Builder::new()
-                    .name("rustudio-pipeline".into())
+                    .name("lloyd-pipeline".into())
                     .spawn(move || {
                         let _build_guard = crate::pipeline_cache::BuildGuard::enter();
                         let src = (std::sync::Arc::new(spec_source(&src.0, false, false, Some(mask))), src.1, src.2, src.3);
@@ -3612,7 +3612,7 @@ pub(crate) fn single_sample_shader(source: String) -> String {
 
 /// True when viewport pipelines must be built incrementally on the UI thread
 /// (`GlPipelineBuilder`, 1-2 pipelines / 25 ms per frame) instead of on a
-/// background `rustudio-pipelines` thread:
+/// background `lloyd-pipelines` thread:
 /// - OpenGL ES (context is single-threaded)
 /// - Stock Qualcomm Adreno Vulkan on Android (e.g. Adreno 610 `09/27/21`),
 ///   where concurrent `vkCreateGraphicsPipelines` across threads can corrupt
@@ -3722,7 +3722,7 @@ pub struct Renderer {
     /// the first frame takes them instead of compiling them itself (seconds
     /// on Mesa ANV the first time a build's shaders are seen).
     lower_pending: Option<(u32, std::sync::mpsc::Receiver<ViewportPipelines>)>,
-    /// Join handle for the `rustudio-pipelines` worker thread so `Drop` waits
+    /// Join handle for the `lloyd-pipelines` worker thread so `Drop` waits
     /// for pipeline compilation to finish before `Renderer` / `Device` teardown.
     lower_thread: Option<std::thread::JoinHandle<()>>,
     /// Incremental pipeline builder (prevents main-thread ANR on GLES and
@@ -3904,7 +3904,7 @@ pub struct Renderer {
 
 impl Drop for Renderer {
     fn drop(&mut self) {
-        // Drop the receiver first, then join any in-flight `rustudio-pipelines`
+        // Drop the receiver first, then join any in-flight `lloyd-pipelines`
         // worker so it never outlives `Renderer` / `wgpu::Device` teardown.
         self.lower_pending.take();
         if let Some(t) = self.lower_thread.take() {
@@ -3927,7 +3927,7 @@ impl Renderer {
         let base_src = shader_source(reduced, caps.storage_lights(), caps.compact_mat_params());
         let base_src = if !caps.sampled_msaa() { single_sample_shader(base_src) } else { base_src };
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("rustudio viewport"),
+            label: Some("lloyd viewport"),
             source: wgpu::ShaderSource::Wgsl(crate::gpu_caps::shader_for(device, &base_src).into()),
         });
         let uniform_entry = wgpu::BindGroupLayoutEntry {
@@ -4828,11 +4828,11 @@ impl Renderer {
         // where it would be built twice)
         let prebuild_1x = !use_incremental_pipelines(&r.caps)
             && ((r.probe_samples != 1 && one_sample_likely) || cfg!(target_os = "android"));
-        if prebuild_1x && std::env::var_os("RUSTUDIO_NO_PIPELINE_PREBUILD").is_none() {
+        if prebuild_1x && std::env::var_os("LLOYD_NO_PIPELINE_PREBUILD").is_none() {
             let (device, queue) = (device.clone(), queue.clone());
             let (g, t, gl, tr, reduced, caps) = (r.globals_layout.clone(), r.tex_layout.clone(), r.glass_layout.clone(), r.terrain_layout.clone(), r.reduced, r.caps.clone());
             let (tx, rx) = std::sync::mpsc::channel();
-            if let Ok(handle) = std::thread::Builder::new().name("rustudio-pipelines".into()).spawn(move || {
+            if let Ok(handle) = std::thread::Builder::new().name("lloyd-pipelines".into()).spawn(move || {
                 let _guard = crate::pipeline_cache::BuildGuard::enter();
                 let _ = tx.send(ViewportPipelines::new(&device, &queue, &g, &t, &gl, &tr, 1, reduced, &caps));
             }) {
@@ -4910,7 +4910,7 @@ impl Renderer {
     pub fn read_hdr(&self, rs: &egui_wgpu::RenderState) -> Option<(u32, u32, Vec<u8>)> {
         let target = self.target.as_ref()?;
         {
-            if let Ok(path) = std::env::var("RUSTUDIO_DUMP_HDR") {
+            if let Ok(path) = std::env::var("LLOYD_DUMP_HDR") {
                 if let Some((bloom_tex, bright_cap, half)) = self.postfx.bloom_dump_textures() {
                     if let Some(texture) = bright_cap {
                         if let Some((w, h, data)) = self.read_hdr_texture(rs, texture, half) {
@@ -6052,7 +6052,7 @@ impl Renderer {
             );
             let (tx, rx) = std::sync::mpsc::channel();
             if let Ok(handle) = std::thread::Builder::new()
-                .name("rustudio-pipelines".into())
+                .name("lloyd-pipelines".into())
                 .spawn(move || {
                     let _guard = crate::pipeline_cache::BuildGuard::enter();
                     let _ = tx.send(ViewportPipelines::new(&device, &queue, &g, &t, &gl, &tr, samples, reduced, &caps));
@@ -6442,7 +6442,7 @@ impl Renderer {
         let mut globals = frame.globals;
         self.last_view_proj = Mat4::from_cols_array_2d(&frame.globals.view_proj);
         static RENDER_DIAG: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        if *RENDER_DIAG.get_or_init(|| std::env::var_os("RUSTUDIO_RENDER_DIAGNOSTICS").is_some()) {
+        if *RENDER_DIAG.get_or_init(|| std::env::var_os("LLOYD_RENDER_DIAGNOSTICS").is_some()) {
             static LAST: std::sync::Mutex<Option<[f32; 4]>> = std::sync::Mutex::new(None);
             let state = [globals.cc_tint[3], globals.bloom[1], globals.bloom[0], globals.params[1]];
             let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
@@ -6463,17 +6463,17 @@ impl Renderer {
         }
         self.last_postfx = frame.postfx;
         static TERRAIN_CAPTURE_ID: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        self.last_postfx.terrain_capture_id = *TERRAIN_CAPTURE_ID.get_or_init(|| std::env::var_os("RUSTUDIO_TERRAIN_CAPTURE_ID").is_some());
+        self.last_postfx.terrain_capture_id = *TERRAIN_CAPTURE_ID.get_or_init(|| std::env::var_os("LLOYD_TERRAIN_CAPTURE_ID").is_some());
         globals.cam_pos[3] = self.material_epoch.elapsed().as_secs_f32();
         // Deterministic isolated render probes (no effect in ordinary runs).
         static MATERIAL_TIME: std::sync::OnceLock<Option<f32>> = std::sync::OnceLock::new();
-        if let Some(t) = *MATERIAL_TIME.get_or_init(|| std::env::var("RUSTUDIO_MATERIAL_TIME").ok().and_then(|s| s.parse::<f32>().ok())) {
+        if let Some(t) = *MATERIAL_TIME.get_or_init(|| std::env::var("LLOYD_MATERIAL_TIME").ok().and_then(|s| s.parse::<f32>().ok())) {
             globals.cam_pos[3] = t;
         }
         if let Some(n) = crate::grass_temporal::index() {
             globals.cam_pos[3] = crate::grass_temporal::time(n);
             use std::io::Write;
-            let dir=std::env::var("RUSTUDIO_GRASS_TEMPORAL").unwrap();
+            let dir=std::env::var("LLOYD_GRASS_TEMPORAL").unwrap();
             let mut f=std::fs::OpenOptions::new().create(true).append(true).open(format!("{dir}/frames.jsonl")).unwrap();
             writeln!(f,"{}",serde_json::json!({"frame":n,"shader_time":globals.cam_pos[3],"camera":globals.cam_pos,"spheres":globals.sun_sphere,"matrices":globals.sun_casc,"rects":globals.sun_rect,"viewport":size,"wall":self.material_epoch.elapsed().as_secs_f64()})).unwrap();
         }
@@ -6541,7 +6541,7 @@ impl Renderer {
         let mut scratch = std::mem::take(&mut self.scratch);
         scratch.clear_for_frame();
         static NO_OCCLUSION: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        let occlusion_enabled = !*NO_OCCLUSION.get_or_init(|| std::env::var_os("RUSTUDIO_NO_OCCLUSION").is_some());
+        let occlusion_enabled = !*NO_OCCLUSION.get_or_init(|| std::env::var_os("LLOYD_NO_OCCLUSION").is_some());
         if occlusion_enabled {
             let _occ_scope = lloyd_core::bench::scope("r_occlusion");
             let dyn_occluders = &mut scratch.dyn_occluders;
@@ -6908,11 +6908,11 @@ impl Renderer {
         // The sun's shadow cascades (sun_shadow.rs): which to redraw.
         static CULL_BACK: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
         static CULL_SWITCH: std::sync::OnceLock<Option<std::path::PathBuf>> = std::sync::OnceLock::new();
-        let diagnostic_back = *CULL_BACK.get_or_init(|| std::env::var_os("RUSTUDIO_CULL_BACK").is_some())
-            || CULL_SWITCH.get_or_init(|| std::env::var_os("RUSTUDIO_CULL_SWITCH").map(std::path::PathBuf::from)).as_ref().is_some_and(|p| p.exists());
+        let diagnostic_back = *CULL_BACK.get_or_init(|| std::env::var_os("LLOYD_CULL_BACK").is_some())
+            || CULL_SWITCH.get_or_init(|| std::env::var_os("LLOYD_CULL_SWITCH").map(std::path::PathBuf::from)).as_ref().is_some_and(|p| p.exists());
         let scene_gen = self.caster_gen.wrapping_add(if diagnostic_back { 1u64 << 63 } else { 0 });
         static GRASS_SHADOWS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        let grass_shadows = *GRASS_SHADOWS.get_or_init(|| std::env::var_os("RUSTUDIO_NO_GRASS_SHADOW").is_none());
+        let grass_shadows = *GRASS_SHADOWS.get_or_init(|| std::env::var_os("LLOYD_NO_GRASS_SHADOW").is_none());
         // Grass shadows do not sway with wind (vs_terrain_shadow uses wind=false
         // and cascade.centre for distance sink). Only treat grass as moving when
         // the camera moves enough to change GrassRange LOD selection, instead of
@@ -7158,7 +7158,7 @@ impl Renderer {
                 }
             };
             static CULL_EXPORT: std::sync::OnceLock<Option<std::ffi::OsString>> = std::sync::OnceLock::new();
-            if let Some(dir) = CULL_EXPORT.get_or_init(|| std::env::var_os("RUSTUDIO_CULL_EXPORT")).as_ref() {
+            if let Some(dir) = CULL_EXPORT.get_or_init(|| std::env::var_os("LLOYD_CULL_EXPORT")).as_ref() {
                 let dir = std::path::PathBuf::from(dir);
                 std::fs::create_dir_all(&dir).unwrap();
                 let vp = cascade.view_proj();
@@ -7809,7 +7809,7 @@ impl Renderer {
             let low_opaque = frame.quality.filter(|profile| profile.detail() < 2.0)
                 .zip(viewport.opaque_low.as_ref());
             static NO_PLAIN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-            let no_debug_view = viewport.opaque_plain.is_some() && frame.globals.sky_rot[2] <= 0.5 && !*NO_PLAIN.get_or_init(|| std::env::var_os("RUSTUDIO_NO_PLAIN_PIPELINE").is_some());
+            let no_debug_view = viewport.opaque_plain.is_some() && frame.globals.sky_rot[2] <= 0.5 && !*NO_PLAIN.get_or_init(|| std::env::var_os("LLOYD_NO_PLAIN_PIPELINE").is_some());
             let plain_spec = if no_debug_view { viewport.plain_for(device, spec_mask(&globals)) } else { None };
             let opaque_pipe = |key: (usize, usize), instances: &[InstanceRaw]| {
                 let culls_back = self.culls_back(key.0);
@@ -8182,7 +8182,7 @@ impl Renderer {
             ];
             for (label, pipeline, bg, view, clear) in steps {
                 static SKIP_SSAO_APPLY: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-                if label == "ssao apply" && *SKIP_SSAO_APPLY.get_or_init(|| std::env::var_os("RUSTUDIO_TERRAIN_CAPTURE_NO_AO").is_some() || std::env::var_os("RUSTUDIO_TERRAIN_CAPTURE_ID").is_some()) { continue; }
+                if label == "ssao apply" && *SKIP_SSAO_APPLY.get_or_init(|| std::env::var_os("LLOYD_TERRAIN_CAPTURE_NO_AO").is_some() || std::env::var_os("LLOYD_TERRAIN_CAPTURE_ID").is_some()) { continue; }
                 let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                     label: Some(label),
                     color_attachments: &[Some(wgpu::RenderPassColorAttachment {
@@ -8285,7 +8285,7 @@ impl Renderer {
 /// per texel, whatever the order, so the result is the full redraw's. Studio
 /// keeps its cascades too (tiled depth cache); on a low-end laptop
 /// Place B redrew 1.3M static caster triangles a frame, Studio's Play drew
-/// 60-68k (stats().ShadowsTriangleCount). RUSTUDIO_SHADOW_CACHE=0: off.
+/// 60-68k (stats().ShadowsTriangleCount). LLOYD_SHADOW_CACHE=0: off.
 struct SunCache {
     bgl: wgpu::BindGroupLayout,
     pipe: wgpu::RenderPipeline,
@@ -8304,7 +8304,7 @@ struct SunCacheSlot {
 impl SunCache {
     fn on() -> bool {
         static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        *ON.get_or_init(|| std::env::var("RUSTUDIO_SHADOW_CACHE").ok().as_deref() != Some("0"))
+        *ON.get_or_init(|| std::env::var("LLOYD_SHADOW_CACHE").ok().as_deref() != Some("0"))
     }
 
     fn new(device: &wgpu::Device) -> Self {
@@ -8400,7 +8400,7 @@ fn fs(@builtin(position) p: vec4<f32>) -> @builtin(frag_depth) f32 {
     }
 }
 
-/// RUSTUDIO_DRAW_TOP=N: every N frames, print the meshes with the most
+/// LLOYD_DRAW_TOP=N: every N frames, print the meshes with the most
 /// triangles drawn per frame, per pass (a measurement switch).
 mod draw_top {
     use std::cell::RefCell;
@@ -8410,7 +8410,7 @@ mod draw_top {
     }
     pub fn every() -> Option<u32> {
         static N: std::sync::OnceLock<Option<u32>> = std::sync::OnceLock::new();
-        *N.get_or_init(|| std::env::var("RUSTUDIO_DRAW_TOP").ok().and_then(|v| v.parse().ok()))
+        *N.get_or_init(|| std::env::var("LLOYD_DRAW_TOP").ok().and_then(|v| v.parse().ok()))
     }
     /// pass 0 scene, 1 + i sun cascade i; `tris` per instance.
     pub fn add(pass: u8, slot: usize, tris: u64, instances: u64) {
@@ -8918,7 +8918,7 @@ impl Renderer {
             return;
         }
         self.last_quiet_scan = Instant::now();
-        if std::env::var_os("RUSTUDIO_ITEMS_DIAG").is_some() {
+        if std::env::var_os("LLOYD_ITEMS_DIAG").is_some() {
             let (mut dynamic, mut pending, mut recent, mut blend) = (0, 0, 0, 0);
             for r in &self.per_frame {
                 let Some(item) = self.items.get(r) else { continue };
@@ -9134,7 +9134,7 @@ impl Renderer {
     fn rebuild_static(&mut self, device: &wgpu::Device, queue: &wgpu::Queue) {
         static FULL: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
         static CHECK: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        if *CHECK.get_or_init(|| std::env::var_os("RUSTUDIO_STATIC_CHECK").is_some()) {
+        if *CHECK.get_or_init(|| std::env::var_os("LLOYD_STATIC_CHECK").is_some()) {
             // (a check: the merge's layout against the full rebuild's)
             let merged = self.static_merge();
             self.rebuild_static_full(device, queue);
@@ -9155,7 +9155,7 @@ impl Renderer {
             }
             return;
         }
-        if !*FULL.get_or_init(|| std::env::var_os("RUSTUDIO_STATIC_FULL").is_some()) {
+        if !*FULL.get_or_init(|| std::env::var_os("LLOYD_STATIC_FULL").is_some()) {
             let scope = lloyd_core::bench::scope("rs_merge");
             let merged = self.static_merge();
             drop(scope);
@@ -9712,7 +9712,7 @@ fn shader_source_all() -> String {
         m::EVSM_BLEED_CUT,
         m::LSHADOW_ATLAS / m::LSHADOW_FACE,
         m::LSHADOW_FACE as f32 / m::LSHADOW_ATLAS as f32,
-        format!("const SSAO_FAST_APPLY: bool = {};\nconst TERRAIN_CAPTURE_ID: bool = {};\nconst TERRAIN_CAPTURE_NO_AO: bool = {};\nconst DETILE_LEVELS: f32 = {:?};\nconst WANG_CELLS: f32 = {:?};\nconst MATERIAL_DIFFUSE_FADE_DEPTH: f32 = {:?};\nconst MATERIAL_LQ_DIFFUSE_CUTOFF: f32 = {:?};\n{}", cfg!(target_os = "android"), std::env::var_os("RUSTUDIO_TERRAIN_CAPTURE_ID").is_some(), std::env::var_os("RUSTUDIO_TERRAIN_CAPTURE_NO_AO").is_some(), m::DETILE_LEVELS, m::WANG_CELLS, m::MATERIAL_DIFFUSE_FADE_DEPTH, m::MATERIAL_LQ_DIFFUSE_CUTOFF, format!("{grass}{}", include_str!("shader.wgsl")))
+        format!("const SSAO_FAST_APPLY: bool = {};\nconst TERRAIN_CAPTURE_ID: bool = {};\nconst TERRAIN_CAPTURE_NO_AO: bool = {};\nconst DETILE_LEVELS: f32 = {:?};\nconst WANG_CELLS: f32 = {:?};\nconst MATERIAL_DIFFUSE_FADE_DEPTH: f32 = {:?};\nconst MATERIAL_LQ_DIFFUSE_CUTOFF: f32 = {:?};\n{}", cfg!(target_os = "android"), std::env::var_os("LLOYD_TERRAIN_CAPTURE_ID").is_some(), std::env::var_os("LLOYD_TERRAIN_CAPTURE_NO_AO").is_some(), m::DETILE_LEVELS, m::WANG_CELLS, m::MATERIAL_DIFFUSE_FADE_DEPTH, m::MATERIAL_LQ_DIFFUSE_CUTOFF, format!("{grass}{}", include_str!("shader.wgsl")))
     )
 }
 
