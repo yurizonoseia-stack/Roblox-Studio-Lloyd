@@ -129,7 +129,7 @@ impl Default for Prefs {
 
 impl Prefs {
     pub fn load() -> Prefs {
-        lloyd_core::rustudio_settings::saved_value(SETTINGS_KEY)
+        lloyd_core::lloyd_settings::saved_value(SETTINGS_KEY)
             .and_then(|v| serde_json::from_value(v).ok())
             .unwrap_or_default()
     }
@@ -137,7 +137,7 @@ impl Prefs {
     pub fn save(&self) {
         let v = serde_json::to_value(self).ok();
         let default = serde_json::to_value(Prefs::default()).ok();
-        lloyd_core::rustudio_settings::set(SETTINGS_KEY, v.filter(|v| Some(v) != default.as_ref()));
+        lloyd_core::lloyd_settings::set(SETTINGS_KEY, v.filter(|v| Some(v) != default.as_ref()));
     }
 
     pub fn cat_visible(&self, c: Cat) -> bool {

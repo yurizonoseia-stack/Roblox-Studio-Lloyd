@@ -127,7 +127,7 @@ pub fn should_show_post_update_changelog(
 /// data from a previous installation (distinguishing an upgrade from `r4` vs. a
 /// brand-new fresh install).
 pub fn has_existing_user_data() -> bool {
-    if lloyd_core::rustudio_settings::discord_prompt_seen() {
+    if lloyd_core::lloyd_settings::discord_prompt_seen() {
         return true;
     }
     let cfg_dir = lloyd_core::paths::config().join("lloyd");

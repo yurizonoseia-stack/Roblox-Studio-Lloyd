@@ -316,10 +316,10 @@ pub fn is_builtin_plugin_group(plugin_name: &str) -> bool {
 /// Material Picker), returns which `BuiltinTool` owns it.
 pub fn promoted_builtin_tool(
     plugin_name: &str,
-    choices: lloyd_core::rustudio_settings::BuiltinToolChoices,
-) -> Option<lloyd_core::rustudio_settings::BuiltinTool> {
+    choices: lloyd_core::lloyd_settings::BuiltinToolChoices,
+) -> Option<lloyd_core::lloyd_settings::BuiltinTool> {
     let stem = plugin_name.strip_prefix("builtin_")?.trim_end_matches(".rbxm");
-    let tool = lloyd_core::rustudio_settings::BuiltinTool::for_plugin_stem(stem)?;
+    let tool = lloyd_core::lloyd_settings::BuiltinTool::for_plugin_stem(stem)?;
     choices.use_roblox(tool).then_some(tool)
 }
 
@@ -437,7 +437,7 @@ impl Editor {
     /// Switches a Select/Move/Scale/Rotate tool using either Roblox's dragger
     /// plugin or lloyd's native `Tool`.
     pub fn trigger_dragger_or_native(&mut self, tool: Tool, stem: &str) {
-        if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Draggers) {
+        if self.builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::Draggers) {
             self.tool = Tool::None;
             self.trigger_promoted_plugin_button(stem);
         } else {
@@ -541,7 +541,7 @@ impl Editor {
                     if let Some(t) = self.plugin_bar.saved_tool.take() {
                         let native_ok = !self
                             .builtin_tools
-                            .use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Draggers)
+                            .use_roblox(lloyd_core::lloyd_settings::BuiltinTool::Draggers)
                             || !matches!(t, Tool::Select | Tool::Move | Tool::Scale | Tool::Rotate);
                         if self.tool == Tool::None && native_ok {
                             self.tool = t;

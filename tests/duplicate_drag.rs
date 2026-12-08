@@ -8,7 +8,7 @@ fn duplicate_during_drag_moves_the_selection() {
     let dir = std::env::temp_dir().join(format!("lloyd-dupdrag-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let out = dir.join("result.json");
-    let status = std::process::Command::new(env!("CARGO_BIN_EXE_rustudio"))
+    let status = std::process::Command::new(env!("CARGO_BIN_EXE_lloyd"))
         .arg("--self-test")
         .arg(&out)
         .env("LLOYD_DUPLICATE_DRAG_REGRESSION", "1")

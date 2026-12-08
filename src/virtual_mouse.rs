@@ -167,13 +167,13 @@ impl VirtualMousePad {
     /// Returns true if the virtual mouse feature should currently be visible
     /// (enabled in settings and not auto-hidden by soft keyboard or physical mouse).
     pub fn is_visible(&self, kb_open: bool) -> bool {
-        if !lloyd_core::rustudio_settings::virtual_mouse_enabled() {
+        if !lloyd_core::lloyd_settings::virtual_mouse_enabled() {
             return false;
         }
         if kb_open {
             return false;
         }
-        if lloyd_core::rustudio_settings::virtual_mouse_auto_hide() && is_physical_mouse_active() {
+        if lloyd_core::lloyd_settings::virtual_mouse_auto_hide() && is_physical_mouse_active() {
             return false;
         }
         true
@@ -474,12 +474,12 @@ impl VirtualMousePad {
 
         self.sync_soft_cursor(true);
         let ppp = ctx.pixels_per_point().max(0.5);
-        let sens = lloyd_core::rustudio_settings::virtual_mouse_sensitivity();
-        let tap_click_on = lloyd_core::rustudio_settings::virtual_mouse_tap_click();
-        let double_tap_drag_on = lloyd_core::rustudio_settings::virtual_mouse_double_tap_drag();
-        let two_finger_rmb_on = lloyd_core::rustudio_settings::virtual_mouse_two_finger_rmb();
-        let natural_scroll = lloyd_core::rustudio_settings::virtual_mouse_natural_scroll();
-        let scroll_speed = lloyd_core::rustudio_settings::virtual_mouse_scroll_speed();
+        let sens = lloyd_core::lloyd_settings::virtual_mouse_sensitivity();
+        let tap_click_on = lloyd_core::lloyd_settings::virtual_mouse_tap_click();
+        let double_tap_drag_on = lloyd_core::lloyd_settings::virtual_mouse_double_tap_drag();
+        let two_finger_rmb_on = lloyd_core::lloyd_settings::virtual_mouse_two_finger_rmb();
+        let natural_scroll = lloyd_core::lloyd_settings::virtual_mouse_natural_scroll();
+        let scroll_speed = lloyd_core::lloyd_settings::virtual_mouse_scroll_speed();
 
         let mut move_dx = 0.0f32;
         let mut move_dy = 0.0f32;
@@ -711,7 +711,7 @@ impl VirtualMousePad {
         kb_open: bool,
         zones: &mut Zones,
     ) {
-        if lloyd_core::rustudio_settings::take_virtual_mouse_reset() {
+        if lloyd_core::lloyd_settings::take_virtual_mouse_reset() {
             self.pos = None;
             self.size = None;
             self.collapsed = false;
@@ -745,7 +745,7 @@ impl VirtualMousePad {
             ),
         );
 
-        let opacity = lloyd_core::rustudio_settings::virtual_mouse_opacity();
+        let opacity = lloyd_core::lloyd_settings::virtual_mouse_opacity();
         let avail_w = (inset_rect.width() - PAD_MARGIN * 2.0).max(120.0);
         let avail_h = (inset_rect.height() - PAD_MARGIN * 2.0).max(100.0);
         let max_w = avail_w.min(MAX_PAD_SIZE.x);
@@ -1200,7 +1200,7 @@ mod tests {
 
     #[test]
     fn pill_and_pad_rects_are_exported_protected_and_foreground() {
-        lloyd_core::rustudio_settings::set_virtual_mouse_enabled(true);
+        lloyd_core::lloyd_settings::set_virtual_mouse_enabled(true);
         let ctx = egui::Context::default();
         let screen = Rect::from_min_max(Pos2::ZERO, Pos2::new(800.0, 400.0));
         let mut vm = VirtualMousePad::new();
@@ -1243,7 +1243,7 @@ mod tests {
 
     #[test]
     fn tapping_mouse_pill_and_hide_btn_toggles_cleanly_under_plugin_exclusive_mouse() {
-        lloyd_core::rustudio_settings::set_virtual_mouse_enabled(true);
+        lloyd_core::lloyd_settings::set_virtual_mouse_enabled(true);
         let _ = test_capture::take_events();
         let ctx = egui::Context::default();
         let screen = Rect::from_min_max(Pos2::ZERO, Pos2::new(800.0, 400.0));
@@ -1336,7 +1336,7 @@ mod tests {
 
     #[test]
     fn dragging_lmb_and_rmb_synthesizes_clean_pointer_events_with_plugin_exclusive_mouse() {
-        lloyd_core::rustudio_settings::set_virtual_mouse_enabled(true);
+        lloyd_core::lloyd_settings::set_virtual_mouse_enabled(true);
         let _ = test_capture::take_events();
         let ctx = egui::Context::default();
         let screen = Rect::from_min_max(Pos2::ZERO, Pos2::new(800.0, 400.0));

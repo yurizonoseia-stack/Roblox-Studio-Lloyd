@@ -81,7 +81,7 @@ jobs:
           CARGO_INCREMENTAL: 0
         run: |
           cargo test --locked -p lloyd-core --lib api
-          cargo test --locked -p lloyd-core --lib rustudio_settings
+          cargo test --locked -p lloyd-core --lib lloyd_settings
           cargo test --locked -p lloyd-render --lib gpu_caps
           cargo test --locked --lib luau_intellisense
           cargo test --locked --lib import_studio

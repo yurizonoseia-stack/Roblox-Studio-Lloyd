@@ -73,7 +73,7 @@ fn variant(v: &Value, refs: &HashMap<String, Ref>) -> Option<Variant> {
 pub fn run(path: &str, out: Option<&str>) -> Result<(), String> {
     let scene: Value = serde_json::from_str(&std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?).map_err(|e| format!("{path}: {e}"))?;
     if scene.get("humanoid").is_some_and(|h| !h.is_null()) {
-        return Err("humanoid scenes run in Play: ticks/solver/run_rustudio.py --play".into());
+        return Err("humanoid scenes run in Play: ticks/solver/run_lloyd.py --play".into());
     }
     let name = scene["name"].as_str().unwrap_or("scene").to_string();
     let ticks = scene["ticks"].as_u64().unwrap_or(240) as usize;

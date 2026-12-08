@@ -379,7 +379,7 @@ impl Editor {
     fn ribbon_tools(&mut self, ui: &mut egui::Ui, act: &mut Option<String>) {
         let roblox_draggers = self
             .builtin_tools
-            .use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Draggers);
+            .use_roblox(lloyd_core::lloyd_settings::BuiltinTool::Draggers);
         for (icon, label, a, tool) in [
             ("pointer", "เลือก", "tool_select", Tool::Select),
             ("arrows-move", "ย้าย", "tool_move", Tool::Move),
@@ -581,7 +581,7 @@ impl Editor {
     /// built-in plugin (so Home/Model/Avatar/UI draw Studio's real PNG icon
     /// with the Tabler icon as fallback, never a diamond placeholder).
     fn action_plugin_icon(&self, action: &str) -> Option<String> {
-        use lloyd_core::rustudio_settings::BuiltinTool;
+        use lloyd_core::lloyd_settings::BuiltinTool;
         if !self.builtin_tools.plugins_enabled {
             return None;
         }

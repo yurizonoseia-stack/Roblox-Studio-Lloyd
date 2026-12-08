@@ -277,7 +277,7 @@ impl Editor {
             (0,Show::LiveCollaborators)=>self.cloud.live_collaborators_open=true,
             (0,Show::LiveDraft)=>{
                 self.cloud.live_collaborators_open=false;
-                let reference=self.game.doc.dom.descendants().find(|i|i.class.as_str()=="ModuleScript" && i.name=="rustudio_script_probe" && self.game.doc.dom.get_by_ref(i.parent()).is_some_and(|p|p.name=="rustudio_tc_test")).map(|i|i.referent());
+                let reference=self.game.doc.dom.descendants().find(|i|i.class.as_str()=="ModuleScript" && i.name=="lloyd_script_probe" && self.game.doc.dom.get_by_ref(i.parent()).is_some_and(|p|p.name=="lloyd_tc_test")).map(|i|i.referent());
                 if let Some(reference)=reference {
                     self.open_script.push(reference);
                     self.game.doc.set_props("Test local script draft",vec![(reference,"Source".into(),rbx_dom_weak::types::Variant::String("-- lloyd private draft UI probe\nreturn 6\n".into()))],None);
@@ -442,7 +442,7 @@ impl Editor {
             s.queue.push(Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE });
             s.queue.push(Event::Key { key: egui::Key::Escape, physical_key: None, pressed: false, repeat: false, modifiers: Modifiers::NONE });
             if matches!(show,Show::LiveDraft) {
-                let reference=self.game.doc.dom.descendants().find(|i|i.class.as_str()=="ModuleScript" && i.name=="rustudio_script_probe" && self.game.doc.dom.get_by_ref(i.parent()).is_some_and(|p|p.name=="rustudio_tc_test")).map(|i|i.referent());
+                let reference=self.game.doc.dom.descendants().find(|i|i.class.as_str()=="ModuleScript" && i.name=="lloyd_script_probe" && self.game.doc.dom.get_by_ref(i.parent()).is_some_and(|p|p.name=="lloyd_tc_test")).map(|i|i.referent());
                 if let Some(reference)=reference {self.discard_live_draft(reference);self.game.doc.mark_saved_at(self.game.doc.revision);}
             }
             s.i += 1;

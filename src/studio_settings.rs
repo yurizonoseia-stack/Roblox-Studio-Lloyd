@@ -157,7 +157,7 @@ const LLOYD_SUBPAGES: &[Lloyd StudioSubPage] = &[
     Lloyd StudioSubPage { index: LLOYD_GENERAL_PAGE, label: "ทั่วไปและการซิงค์", icon: "settings" },
 ];
 
-fn rustudio_subpage_for_opt(o: &lloyd_core::rustudio_settings::Opt) -> usize {
+fn lloyd_subpage_for_opt(o: &lloyd_core::lloyd_settings::Opt) -> usize {
     if o.cat == "Performance" {
         LLOYD_PERF_PAGE
     } else if o.cat == "Plugins" || o.cat == "Play" || o.cat == "Physics" {
@@ -279,7 +279,7 @@ pub fn init(persist: bool) {
 /// The hooks the code below studio reads this store through, installed once:
 /// the engine's settings() store and ScriptTimeoutLength
 /// (crates/lloyd-engine/src/domains/settings_host.rs) and the flag reader physics and Play use
-/// (`rustudio_settings::studio_flag`). Every start-up path that builds a
+/// (`lloyd_settings::studio_flag`). Every start-up path that builds a
 /// runtime calls this (through `init`; `#[cfg(test)]` code that builds one
 /// without the app's start-up calls it too).
 pub fn install_hooks() {
@@ -287,8 +287,8 @@ pub fn install_hooks() {
     // ScriptTimeoutLength, crates/lloyd-engine/src/domains/settings_host.rs): this is that hook.
     lloyd_engine::runtime::domains::settings_host::install(&HOST);
     // Physics and Play read Studio Settings from below the engine crate
-    // through rustudio_settings (core): this is that reader.
-    lloyd_core::rustudio_settings::install_studio_flag(|class, prop| match get(class, prop) {
+    // through lloyd_settings (core): this is that reader.
+    lloyd_core::lloyd_settings::install_studio_flag(|class, prop| match get(class, prop) {
         Some(Val::Bool(b)) => Some(b),
         _ => None,
     });
@@ -475,17 +475,17 @@ fn apply(i: usize, user_edit: bool) {
         }
         ("RenderSettings", "EditQualityLevel") => {
             if let Some(Val::Enum(v)) = get("RenderSettings", "EditQualityLevel") {
-                lloyd_core::rustudio_settings::set_edit_quality_level(Some((v.min(21)) as u8));
+                lloyd_core::lloyd_settings::set_edit_quality_level(Some((v.min(21)) as u8));
             }
         }
         ("Studio", "Auto-Recovery Interval (Minutes)") if user_edit => {
             let mins = num("Studio", "Auto-Recovery Interval (Minutes)", 5.0).max(1.0);
             let secs = (mins * 60.0).round() as u64;
-            lloyd_core::rustudio_settings::set_autosave_interval_secs(secs);
+            lloyd_core::lloyd_settings::set_autosave_interval_secs(secs);
         }
         ("Studio", "Show Diagnostics Bar") if user_edit => {
             let on = flag("Studio", "Show Diagnostics Bar", false);
-            lloyd_core::rustudio_settings::set_perf_overlay_enabled(on);
+            lloyd_core::lloyd_settings::set_perf_overlay_enabled(on);
         }
         ("RenderSettings", "GraphicsMode") if user_edit => {
             if let Some(Val::Enum(v)) = get("RenderSettings", "GraphicsMode") {
@@ -494,7 +494,7 @@ fn apply(i: usize, user_edit: bool) {
                     4 => "gl",
                     _ => "auto",
                 };
-                lloyd_core::rustudio_settings::set_choice("graphics_api", api, "auto");
+                lloyd_core::lloyd_settings::set_choice("graphics_api", api, "auto");
             }
         }
         ("RenderSettings", "FrameRateManager") if user_edit => {
@@ -503,7 +503,7 @@ fn apply(i: usize, user_edit: bool) {
                     2 => "high",
                     _ => "automatic",
                 };
-                lloyd_core::rustudio_settings::set_quality_preset(preset);
+                lloyd_core::lloyd_settings::set_quality_preset(preset);
             }
         }
         ("Studio", "Script Editor Color Preset") if user_edit => {
@@ -769,7 +769,7 @@ pub enum Hit {
     Page(usize),
     /// A row's value cell (DEFS index).
     Value(usize),
-    /// A lloyd option's value cell (rustudio_settings::OPTS index).
+    /// A lloyd option's value cell (lloyd_settings::OPTS index).
     Opt(usize),
     Close,
 }
@@ -818,7 +818,7 @@ impl Dialog {
         }
     }
 
-    fn matches_opt(&self, o: &lloyd_core::rustudio_settings::Opt) -> bool {
+    fn matches_opt(&self, o: &lloyd_core::lloyd_settings::Opt) -> bool {
         let q = self.search.trim().to_lowercase();
         q.is_empty()
             || o.cat.to_lowercase().contains(&q)
@@ -874,7 +874,7 @@ impl Dialog {
             self.open = false;
             self.editing = None;
             flush();
-            lloyd_core::rustudio_settings::flush();
+            lloyd_core::lloyd_settings::flush();
         }
     }
 
@@ -933,23 +933,23 @@ impl Dialog {
         let mut visible_studio: Vec<usize> = (0..PAGES.len())
             .filter(|&i| DEFS.iter().any(|d| d.page == PAGES[i] && self.matches(d)))
             .collect();
-        let mut visible_rustudio: Vec<usize> = Vec::new();
+        let mut visible_lloyd: Vec<usize> = Vec::new();
         for sp in LLOYD_SUBPAGES {
             let has_match = if sp.index == LLOYD_THEMES_PAGE {
                 self.matches_themes()
             } else {
-                lloyd_core::rustudio_settings::OPTS
+                lloyd_core::lloyd_settings::OPTS
                     .iter()
-                    .any(|o| rustudio_subpage_for_opt(o) == sp.index && self.matches_opt(o))
+                    .any(|o| lloyd_subpage_for_opt(o) == sp.index && self.matches_opt(o))
             };
             if has_match {
-                visible_rustudio.push(sp.index);
+                visible_lloyd.push(sp.index);
             }
         }
-        let mut visible = Vec::with_capacity(visible_studio.len() + visible_rustudio.len());
+        let mut visible = Vec::with_capacity(visible_studio.len() + visible_lloyd.len());
         visible.append(&mut visible_studio);
         let studio_count = visible.len();
-        visible.append(&mut visible_rustudio);
+        visible.append(&mut visible_lloyd);
         if !visible.contains(&self.page) {
             if let Some(&f) = visible.first() {
                 self.page = f;
@@ -1134,7 +1134,7 @@ impl Dialog {
             return self.themes_page(ui);
         }
         if self.page >= PAGES.len() {
-            return self.rustudio_grid(ui, self.page);
+            return self.lloyd_grid(ui, self.page);
         }
         let t = crate::studio_ui::theme::current();
         let page = PAGES[self.page];
@@ -1807,11 +1807,11 @@ impl Dialog {
     }
 
     /// ของ Lloyd own options filtered to one sub-page.
-    fn rustudio_grid(&mut self, ui: &mut egui::Ui, subpage: usize) {
-        use lloyd_core::rustudio_settings::{self as rs, OptKind, Shown, OPTS};
+    fn lloyd_grid(&mut self, ui: &mut egui::Ui, subpage: usize) {
+        use lloyd_core::lloyd_settings::{self as rs, OptKind, Shown, OPTS};
         let t = crate::studio_ui::theme::current();
         let rows: Vec<usize> = (0..OPTS.len())
-            .filter(|&i| rustudio_subpage_for_opt(&OPTS[i]) == subpage && self.matches_opt(&OPTS[i]))
+            .filter(|&i| lloyd_subpage_for_opt(&OPTS[i]) == subpage && self.matches_opt(&OPTS[i]))
             .collect();
         let w = ui.available_width();
         let font = FontId::proportional(FONT);
@@ -1902,7 +1902,7 @@ impl Dialog {
             let vr = Rect::from_min_max(Pos2::new(vx, top.min.y), Pos2::new(top.max.x, top.max.y - 1.0));
             let vresp = ui.interact(
                 vr,
-                egui::Id::new(("rustudio_option_value", i)),
+                egui::Id::new(("lloyd_option_value", i)),
                 if disabled || matches!(o.kind, OptKind::IntRange { .. } | OptKind::Action { .. }) {
                     Sense::hover()
                 } else {
@@ -1932,7 +1932,7 @@ impl Dialog {
                     let fmt = |f: f32| if f.fract() == 0.0 { format!("{}", f as u32) } else { format!("{f}") };
                     let current = rs::fps_limit();
                     let arrow = Rect::from_min_max(Pos2::new(top.max.x - 20.0, top.min.y + 1.0), Pos2::new(top.max.x - 2.0, top.max.y - 2.0));
-                    let id = egui::Id::new(("rustudio_option_choice", i));
+                    let id = egui::Id::new(("lloyd_option_choice", i));
                     let editing = self.editing.as_ref().is_some_and(|(e, _)| *e == ei);
                     if editing && !disabled {
                         let er = Rect::from_min_max(Pos2::new(vx + 1.0, top.min.y + 1.0), Pos2::new(arrow.min.x - 2.0, top.max.y - 2.0));
@@ -1940,7 +1940,7 @@ impl Dialog {
                         let te = ui.put(
                             er,
                             egui::TextEdit::singleline(&mut text)
-                                .id(egui::Id::new(("rustudio_option_edit", i)))
+                                .id(egui::Id::new(("lloyd_option_edit", i)))
                                 .hint_text("FPS (empty: Unlimited)")
                                 .font(font.clone())
                                 .margin(egui::Margin::symmetric(2, 1)),
@@ -2038,7 +2038,7 @@ impl Dialog {
                             }
                         });
                     p.text(Pos2::new(vx + 3.0, top.center().y), egui::Align2::LEFT_CENTER, &text, font.clone(), tc);
-                    let id = egui::Id::new(("rustudio_option_choice", i));
+                    let id = egui::Id::new(("lloyd_option_choice", i));
                     if vresp.clicked() {
                         egui::Popup::open_id(ui.ctx(), id);
                     }
@@ -2089,7 +2089,7 @@ impl Dialog {
                         let te = ui.put(
                             er,
                             egui::TextEdit::singleline(&mut text)
-                                .id(egui::Id::new(("rustudio_option_edit", i)))
+                                .id(egui::Id::new(("lloyd_option_edit", i)))
                                 .font(font.clone())
                                 .margin(egui::Margin::symmetric(2, 1)),
                         );
@@ -2151,7 +2151,7 @@ impl Dialog {
                     );
                     let bresp = ui.interact(
                         br,
-                        egui::Id::new(("rustudio_option_action", i)),
+                        egui::Id::new(("lloyd_option_action", i)),
                         if disabled { Sense::hover() } else { Sense::click() },
                     );
                     let fill = if disabled {
@@ -2731,35 +2731,35 @@ mod tests {
     }
 
     #[test]
-    fn newly_wired_settings_sync_to_rustudio_settings() {
+    fn newly_wired_settings_sync_to_lloyd_settings() {
         set("Studio", "Show Diagnostics Bar", Val::Bool(true));
-        assert!(lloyd_core::rustudio_settings::perf_overlay_enabled());
+        assert!(lloyd_core::lloyd_settings::perf_overlay_enabled());
         set("Studio", "Show Diagnostics Bar", Val::Bool(false));
-        assert!(!lloyd_core::rustudio_settings::perf_overlay_enabled());
+        assert!(!lloyd_core::lloyd_settings::perf_overlay_enabled());
 
         set("RenderSettings", "GraphicsMode", Val::Enum(6)); // Vulkan
-        assert_eq!(lloyd_core::rustudio_settings::graphics_api_choice(), "vulkan");
+        assert_eq!(lloyd_core::lloyd_settings::graphics_api_choice(), "vulkan");
         set("RenderSettings", "GraphicsMode", Val::Enum(1)); // Automatic
-        assert_eq!(lloyd_core::rustudio_settings::graphics_api_choice(), "auto");
+        assert_eq!(lloyd_core::lloyd_settings::graphics_api_choice(), "auto");
 
         set("Studio", "Auto-Recovery Interval (Minutes)", Val::Num(2.0));
-        assert_eq!(lloyd_core::rustudio_settings::autosave_interval_secs(), 120);
-        lloyd_core::rustudio_settings::set_autosave_interval_secs(
-            lloyd_core::rustudio_settings::AUTOSAVE_INTERVAL_DEFAULT_SECS,
+        assert_eq!(lloyd_core::lloyd_settings::autosave_interval_secs(), 120);
+        lloyd_core::lloyd_settings::set_autosave_interval_secs(
+            lloyd_core::lloyd_settings::AUTOSAVE_INTERVAL_DEFAULT_SECS,
         );
         reset_all();
     }
 
     #[test]
-    fn every_rustudio_opt_maps_to_a_subpage() {
+    fn every_lloyd_opt_maps_to_a_subpage() {
         let valid = [
             LLOYD_PERF_PAGE,
             LLOYD_CONTROLS_PAGE,
             LLOYD_PLUGINS_PAGE,
             LLOYD_GENERAL_PAGE,
         ];
-        for o in lloyd_core::rustudio_settings::OPTS {
-            let p = rustudio_subpage_for_opt(o);
+        for o in lloyd_core::lloyd_settings::OPTS {
+            let p = lloyd_subpage_for_opt(o);
             assert!(valid.contains(&p), "option {} mapped to unexpected page {}", o.key, p);
         }
     }

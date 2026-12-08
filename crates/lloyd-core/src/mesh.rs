@@ -3458,7 +3458,7 @@ mod v4_skinned_encoder_tests {
     #[test]
     fn parse_obj_scene_splits_groups_and_loads_mtl_textures() {
         let dir = std::env::temp_dir().join(format!(
-            "rustudio_obj_scene_test_{}",
+            "lloyd_obj_scene_test_{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);
@@ -3561,7 +3561,7 @@ f 4 5 6
     #[test]
     fn obj_mtl_bom_spaces_windows_backslashes_and_flags() {
         let dir = std::env::temp_dir().join(format!(
-            "rustudio_obj_mtl_win_test_{}",
+            "lloyd_obj_mtl_win_test_{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);

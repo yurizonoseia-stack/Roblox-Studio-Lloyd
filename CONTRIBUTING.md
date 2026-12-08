@@ -97,7 +97,7 @@ cargo test -p lloyd-render --lib -- render::gpu_tests::renderer_pipelines_build_
 
 If your PR touches Android:
 - Confirm `crates/lloyd-android/manifest.yaml` keeps `package: com.lloyd.robloxstudio`.
-- Confirm the built APK contains only `lib/arm64-v8a/librustudio_android.so` (no Turnip/PanVK/adrenotools `.so` files).
+- Confirm the built APK contains only `lib/arm64-v8a/liblloyd_android.so` (no Turnip/PanVK/adrenotools `.so` files).
 
 ---
 

@@ -1304,8 +1304,8 @@ fn integrate(bodies: &BodySet, s: usize, rec: &BodyRec, u: &[f32; 12], cfg: &Lev
 fn gyro_guarded(r0: &super::pose::M3, w0: Vec3, ib: &super::pose::M3, dt: f32) -> (super::pose::M3, Vec3) {
     use super::pose::{gyro_step, tol_of};
     let (r1, w1) = gyro_step(r0, w0, ib, dt, tol_of(dt));
-    // LLOYD_SOLVER_GYRO_GUARD=off|0 or the lloyd option (crates/lloyd-core/src/rustudio_settings.rs).
-    if !lloyd_core::rustudio_settings::spin_guard() {
+    // LLOYD_SOLVER_GYRO_GUARD=off|0 or the lloyd option (crates/lloyd-core/src/lloyd_settings.rs).
+    if !lloyd_core::lloyd_settings::spin_guard() {
         return (r1, w1);
     }
     // ½ ωᵀ R I Rᵀ ω = ½ ω_bᵀ I ω_b with ω_b = Rᵀω (row-major R).

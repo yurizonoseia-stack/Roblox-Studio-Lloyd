@@ -694,7 +694,7 @@ pub(crate) fn wgpu_setup(mut setup: egui_wgpu::WgpuSetupCreateNew) -> egui_wgpu:
     // Native graphics driver only (Vulkan or OpenGL ES 3).
     #[cfg(target_os = "android")]
     {
-        match lloyd_core::rustudio_settings::graphics_api_choice() {
+        match lloyd_core::lloyd_settings::graphics_api_choice() {
             "gl" => {
                 log::info!("lloyd: user selected OpenGL ES 3 in Studio Settings");
                 setup.instance_descriptor.backends = egui_wgpu::wgpu::Backends::GL;
@@ -748,7 +748,7 @@ pub fn run() -> eframe::Result<()> {
     restore_parent_fds();
     lloyd_core::diagnostics::init();
     log::info!(
-        "RusTudio {} ({}) on {}/{}",
+        "Lloyd Studio {} ({}) on {}/{}",
         env!("CARGO_PKG_VERSION"),
         option_env!("LLOYD_GIT").unwrap_or("unknown commit"),
         std::env::consts::OS,
@@ -1456,8 +1456,8 @@ pub fn run() -> eframe::Result<()> {
     // Studio Settings: the user's for plain runs (src/studio_settings.rs).
     studio_settings::init(layout_store::enabled(&harness));
     // lloyd's own options: likewise only for runs a person drives, never
-    // under LLOYD_DETERMINISTIC (crates/lloyd-core/src/rustudio_settings.rs).
-    lloyd_core::rustudio_settings::init(layout_store::enabled(&harness));
+    // under LLOYD_DETERMINISTIC (crates/lloyd-core/src/lloyd_settings.rs).
+    lloyd_core::lloyd_settings::init(layout_store::enabled(&harness));
     // (a --profile-capture run keeps the settings it chose)
     if harness.run.profile.is_none() {
         lloyd_core::profiler::load_saved_config();

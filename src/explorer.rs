@@ -768,7 +768,7 @@ impl Editor {
         // Only measure text width when the row is actually hot so we don't lay out every
         // visible row's name twice per frame.
         let show_plus = crate::studio_settings::flag("Studio", "Show plus button on hover in Explorer", true);
-        let touch_mode = cfg!(target_os = "android") || lloyd_core::rustudio_settings::mobile_floating_windows();
+        let touch_mode = cfg!(target_os = "android") || lloyd_core::lloyd_settings::mobile_floating_windows();
         let row_hot = show_plus
             && (ui.rect_contains_pointer(rect) || (touch_mode && selected))
             && !egui::DragAndDrop::has_any_payload(ui.ctx());

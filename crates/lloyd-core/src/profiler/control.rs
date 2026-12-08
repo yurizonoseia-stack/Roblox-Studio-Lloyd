@@ -293,7 +293,7 @@ pub const SETTINGS_KEY: &str = "profiler";
 /// defaults for anything missing. Runs that don't load the user's settings
 /// (tests, benches) get the defaults.
 pub fn load_saved_config() {
-    if let Some(v) = crate::rustudio_settings::saved_value(SETTINGS_KEY) {
+    if let Some(v) = crate::lloyd_settings::saved_value(SETTINGS_KEY) {
         match serde_json::from_value::<Config>(v) {
             Ok(cfg) => set_config(cfg),
             Err(e) => eprintln!("lloyd: ignoring the saved profiler settings: {e}"),
@@ -306,7 +306,7 @@ pub fn set_and_save_config(cfg: Config) {
     let v = serde_json::to_value(&cfg).ok();
     set_config(cfg);
     let default = serde_json::to_value(Config::default()).ok();
-    crate::rustudio_settings::set(SETTINGS_KEY, v.filter(|v| Some(v) != default.as_ref()));
+    crate::lloyd_settings::set(SETTINGS_KEY, v.filter(|v| Some(v) != default.as_ref()));
 }
 
 /// A free-form note on what was profiled ("editor: Place.rbxl", "play").

@@ -46,7 +46,7 @@ Please verify the following before requesting review:
 - [ ] Never silently downgrades user quality settings.
 - [ ] Touch & multi-touch isolation respected (floating panels/joystick do not leak pointer events to 3D camera).
 - [ ] `crates/lloyd-android/manifest.yaml` maintains package ID `com.lloyd.robloxstudio`.
-- [ ] Built APK contains only `lib/arm64-v8a/librustudio_android.so`.
+- [ ] Built APK contains only `lib/arm64-v8a/liblloyd_android.so`.
 
 ### Documentation & Engine Gaps
 - [ ] New tuning values documented in `crates/lloyd-core/src/mech.rs`, `mechanics.json`, and `docs/MECHANICS.md`.

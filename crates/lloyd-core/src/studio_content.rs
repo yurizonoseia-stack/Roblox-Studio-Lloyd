@@ -504,7 +504,7 @@ fn write_marker_atomic(path: &Path, content: &str) -> Result<(), String> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     }
-    let tmp = path.with_extension("rustudio_tmp");
+    let tmp = path.with_extension("lloyd_tmp");
     std::fs::write(&tmp, content).map_err(|e| format!("{}: {e}", tmp.display()))?;
     std::fs::rename(&tmp, path).map_err(|e| {
         let _ = std::fs::remove_file(&tmp);
@@ -927,7 +927,7 @@ pub fn fetch_classic_oof_once() {
     static STARTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
     // (LLOYD_NO_STUDIO_FETCH or the lloyd option turns it off)
     if cfg!(test)
-        || !crate::rustudio_settings::classic_death_sound_fetch()
+        || !crate::lloyd_settings::classic_death_sound_fetch()
         || classic_oof().is_file()
         || STARTED.swap(true, std::sync::atomic::Ordering::AcqRel)
     {
@@ -1343,7 +1343,7 @@ fn write_file(root: &Path, name: &str, data: &[u8]) -> Result<(), String> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     }
-    let tmp = path.with_extension("rustudio_tmp");
+    let tmp = path.with_extension("lloyd_tmp");
     std::fs::write(&tmp, data).map_err(|e| format!("{}: {e}", tmp.display()))?;
     std::fs::rename(&tmp, &path).map_err(|e| {
         let _ = std::fs::remove_file(&tmp);

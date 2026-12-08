@@ -5166,7 +5166,7 @@ impl Runtime {
             },
         )?;
         let rs_load_module = lua.create_function(|lua, m: LInst| {
-            let shared: Table = lua.named_registry_value("rustudio_shared")?;
+            let shared: Table = lua.named_registry_value("lloyd_shared")?;
             compile_script(lua, m.0, &shared)
         })?;
         let rs_index = lua.create_function(|lua, (this, key, atom): (LInst, mlua::LuaString, Option<i32>)| {
@@ -5188,7 +5188,7 @@ impl Runtime {
                 })
                 .inspect(|_| signal_timing::flush_immediate(lua))
             })?;
-        lua.set_named_registry_value("rustudio_shared", self.shared.clone())?;
+        lua.set_named_registry_value("lloyd_shared", self.shared.clone())?;
         let (rs_index_raw, rs_newindex_raw) = (rs_index.clone(), rs_newindex.clone());
         security::install_globals(lua)?;
         let (inst_index, inst_newindex, wrap): (Function, Function, Function) =

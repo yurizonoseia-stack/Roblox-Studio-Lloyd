@@ -52,7 +52,7 @@ fn debug() -> bool {
 /// LLOYD_NO_CLIENT_LINK=1 or the lloyd option: off (A/B and perf
 /// checks; the studio path as before).
 pub fn off() -> bool {
-    !lloyd_core::rustudio_settings::client_link()
+    !lloyd_core::lloyd_settings::client_link()
 }
 const NEAR_LEAD_S: f32 = 0.25;
 /// Studs around the character within which a client part's static copy is kept,

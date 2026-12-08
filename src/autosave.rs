@@ -274,7 +274,7 @@ impl AutoSaveState {
     /// Periodic per-frame tick (called from `Lloyd StudioApp::frame()`).
     /// Serializes dirty places and writes recovery files on a background thread.
     pub fn tick(&mut self, doc: &Document, playing: bool) {
-        if !lloyd_core::rustudio_settings::autosave_enabled() {
+        if !lloyd_core::lloyd_settings::autosave_enabled() {
             return;
         }
         if playing || self.pending_recovery.is_some() || !doc.dirty() {
@@ -283,7 +283,7 @@ impl AutoSaveState {
         if (doc.id, doc.revision) == self.last_saved_tuple() {
             return;
         }
-        let interval = Duration::from_secs(lloyd_core::rustudio_settings::autosave_interval_secs());
+        let interval = Duration::from_secs(lloyd_core::lloyd_settings::autosave_interval_secs());
         if self.last_attempt.elapsed() < interval {
             return;
         }
@@ -328,7 +328,7 @@ impl AutoSaveState {
 
     /// Synchronous flush for lifecycle pause / Android `eframe::App::save()`.
     pub fn flush_sync(&mut self, doc: &Document, playing: bool) {
-        if !lloyd_core::rustudio_settings::autosave_enabled() {
+        if !lloyd_core::lloyd_settings::autosave_enabled() {
             return;
         }
         if playing || self.pending_recovery.is_some() || !doc.dirty() {
@@ -356,7 +356,7 @@ impl AutoSaveState {
 
     /// Checks for a matching crash-recovery file after opening a Roblox Cloud place.
     pub fn check_cloud_recovery(&mut self, origin: &CloudOrigin) {
-        if !lloyd_core::rustudio_settings::autosave_enabled() {
+        if !lloyd_core::lloyd_settings::autosave_enabled() {
             return;
         }
         let key = RecoveryKey::Cloud {
@@ -382,7 +382,7 @@ impl AutoSaveState {
 
     /// Checks for a matching crash-recovery file after opening a local place file.
     pub fn check_local_recovery(&mut self, path: &Path) {
-        if !lloyd_core::rustudio_settings::autosave_enabled() {
+        if !lloyd_core::lloyd_settings::autosave_enabled() {
             return;
         }
         let key = RecoveryKey::Local(path.to_path_buf());

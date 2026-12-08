@@ -95,7 +95,7 @@ impl CrashDialogState {
         let mut export_clicked = false;
         let mut copy_clicked = false;
 
-        egui::Area::new(egui::Id::new("rustudio_crash_dialog_backdrop"))
+        egui::Area::new(egui::Id::new("lloyd_crash_dialog_backdrop"))
             .order(egui::Order::Foreground)
             .fixed_pos(screen.min)
             .show(ctx, |ui| {
@@ -116,7 +116,7 @@ impl CrashDialogState {
             });
 
         egui::Window::new("Previous Session Crashed")
-            .id(egui::Id::new("rustudio_crash_dialog"))
+            .id(egui::Id::new("lloyd_crash_dialog"))
             .order(egui::Order::Foreground)
             .collapsible(false)
             .resizable(true)

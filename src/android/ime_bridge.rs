@@ -1,5 +1,5 @@
 //! Native Android `InputConnection` bridge from `LloydStudioActivity.java` directly
-//! into RusTudio's real egui text fields (Script Editor, Properties, etc.) with
+//! into Lloyd Studio's real egui text fields (Script Editor, Properties, etc.) with
 //! zero fake EditText overlay.
 
 use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};

@@ -2131,7 +2131,7 @@ mod tests {
 
     #[test]
     fn plugin_button_healthy_installed() {
-        let dir = std::env::temp_dir().join(format!("rustudio_tb_test_healthy_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lloyd_tb_test_healthy_{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let file = dir.join("Plugin.rbxm");
         std::fs::write(&file, b"<roblox!>test-payload").unwrap();
@@ -2149,7 +2149,7 @@ mod tests {
 
     #[test]
     fn plugin_button_missing_or_zero_byte_file_shows_reinstall_enabled() {
-        let dir = std::env::temp_dir().join(format!("rustudio_tb_test_missing_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lloyd_tb_test_missing_{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let asset = super::Asset { id: 23456, price: super::Price::Free, ..Default::default() };
 
@@ -2175,7 +2175,7 @@ mod tests {
 
     #[test]
     fn plugin_button_disabled_shows_enable_enabled() {
-        let dir = std::env::temp_dir().join(format!("rustudio_tb_test_disabled_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lloyd_tb_test_disabled_{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let file = dir.join("Plugin.rbxm");
         std::fs::write(&file, b"<roblox!>test-payload").unwrap();
@@ -2193,7 +2193,7 @@ mod tests {
 
     #[test]
     fn plugin_button_unloaded_in_host_shows_reload_enabled() {
-        let dir = std::env::temp_dir().join(format!("rustudio_tb_test_reload_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lloyd_tb_test_reload_{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let file = dir.join("Plugin.rbxm");
         std::fs::write(&file, b"<roblox!>test-payload").unwrap();

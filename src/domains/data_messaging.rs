@@ -101,8 +101,8 @@ struct Transport {
 }
 pub fn install_backend(lua:&Lua,local:bool)->mlua::Result<()> {
     if local{return Ok(())}
-    let remote:Table=lua.named_registry_value("rustudio_messaging_remote")?;
-    let wire:Table=lua.named_registry_value("rustudio_data_wire")?;
+    let remote:Table=lua.named_registry_value("lloyd_messaging_remote")?;
+    let wire:Table=lua.named_registry_value("lloyd_data_wire")?;
     let submit=lua.create_function(|lua,(target,args):(String,String)|{
         let args:serde_json::Value=serde_json::from_str(&args).map_err(mlua::Error::external)?;
         if lua.app_data_ref::<Transport>().is_none(){

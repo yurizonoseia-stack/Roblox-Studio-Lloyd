@@ -1014,7 +1014,7 @@ pub fn install(lua: &Lua) -> mlua::Result<()> {
 
 /// First argument marking a client → server message as the engine's own
 /// (not a RemoteEvent's).
-const ENGINE_MSG: &[u8] = b"\x01rustudio.gui_input";
+const ENGINE_MSG: &[u8] = b"\x01lloyd.gui_input";
 
 /// Whether a client → server message is one of this domain's (play.rs
 /// hands those to `engine_message` instead of OnServerEvent).

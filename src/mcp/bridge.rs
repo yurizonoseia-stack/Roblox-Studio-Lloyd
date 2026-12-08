@@ -5,8 +5,8 @@
 //! endpoint, with the token from the MCP settings file.
 //!
 //! The tool list is this binary's own catalogue (so it is there even before
-//! a window is open) plus two of the bridge's: `rustudio_windows` lists the
-//! open windows and `rustudio_use_window` picks one by pid. Without a pick
+//! a window is open) plus two of the bridge's: `lloyd_windows` lists the
+//! open windows and `lloyd_use_window` picks one by pid. Without a pick
 //! it uses `--pid`, else the only window, else the one updated last.
 
 use std::io::{BufRead, Read, Write};
@@ -63,22 +63,22 @@ impl Bridge {
             return list
                 .into_iter()
                 .find(|v| v["pid"].as_u64() == Some(pid))
-                .ok_or_else(|| format!("lloyd pid {pid} has no MCP on (closed, or MCP turned off); rustudio_windows lists the others"));
+                .ok_or_else(|| format!("lloyd pid {pid} has no MCP on (closed, or MCP turned off); lloyd_windows lists the others"));
         }
         list.into_iter().next().ok_or_else(|| "No lloyd window has MCP on. Open lloyd and turn MCP on (the MCP button in the top bar, beside Collaborate).".into())
     }
 
     fn call(&mut self, name: &str, args: &J) -> J {
         match name {
-            "rustudio_windows" => {
+            "lloyd_windows" => {
                 let list = sessions::list();
                 let chosen = self.window().ok().and_then(|w| w["pid"].as_u64());
                 text(
-                    serde_json::to_string_pretty(&json!({ "windows": list, "using_pid": chosen, "how": "rustudio_use_window picks one by pid" })).unwrap_or_default(),
+                    serde_json::to_string_pretty(&json!({ "windows": list, "using_pid": chosen, "how": "lloyd_use_window picks one by pid" })).unwrap_or_default(),
                     false,
                 )
             }
-            "rustudio_use_window" => {
+            "lloyd_use_window" => {
                 let pid = args.get("pid").and_then(|p| p.as_u64());
                 match pid {
                     None => {
@@ -122,15 +122,15 @@ impl Bridge {
                 result(&id, json!({
                     "protocolVersion": version,
                     "capabilities": { "tools": { "listChanged": false } },
-                    "serverInfo": { "name": "lloyd", "title": "RuStudio", "version": env!("CARGO_PKG_VERSION") },
-                    "instructions": "Drives open RuStudio windows (a native Roblox Studio) live: the place tree, properties, scripts, Luau in edit / Play, Output, screenshots, Play / Stop, place files and Team Create. Calls go to one window: rustudio_windows lists them, rustudio_use_window picks one (else the only / most recent). Paths are GetFullName paths. On a live Team Create place writes reach every collaborator; script edits become drafts (team_create_commit_drafts, then team_create_wait).",
+                    "serverInfo": { "name": "lloyd", "title": "Lloyd Studio", "version": env!("CARGO_PKG_VERSION") },
+                    "instructions": "Drives open Lloyd Studio windows (a native Roblox Studio) live: the place tree, properties, scripts, Luau in edit / Play, Output, screenshots, Play / Stop, place files and Team Create. Calls go to one window: lloyd_windows lists them, lloyd_use_window picks one (else the only / most recent). Paths are GetFullName paths. On a live Team Create place writes reach every collaborator; script edits become drafts (team_create_commit_drafts, then team_create_wait).",
                 }))
             }
             "ping" => result(&id, json!({})),
             "tools/list" => {
                 let mut tools = super::tools::list();
-                tools.push(json!({ "name": "rustudio_windows", "description": "Lists the open lloyd windows with MCP on (pid, title, place, mode, url) and which one calls go to.", "inputSchema": { "type": "object", "properties": {} }, "annotations": { "readOnlyHint": true } }));
-                tools.push(json!({ "name": "rustudio_use_window", "description": "Sends the following calls to the lloyd window with this pid (omit pid for the most recently updated one).", "inputSchema": { "type": "object", "properties": { "pid": { "type": "integer" } } }, "annotations": { "readOnlyHint": true } }));
+                tools.push(json!({ "name": "lloyd_windows", "description": "Lists the open lloyd windows with MCP on (pid, title, place, mode, url) and which one calls go to.", "inputSchema": { "type": "object", "properties": {} }, "annotations": { "readOnlyHint": true } }));
+                tools.push(json!({ "name": "lloyd_use_window", "description": "Sends the following calls to the lloyd window with this pid (omit pid for the most recently updated one).", "inputSchema": { "type": "object", "properties": { "pid": { "type": "integer" } } }, "annotations": { "readOnlyHint": true } }));
                 result(&id, json!({ "tools": tools }))
             }
             "tools/call" => {
@@ -184,7 +184,7 @@ mod tests {
         assert_eq!(init["result"]["protocolVersion"], "2025-06-18");
         let list = b.handle(&json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list" })).unwrap();
         let names: Vec<&str> = list["result"]["tools"].as_array().unwrap().iter().filter_map(|t| t["name"].as_str()).collect();
-        assert!(names.contains(&"run_luau") && names.contains(&"rustudio_windows"));
+        assert!(names.contains(&"run_luau") && names.contains(&"lloyd_windows"));
         let call = b.handle(&json!({ "jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": { "name": "get_tree" } })).unwrap();
         assert_eq!(call["result"]["isError"], true);
         assert!(call["result"]["content"][0]["text"].as_str().unwrap().contains("No lloyd window has MCP on"));

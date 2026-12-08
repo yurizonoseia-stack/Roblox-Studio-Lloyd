@@ -155,7 +155,7 @@ impl Game {
             // Weak-GPU mode and the renderer's binding set (gpu_caps.rs),
             // before automatic_quality below takes its first level.
             let caps = lloyd_render::gpu_caps::GpuCaps::of_adapter(&rs.adapter, &rs.device);
-            lloyd_core::rustudio_settings::set_weak_gpu(lloyd_render::gpu_caps::decide_lowend(&caps));
+            lloyd_core::lloyd_settings::set_weak_gpu(lloyd_render::gpu_caps::decide_lowend(&caps));
             // The driver's pipeline cache from the last run, before the
             // first pipelines are made (pipeline_cache.rs).
             lloyd_render::pipeline_cache::init(&rs.device, &rs.adapter.get_info(), lloyd_core::assets::cache_dir());

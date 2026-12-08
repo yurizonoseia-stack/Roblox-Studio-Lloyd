@@ -3327,7 +3327,7 @@ Connections: {{
 
     #[test]
     fn fbx_external_windows_path_and_raw_base64_texture() {
-        let dir = std::env::temp_dir().join(format!("rustudio_fbx_tex_test_{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lloyd_fbx_tex_test_{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("Textures")).unwrap();
         let png_bytes = b"\x89PNG\r\n\x1a\nFAKE_PNG_DATA".to_vec();

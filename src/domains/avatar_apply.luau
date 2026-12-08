@@ -455,8 +455,8 @@ local function apply(self, d, reset, name)
 	local present = {}
 	for _, acc in char:GetChildren() do
 		if acc:IsA("Accoutrement") then
-			local id = acc:GetAttribute("RustudioAssetId")
-			local k = id and (tostring(id) .. (acc:GetAttribute("RustudioLayered") and "L" or "R"))
+			local id = acc:GetAttribute("LloydAssetId")
+			local k = id and (tostring(id) .. (acc:GetAttribute("LloydLayered") and "L" or "R"))
 			if k and want[k] then
 				present[k] = acc
 			elseif reset or (k and had[k]) then
@@ -485,8 +485,8 @@ local function apply(self, d, reset, name)
 					end
 					wl.Puffiness = math.clamp(a.Puffiness or 1, -1, 1)
 				end
-				acc:SetAttribute("RustudioAssetId", a.AssetId)
-				acc:SetAttribute("RustudioLayered", a.IsLayered or nil)
+				acc:SetAttribute("LloydAssetId", a.AssetId)
+				acc:SetAttribute("LloydLayered", a.IsLayered or nil)
 				attach(char, acc, a)
 			end
 			if m then
@@ -786,7 +786,7 @@ local stub_warned = {}
 local function stub_warn(name)
 	if not stub_warned[name] then
 		stub_warned[name] = true
-		warn("WrapTarget:" .. name .. " is a stub in rustudio: the texture comes back unchanged (not re-projected)")
+		warn("WrapTarget:" .. name .. " is a stub in lloyd: the texture comes back unchanged (not re-projected)")
 	end
 end
 

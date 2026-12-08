@@ -31,7 +31,7 @@ pub(super) fn connection(lua: &Lua, disconnect: mlua::Function) -> mlua::Result<
         disconnect: Some(disconnect),
     })
 }
-const MARKER: &[u8] = b"\x01rustudio.web_social";
+const MARKER: &[u8] = b"\x01lloyd.web_social";
 pub fn is_engine_msg(args: &[Xfer]) -> bool {
     matches!(args.first(),Some(Xfer::Str(s)) if s==MARKER)
 }

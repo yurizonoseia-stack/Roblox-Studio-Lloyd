@@ -443,7 +443,7 @@ impl Editor {
             return;
         }
         #[cfg(not(target_os = "android"))]
-        copy_row(ui, "claude CLI, any open window (recommended)", "A stdio bridge: finds the lloyd windows with MCP on and talks to the newest (rustudio_use_window picks another).", &sn.claude_stdio);
+        copy_row(ui, "claude CLI, any open window (recommended)", "A stdio bridge: finds the lloyd windows with MCP on and talks to the newest (lloyd_use_window picks another).", &sn.claude_stdio);
         ui.horizontal(|ui| {
             if ui.button("Add to the claude CLI").on_hover_text(&sn.claude_stdio).clicked() {
                 let r = std::process::Command::new("claude").args(["mcp", "add", "--scope", "user", "lloyd", "--", &exe(), "mcp"]).output();

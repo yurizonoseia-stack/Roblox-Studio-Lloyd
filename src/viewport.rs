@@ -185,7 +185,7 @@ fn gui_drag_active() -> bool {
 fn gui_precise_pointer() -> bool {
     !cfg!(target_os = "android")
         || lloyd_engine::touch_input::kbm_active()
-        || lloyd_core::rustudio_settings::virtual_mouse_enabled()
+        || lloyd_core::lloyd_settings::virtual_mouse_enabled()
 }
 
 fn gui_handle_hit_radius() -> f32 {
@@ -1355,16 +1355,16 @@ impl Editor {
         let visible = rect.intersect(ui.clip_rect());
         self.game.viewport_rect = rect;
         lloyd_render::grass_temporal::tick(&mut self.game.cam, ui.ctx());
-        self.ui.show_view_selector = lloyd_core::rustudio_settings::show_view_selector();
+        self.ui.show_view_selector = lloyd_core::lloyd_settings::show_view_selector();
         let selector = Self::view_selector_rect(rect);
         let native_view_selector = self
             .builtin_tools
-            .use_native(lloyd_core::rustudio_settings::BuiltinTool::ViewSelector)
+            .use_native(lloyd_core::lloyd_settings::BuiltinTool::ViewSelector)
             && self.ui.show_view_selector;
         let ctx = ui.ctx().clone();
         let modal_open = lloyd_engine::touch_input::is_modal_open()
             || egui::Popup::is_any_open(&ctx)
-            || ctx.data(|d| d.get_temp::<bool>(egui::Id::new("rustudio_modal_open")).unwrap_or(false));
+            || ctx.data(|d| d.get_temp::<bool>(egui::Id::new("lloyd_modal_open")).unwrap_or(false));
         let mobile_window_rects = self.mobile_window_rects.clone();
         let vm_pad_rect = self.game.touch.zones.virtual_mouse_pad;
         let vm_pill_rect = self.game.touch.zones.virtual_mouse_pill;
@@ -1468,7 +1468,7 @@ impl Editor {
             }
         }
         // Editor virtual joystick (left side) & right-side touch camera rotation (Edit mode only).
-        self.joystick_config.enabled = lloyd_core::rustudio_settings::joystick_enabled();
+        self.joystick_config.enabled = lloyd_core::lloyd_settings::joystick_enabled();
         let joystick_cfg = self.joystick_config;
         let show_joystick = !driving && joystick_cfg.enabled && !lloyd_engine::touch_input::kbm_active();
         if self.editor_joystick.update_fade(show_joystick, dt) {
@@ -1516,7 +1516,7 @@ impl Editor {
             });
             if show_joystick && self.editor_joystick.tick_hold_to_hide(&ctx, window_unfocused) {
                 self.joystick_config.enabled = false;
-                lloyd_core::rustudio_settings::set_joystick_enabled(false);
+                lloyd_core::lloyd_settings::set_joystick_enabled(false);
                 self.info("On-screen joystick hidden. Re-enable it in View menu or Studio Settings.");
             }
             if self.editor_joystick.apply_to_camera(
@@ -1631,7 +1631,7 @@ impl Editor {
             self.toolbox_vf = if !hide_editor_vf
                 && self
                     .builtin_tools
-                    .use_native(lloyd_core::rustudio_settings::BuiltinTool::Toolbox)
+                    .use_native(lloyd_core::lloyd_settings::BuiltinTool::Toolbox)
             {
                 self.toolbox.preview.frames(&mut self.game.doc)
             } else {
@@ -1660,7 +1660,7 @@ impl Editor {
             && !alt
             && self
                 .builtin_tools
-                .use_native(lloyd_core::rustudio_settings::BuiltinTool::TerrainEditor)
+                .use_native(lloyd_core::lloyd_settings::BuiltinTool::TerrainEditor)
             && self
                 .terrain_ed
                 .tool
@@ -1710,7 +1710,7 @@ impl Editor {
             if !driving {
                 direct_drag.extend_from_slice(&self.mobile_drag_rects);
                 let modal_drags = ctx.data(|d| {
-                    d.get_temp::<Vec<egui::Rect>>(egui::Id::new("rustudio_modal_direct_drag"))
+                    d.get_temp::<Vec<egui::Rect>>(egui::Id::new("lloyd_modal_direct_drag"))
                         .unwrap_or_default()
                 });
                 direct_drag.extend(modal_drags);
@@ -1773,7 +1773,7 @@ impl Editor {
             .is_some_and(|p| p.mode == lloyd_engine::runtime::RunMode::Play);
         let roblox_dragger_idle = self
             .builtin_tools
-            .use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Draggers)
+            .use_roblox(lloyd_core::lloyd_settings::BuiltinTool::Draggers)
             && self.tool == Tool::None;
         let pointer_on_joystick = pointer.is_some_and(|p| joystick_zone.is_some_and(|jr| jr.contains(p)));
         let press_started_on_joystick = ctx
@@ -1845,7 +1845,7 @@ impl Editor {
         }
         self.hud.viewport_drawn |= self.game.viewport_drawn;
 
-        if !self.clean_view && lloyd_core::rustudio_settings::perf_overlay_enabled() {
+        if !self.clean_view && lloyd_core::lloyd_settings::perf_overlay_enabled() {
             self.perf_overlay.draw(&ctx, rect);
         }
 
@@ -1944,7 +1944,7 @@ impl Editor {
             && !alt
             && self
                 .builtin_tools
-                .use_native(lloyd_core::rustudio_settings::BuiltinTool::TerrainEditor)
+                .use_native(lloyd_core::lloyd_settings::BuiltinTool::TerrainEditor)
             && self.terrain_brush_ui(&ctx, rect, &resp, pointer, &painter);
 
         if self.part_drag.is_some() {
@@ -2239,7 +2239,7 @@ impl Editor {
         if !self.game.is_playing()
             && self
                 .builtin_tools
-                .use_native(lloyd_core::rustudio_settings::BuiltinTool::Toolbox)
+                .use_native(lloyd_core::lloyd_settings::BuiltinTool::Toolbox)
         {
             self.toolbox_viewport_drop(ui, rect, &resp);
         }
@@ -2740,7 +2740,7 @@ impl Editor {
         }
         if !self
             .builtin_tools
-            .use_native(lloyd_core::rustudio_settings::BuiltinTool::ViewSelector)
+            .use_native(lloyd_core::lloyd_settings::BuiltinTool::ViewSelector)
             || !self.ui.show_view_selector
         {
             ui.ctx().data_mut(|d| {
@@ -2786,7 +2786,7 @@ impl Editor {
                 if elapsed >= crate::editor_joystick::HOLD_HIDE_DURATION {
                     ui.ctx().data_mut(|d| d.remove::<(Pos2, std::time::Instant)>(hold_id));
                     self.ui.show_view_selector = false;
-                    lloyd_core::rustudio_settings::set_show_view_selector(false);
+                    lloyd_core::lloyd_settings::set_show_view_selector(false);
                     self.info("View Selector hidden. Re-enable it in View menu or Studio Settings.");
                     return;
                 } else if elapsed >= crate::editor_joystick::HOLD_HIDE_SHOW_DELAY {

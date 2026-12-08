@@ -923,7 +923,7 @@ fn deferred_builtin_plugins_load_on_first_use() {
 
 #[test]
 fn builtin_tool_selector_registers_one_of_each_and_never_materializes_unchosen() {
-    use lloyd_core::rustudio_settings::{BuiltinTool, BuiltinToolChoices, ToolImpl};
+    use lloyd_core::lloyd_settings::{BuiltinTool, BuiltinToolChoices, ToolImpl};
 
     temp_data();
     let dir = std::env::temp_dir().join(format!("lloyd-tool-selector-{}", std::process::id()));

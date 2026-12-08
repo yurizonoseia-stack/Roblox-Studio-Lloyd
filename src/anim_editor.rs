@@ -3740,7 +3740,7 @@ impl Editor {
             let w = (screen.width() * 0.86).clamp(320.0, 760.0);
             let h = (screen.height() * 0.44).clamp(240.0, 380.0);
             let resp = egui::Window::new("Animation Editor")
-                .id(egui::Id::new("rustudio_native_anim_editor"))
+                .id(egui::Id::new("lloyd_native_anim_editor"))
                 .open(&mut open)
                 .default_size(Vec2::new(w, h))
                 .default_pos(Pos2::new(
@@ -3769,7 +3769,7 @@ impl Editor {
                 self.ui.anim.focus_next = None;
             }
             let resp = egui::Window::new("Avatar Setup & Rig Inspector")
-                .id(egui::Id::new("rustudio_avatar_setup"))
+                .id(egui::Id::new("lloyd_avatar_setup"))
                 .open(&mut open)
                 .default_size(Vec2::new(360.0, 420.0))
                 .resizable(true)
@@ -3793,7 +3793,7 @@ impl Editor {
                 self.ui.anim.focus_next = None;
             }
             let resp = egui::Window::new("Accessory Fitter")
-                .id(egui::Id::new("rustudio_accessory_fitter"))
+                .id(egui::Id::new("lloyd_accessory_fitter"))
                 .open(&mut open)
                 .default_size(Vec2::new(360.0, 380.0))
                 .resizable(true)
@@ -3817,7 +3817,7 @@ impl Editor {
                 self.ui.anim.focus_next = None;
             }
             let resp = egui::Window::new("Layered Clothing / Wrap Inspector")
-                .id(egui::Id::new("rustudio_adaptive_wrap"))
+                .id(egui::Id::new("lloyd_adaptive_wrap"))
                 .open(&mut open)
                 .default_size(Vec2::new(380.0, 360.0))
                 .resizable(true)
@@ -3841,7 +3841,7 @@ impl Editor {
                 self.ui.anim.focus_next = None;
             }
             let resp = egui::Window::new("UGC Validation")
-                .id(egui::Id::new("rustudio_ugc_validation"))
+                .id(egui::Id::new("lloyd_ugc_validation"))
                 .open(&mut open)
                 .default_size(Vec2::new(380.0, 380.0))
                 .resizable(true)
@@ -7214,7 +7214,7 @@ impl Editor {
         };
 
         egui::Window::new(title)
-            .id(egui::Id::new("rustudio_publish_asset_modal"))
+            .id(egui::Id::new("lloyd_publish_asset_modal"))
             .order(egui::Order::Foreground)
             .open(&mut open)
             .collapsible(false)

@@ -250,8 +250,8 @@ pub fn run(app: AndroidApp) {
     // Studio Settings: the user's, kept in the app's folder (as a plain
     // desktop run keeps them; src/studio_settings.rs).
     crate::studio_settings::init(true);
-    lloyd_core::rustudio_settings::init(true);
-    jni::set_display_cutout_mode(lloyd_core::rustudio_settings::display_cutout_mode() == "avoid");
+    lloyd_core::lloyd_settings::init(true);
+    jni::set_display_cutout_mode(lloyd_core::lloyd_settings::display_cutout_mode() == "avoid");
     // A place or model this activity was started with (VIEW intent,
     // content: URI): copied into the app's folder and opened.
     let open = storage::launch_file(&app);
@@ -264,7 +264,7 @@ pub fn run(app: AndroidApp) {
         // crate::wgpu_setup made them); uncapped (AutoNoVsync) unless the
         // user explicitly selected Wait for vsync ("fifo") in Settings.
         wgpu_options: crate::offscreen::wgpu_options_with(
-            lloyd_core::rustudio_settings::performance_value("present") == "novsync",
+            lloyd_core::lloyd_settings::performance_value("present") == "novsync",
             crate::wgpu_setup,
         ),
         // eframe's own window state file would go through `directories`,
@@ -495,11 +495,11 @@ pub mod touch {
 
     /// (The 3D view's first-run quality is Automatic from the lowest
     /// level, in weak-GPU mode, at 75% 3D resolution: gpu_caps.rs
-    /// `weak_reason`, rustudio_settings.rs `choice_default`.)
+    /// `weak_reason`, lloyd_settings.rs `choice_default`.)
     pub fn setup(app: &mut crate::app::Lloyd StudioApp, ctx: &egui::Context) {
         let saved = crate::layout_store::load();
         // (the window's size isn't known until the first frame: auto_zoom)
-        let explicit_scale = lloyd_core::rustudio_settings::ui_scale();
+        let explicit_scale = lloyd_core::lloyd_settings::ui_scale();
         app.ed.auto_zoom = explicit_scale.is_none() && saved.as_ref().and_then(|l| l.zoom).is_none();
         ctx.options_mut(|o| {
             // A finger lands less precisely than a pointer: a press that
@@ -536,7 +536,7 @@ pub mod touch {
                 }
             }
         }
-        if let Some(scale) = lloyd_core::rustudio_settings::ui_scale() {
+        if let Some(scale) = lloyd_core::lloyd_settings::ui_scale() {
             ed.ui.zoom = scale;
             ed.auto_zoom = false;
             return;

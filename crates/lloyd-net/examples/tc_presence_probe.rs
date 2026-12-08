@@ -28,8 +28,8 @@ fn main() {
             _ => {}
         }
     }
-    let script=model.dom().descendants().find(|i|i.class.as_str()=="ModuleScript" && i.name=="rustudio_script_probe"
-        && model.dom().get_by_ref(i.parent()).is_some_and(|p|p.name=="rustudio_tc_test")
+    let script=model.dom().descendants().find(|i|i.class.as_str()=="ModuleScript" && i.name=="lloyd_script_probe"
+        && model.dom().get_by_ref(i.parent()).is_some_and(|p|p.name=="lloyd_tc_test")
         && matches!(i.properties.get(&"Attributes".into()),Some(rbx_types::Variant::Attributes(a)) if matches!(a.get("Lloyd StudioSyncProbe"),Some(rbx_types::Variant::Bool(true)))))
         .and_then(|i|model.server_id(i.referent())).expect("marked test script");
     let player=model.dom().descendants().find(|i|i.class.as_str()=="Player" && matches!(i.properties.get(&"UserId".into()),Some(rbx_types::Variant::Int64(id)) if *id as u64==user))

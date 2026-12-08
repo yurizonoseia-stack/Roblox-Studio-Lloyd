@@ -189,7 +189,7 @@ fn hero_secondary_button(ui: &mut egui::Ui, width: f32, label: &str) -> egui::Re
 impl Updater {
     pub fn start() -> Self {
         let stage = Arc::new(Mutex::new(Stage::Checking));
-        let off = !lloyd_core::rustudio_settings::update_check();
+        let off = !lloyd_core::lloyd_settings::update_check();
         if off {
             *stage.lock().unwrap() = Stage::Current;
         } else {

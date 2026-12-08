@@ -97,8 +97,8 @@ pub fn cache_dir() -> PathBuf {
 /// An optional local asset store: a folder of `<id>` or `<id>.<ext>` files,
 /// named by `LLOYD_LOCAL_ASSETS`. Off unless that is set. Read only.
 pub fn local_assets_dir() -> Option<PathBuf> {
-    // (or the lloyd option: crates/lloyd-core/src/rustudio_settings.rs)
-    crate::rustudio_settings::local_assets()
+    // (or the lloyd option: crates/lloyd-core/src/lloyd_settings.rs)
+    crate::lloyd_settings::local_assets()
 }
 
 fn local_asset(id: u64) -> Option<Vec<u8>> {
@@ -484,7 +484,7 @@ pub fn resolve(id: &str, doc_dir: Option<&Path>) -> Option<PathBuf> {
             // replacement) for it; lloyd plays the classic Oof once fetched.
             if matches!(rest.to_ascii_lowercase().as_str(), "sounds/uuhhh.mp3" | "sounds/uuhhh.wav") {
                 let classic = crate::studio_content::classic_oof();
-                if classic.is_file() && crate::rustudio_settings::classic_death_sound_use() {
+                if classic.is_file() && crate::lloyd_settings::classic_death_sound_use() {
                     return Some(classic);
                 }
                 crate::studio_content::fetch_classic_oof_once();

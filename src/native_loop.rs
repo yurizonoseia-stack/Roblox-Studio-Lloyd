@@ -262,7 +262,7 @@ impl ApplicationHandler<UserEvent> for NativeLoop<'_> {
 
 impl NativeLoop<'_> {
     fn pace_period(&mut self, event_loop: &ActiveEventLoop) -> Option<Duration> {
-        let cap_mhz = lloyd_core::rustudio_settings::fps_limit().map_or(0, |f| (f * 1000.0).round() as u32);
+        let cap_mhz = lloyd_core::lloyd_settings::fps_limit().map_or(0, |f| (f * 1000.0).round() as u32);
         let mhz = if cap_mhz > 0 {
             cap_mhz
         } else if self.pace_refresh && eframe::egui_wgpu::winit::root_surface_uses_mailbox() {

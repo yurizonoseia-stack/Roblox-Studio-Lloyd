@@ -1,4 +1,4 @@
--- rustudio engine library: services and members written in Luau, following
+-- lloyd engine library: services and members written in Luau, following
 -- the public Roblox docs. Loaded once per runtime after the prelude.
 local create, fire = ...
 local M = __rs_lua_methods
@@ -25,7 +25,7 @@ ypcall = pcall
 Spawn = spawn
 Delay = delay
 ElapsedTime = elapsedTime
-function version() return "0.2.0 (rustudio)" end
+function version() return "0.2.0 (lloyd)" end
 -- A plugin's thread (identity 5) also prints its asset id: -2 for a local
 -- plugin (measured in Studio 0.747).
 local rs_plugin_asset = __rs_plugin_asset

@@ -236,7 +236,7 @@ pub fn to_chrome(cap: &Capture) -> Value {
             "gpu": cap.meta.gpu,
             "render_track": cap.render_track,
             "counter_units": units,
-            "rustudio_extensions": cap.extensions,
+            "lloyd_extensions": cap.extensions,
         }
     })
 }
@@ -421,7 +421,7 @@ fn from_chrome(events: &[Value], other: Option<&Value>) -> Result<Capture, Strin
         cap.meta.alloc_tracked = o.get("alloc_tracked").and_then(Value::as_bool).unwrap_or(false);
         cap.meta.gpu = s("gpu").unwrap_or_default();
         cap.render_track = o.get("render_track").and_then(Value::as_u64).map(|v| v as u32);
-        if let Some(ext) = o.get("rustudio_extensions").and_then(Value::as_object) {
+        if let Some(ext) = o.get("lloyd_extensions").and_then(Value::as_object) {
             cap.extensions = ext.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
         }
     } else {

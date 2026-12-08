@@ -341,7 +341,7 @@ impl Touch {
     fn modal_active(ctx: &egui::Context) -> bool {
         is_modal_open()
             || egui::Popup::is_any_open(ctx)
-            || ctx.data(|d| d.get_temp::<bool>(egui::Id::new("rustudio_modal_open")).unwrap_or(false))
+            || ctx.data(|d| d.get_temp::<bool>(egui::Id::new("lloyd_modal_open")).unwrap_or(false))
     }
 
     /// Whether `pos` is on the unobstructed 3D view itself (not a window,

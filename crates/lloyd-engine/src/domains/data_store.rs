@@ -156,7 +156,7 @@ pub fn install(lua: &Lua, local_mode: bool) -> mlua::Result<()> {
             })
         })?,
     )?;
-    lua.set_named_registry_value("rustudio_data_wire", wire.clone())?;
+    lua.set_named_registry_value("lloyd_data_wire", wire.clone())?;
     lua.load(SOURCE)
         .set_name("=lloyd.data.store")
         .call::<()>((local_mode, wire))
@@ -542,7 +542,7 @@ local standard=__rs_lua_methods.GetDataStore({},'mock');local ok,e=pcall(standar
         let parent = d.find_child(root, "ServerScriptService").unwrap();
         let script=d.dom.insert(parent,InstanceBuilder::new("Script").with_name("DataLiveScratch").with_property("Source",r#"
 assert(game.GameId==10000000007 and game.PlaceId==10000000000008)
-local name='rustudio_rt_'..os.time();shared.testStore=name
+local name='lloyd_rt_'..os.time();shared.testStore=name
 local d=game:GetService('DataStoreService'):GetDataStore(name)
 local observed={};local watch=d:OnUpdate('roundtrip',function(value)table.insert(observed,value and value.n or'gone')end)
 local options=Instance.new('DataStoreSetOptions');options:SetMetadata({origin='lloyd-live'})

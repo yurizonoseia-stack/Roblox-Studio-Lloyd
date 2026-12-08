@@ -2064,7 +2064,7 @@ impl Physics {
                 // integrated over that solve's dt = L·h (STEP §4.1a): one force function
                 // call per own solve with k = L substeps of h (Studio; FInt
                 // SimAdaptiveHumanoidPDControllerSubstepMultiplier live 1).
-                // LLOYD_SOLVER_LAB_SLOT3=L (harness, run_rustudio_play.py): Studio's tick
+                // LLOYD_SOLVER_LAB_SLOT3=L (harness, run_lloyd_play.py): Studio's tick
                 // labs step the world with workspace:StepPhysics from Edit, where the
                 // Humanoid's frame step does not refresh its slot-3 request: the recordings
                 // walk at level 2 throughout, also pressed against a moving block where the

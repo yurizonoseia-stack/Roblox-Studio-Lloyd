@@ -1078,7 +1078,7 @@ pub fn parse_zip_3d(bytes: &[u8]) -> Result<Zip3DScene, String> {
     }
 
     let seq = ZIP_SEQ.fetch_add(1, Ordering::Relaxed);
-    let tmp_dir = std::env::temp_dir().join(format!("rustudio_gltf_zip_{}_{}", std::process::id(), seq));
+    let tmp_dir = std::env::temp_dir().join(format!("lloyd_gltf_zip_{}_{}", std::process::id(), seq));
     std::fs::create_dir_all(&tmp_dir)
         .map_err(|e| format!("Could not create temp dir for ZIP extraction: {e}"))?;
     let _guard = TempDirGuard(tmp_dir.clone());
@@ -6790,7 +6790,7 @@ mod gltf_import_tests {
         assert!(parts.iter().all(|p| p.diffuse_texture.is_some()), "all 3 texture sources must resolve");
 
         let tmp = std::env::temp_dir().join(format!(
-            "rustudio_obj_sel_test_{}_{}",
+            "lloyd_obj_sel_test_{}_{}",
             std::process::id(),
             SEQ.fetch_add(1, Ordering::Relaxed)
         ));

@@ -260,7 +260,7 @@ pub fn run<A: eframe::App>(
 /// The interactive window presents in mailbox mode (Settings > lloyd >
 /// Performance > Presentation, `LLOYD_PERF_PRESENT=fifo` forces Fifo).
 pub fn interactive_mailbox() -> bool {
-    lloyd_core::rustudio_settings::performance_value("present") != "fifo"
+    lloyd_core::lloyd_settings::performance_value("present") != "fifo"
 }
 
 /// eframe's wgpu setup, shared by the desktop window, the player and the
@@ -353,7 +353,7 @@ fn perf_present_override() -> Option<String> {
     std::env::var("LLOYD_PERF_PRESENT")
         .ok()
         .or_else(|| {
-            lloyd_core::rustudio_settings::saved_value("present")
+            lloyd_core::lloyd_settings::saved_value("present")
                 .and_then(|v| v.as_str().map(str::to_owned))
         })
         .map(|v| v.trim().to_ascii_lowercase())
@@ -404,7 +404,7 @@ pub fn present_mode(no_vsync: bool) -> egui_wgpu::wgpu::PresentMode {
     }
     #[cfg(target_os = "android")]
     {
-        return match lloyd_core::rustudio_settings::performance_value("present") {
+        return match lloyd_core::lloyd_settings::performance_value("present") {
             "novsync" => PresentMode::AutoNoVsync,
             "immediate" => PresentMode::Immediate,
             "mailbox" => PresentMode::Mailbox,
@@ -412,7 +412,7 @@ pub fn present_mode(no_vsync: bool) -> egui_wgpu::wgpu::PresentMode {
             _ => PresentMode::Fifo,
         };
     }
-    match lloyd_core::rustudio_settings::performance_value("present") {
+    match lloyd_core::lloyd_settings::performance_value("present") {
         "fifo" | "vsync" => PresentMode::AutoVsync,
         "novsync" => PresentMode::AutoNoVsync,
         "immediate" => PresentMode::Immediate,

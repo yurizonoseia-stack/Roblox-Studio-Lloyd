@@ -100,14 +100,14 @@ impl Editor {
             "live_collaborators" | "invite_collaborators" => (true,None),
             "avatar_settings" => (true, open("Avatar Settings")),
             "terrain_editor" => {
-                if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::TerrainEditor) {
+                if self.builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::TerrainEditor) {
                     self.promoted_button_state("TerrainEditor")
                 } else {
                     (true, open("Terrain Editor"))
                 }
             }
             "toolbox" => {
-                if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Toolbox) {
+                if self.builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::Toolbox) {
                     self.promoted_button_state("Toolbox")
                 } else {
                     (true, open("Toolbox"))
@@ -117,11 +117,11 @@ impl Editor {
             "file_sync" => (true, open("File Sync")),
             "microprofiler" => (true, open("MicroProfiler")),
             a if a.starts_with("toolbox:") => (
-                self.builtin_tools.use_native(lloyd_core::rustudio_settings::BuiltinTool::Toolbox),
+                self.builtin_tools.use_native(lloyd_core::lloyd_settings::BuiltinTool::Toolbox),
                 None,
             ),
             "character" => {
-                if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::RigBuilder) {
+                if self.builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::RigBuilder) {
                     let (en, ck) = self.promoted_button_state("RigGenerator");
                     (edit && en, ck)
                 } else {
@@ -129,7 +129,7 @@ impl Editor {
                 }
             }
             a if a.starts_with("character:") => (
-                edit && self.builtin_tools.use_native(lloyd_core::rustudio_settings::BuiltinTool::RigBuilder),
+                edit && self.builtin_tools.use_native(lloyd_core::lloyd_settings::BuiltinTool::RigBuilder),
                 None,
             ),
             "about" | "exit" | "restart" | "studio_settings" | "logs_folder" => (true, None),
@@ -168,7 +168,7 @@ impl Editor {
             "zoom_in" | "zoom_out" => (true, None),
             "full_screen" => (true, Some(self.game.fullscreen)),
             "view_selector" => {
-                if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::ViewSelector) {
+                if self.builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::ViewSelector) {
                     self.promoted_button_state("ViewSelector")
                 } else {
                     (true, Some(self.ui.show_view_selector))
@@ -356,10 +356,10 @@ impl Editor {
                 (edit && self.has_selected_parts(), None)
             }
             "graphics_settings" => (true, Some(self.ui.graphics_settings)),
-            "perf_overlay" => (true, Some(lloyd_core::rustudio_settings::perf_overlay_enabled())),
-            "editor_joystick" => (true, Some(lloyd_core::rustudio_settings::joystick_enabled())),
-            "mobile_floating_windows" => (true, Some(lloyd_core::rustudio_settings::mobile_floating_windows())),
-            "virtual_mouse" => (true, Some(lloyd_core::rustudio_settings::virtual_mouse_enabled())),
+            "perf_overlay" => (true, Some(lloyd_core::lloyd_settings::perf_overlay_enabled())),
+            "editor_joystick" => (true, Some(lloyd_core::lloyd_settings::joystick_enabled())),
+            "mobile_floating_windows" => (true, Some(lloyd_core::lloyd_settings::mobile_floating_windows())),
+            "virtual_mouse" => (true, Some(lloyd_core::lloyd_settings::virtual_mouse_enabled())),
             "device_simulator" => (edit, Some(lloyd_engine::gui::Gui::device_emulator_enabled())),
             "show_grid" => (true, Some(self.show_grid)),
             "align_dragged" => (true, Some(self.align_dragged)),
@@ -404,7 +404,7 @@ impl Editor {
             "dock_all" => (!self.ui.popped.is_empty() || !self.mobile_window_rects.is_empty(), None),
             "documentation" | "tutorials" | "developer_forum" | "studio_tour" => (true, None),
             "perf_diagnostics" | "perf_summary" | "stats" => {
-                (true, Some(lloyd_core::rustudio_settings::perf_overlay_enabled()))
+                (true, Some(lloyd_core::lloyd_settings::perf_overlay_enabled()))
             }
             "render_stats" => (true, Some(self.ui.graphics_settings)),
             "physics_stats" => (true, open("MicroProfiler")),
@@ -417,7 +417,7 @@ impl Editor {
             // Ribbon-only actions.
             "transform" => (true, None),
             "tool_select" | "tool_move" | "tool_scale" | "tool_rotate" => {
-                if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Draggers) {
+                if self.builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::Draggers) {
                     let stem = match a {
                         "tool_select" => "SelectDragger",
                         "tool_move" => "MoveDragger",
@@ -433,7 +433,7 @@ impl Editor {
             "gui" | "script" => (edit, None),
             "effect" | "color" | "texture_tool" => (edit && self.has_selected_parts(), None),
             "material" => {
-                if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::MaterialPicker) {
+                if self.builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::MaterialPicker) {
                     let (en, ck) = self.promoted_button_state("MaterialPicker");
                     (edit && en, ck)
                 } else {
@@ -796,7 +796,7 @@ impl Editor {
             "open_configs" => self.open_configs_action(),
             "beta_features" => self.beta_features_open = true,
             "character" => {
-                if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::RigBuilder) {
+                if self.builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::RigBuilder) {
                     self.trigger_promoted_plugin_button("RigGenerator");
                 } else {
                     self.toggle_character_builder();
@@ -834,14 +834,14 @@ impl Editor {
             "experience_settings" => self.cloud.settings_open = true,
             "avatar_settings" => self.ui.panel_requests.push((Tab::AvatarSettings, None)),
             "terrain_editor" => {
-                if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::TerrainEditor) {
+                if self.builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::TerrainEditor) {
                     self.trigger_promoted_plugin_button("TerrainEditor");
                 } else {
                     self.ui.panel_requests.push((Tab::TerrainEditor, None));
                 }
             }
             "toolbox" => {
-                if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Toolbox) {
+                if self.builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::Toolbox) {
                     self.trigger_promoted_plugin_button("Toolbox");
                 } else {
                     self.ui.panel_requests.push((Tab::Toolbox, None));
@@ -940,21 +940,21 @@ impl Editor {
             "zoom_out" => self.ui.zoom = (self.ui.zoom - 0.1).max(0.5),
             "graphics_settings" => self.ui.graphics_settings = !self.ui.graphics_settings,
             "perf_overlay" => {
-                let on = !lloyd_core::rustudio_settings::perf_overlay_enabled();
-                lloyd_core::rustudio_settings::set_perf_overlay_enabled(on);
+                let on = !lloyd_core::lloyd_settings::perf_overlay_enabled();
+                lloyd_core::lloyd_settings::set_perf_overlay_enabled(on);
             }
             "editor_joystick" => {
-                let on = !lloyd_core::rustudio_settings::joystick_enabled();
-                lloyd_core::rustudio_settings::set_joystick_enabled(on);
+                let on = !lloyd_core::lloyd_settings::joystick_enabled();
+                lloyd_core::lloyd_settings::set_joystick_enabled(on);
                 self.joystick_config.enabled = on;
             }
             "mobile_floating_windows" => {
-                let on = !lloyd_core::rustudio_settings::mobile_floating_windows();
-                lloyd_core::rustudio_settings::set_mobile_floating_windows(on);
+                let on = !lloyd_core::lloyd_settings::mobile_floating_windows();
+                lloyd_core::lloyd_settings::set_mobile_floating_windows(on);
             }
             "virtual_mouse" => {
-                let on = !lloyd_core::rustudio_settings::virtual_mouse_enabled();
-                lloyd_core::rustudio_settings::set_virtual_mouse_enabled(on);
+                let on = !lloyd_core::lloyd_settings::virtual_mouse_enabled();
+                lloyd_core::lloyd_settings::set_virtual_mouse_enabled(on);
             }
             "device_simulator" => {
                 lloyd_engine::gui::Gui::toggle_device_emulator();
@@ -964,11 +964,11 @@ impl Editor {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(self.game.fullscreen));
             }
             "view_selector" => {
-                if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::ViewSelector) {
+                if self.builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::ViewSelector) {
                     self.trigger_promoted_plugin_button("ViewSelector");
                 } else {
                     self.ui.show_view_selector = !self.ui.show_view_selector;
-                    lloyd_core::rustudio_settings::set_show_view_selector(self.ui.show_view_selector);
+                    lloyd_core::lloyd_settings::set_show_view_selector(self.ui.show_view_selector);
                 }
             }
             "wind_direction" => {
@@ -1002,7 +1002,7 @@ impl Editor {
                 }
             }
             "material" => {
-                if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::MaterialPicker) {
+                if self.builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::MaterialPicker) {
                     self.trigger_promoted_plugin_dropdown("MaterialPicker");
                 }
             }
@@ -1161,8 +1161,8 @@ impl Editor {
             "developer_forum" => crate::browser::open_url(ctx, "https://devforum.roblox.com"),
             "studio_tour" => crate::browser::open_url(ctx, "https://create.roblox.com/docs/studio/overview"),
             "perf_diagnostics" | "perf_summary" | "stats" => {
-                let on = !lloyd_core::rustudio_settings::perf_overlay_enabled();
-                lloyd_core::rustudio_settings::set_perf_overlay_enabled(on);
+                let on = !lloyd_core::lloyd_settings::perf_overlay_enabled();
+                lloyd_core::lloyd_settings::set_perf_overlay_enabled(on);
             }
             "render_stats" => self.ui.graphics_settings = !self.ui.graphics_settings,
             "physics_stats" => self.ui.panel_requests.push((Tab::Profiler, None)),
@@ -1558,7 +1558,7 @@ impl Editor {
         }
         self.ui.studio_settings.ui(ctx);
         crate::studio_settings::tick();
-        lloyd_core::rustudio_settings::tick();
+        lloyd_core::lloyd_settings::tick();
     }
 
     /// File > About lloyd.

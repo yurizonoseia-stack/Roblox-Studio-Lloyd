@@ -918,7 +918,7 @@ impl Game {
         };
         // lloyd's per-session physics options (solver, spin guard, client
         // link): LLOYD_* env, else the saved option, read once per Play.
-        let solver = lloyd_core::rustudio_settings::latch_for_play();
+        let solver = lloyd_core::lloyd_settings::latch_for_play();
         // Studio Settings > Output > Clear Output On Start, for runs a person
         // drives (harness logs and --log keep everything).
         if clear_output {
@@ -964,7 +964,7 @@ impl Game {
                 ),
             );
         }
-        if lloyd_core::rustudio_settings::live_data() {
+        if lloyd_core::lloyd_settings::live_data() {
             self.info("DataStores: live");
         }
         let play_doc = teleport.as_ref().map_or(&self.doc, |destination| &destination.doc);
@@ -1073,7 +1073,7 @@ impl Game {
         lloyd_engine::tool_grip::grip_at_load(&mut server_doc);
         // Ensure RobloxReplicatedStorage + version RemoteFunctions exist before
         // initial_client so SettingsHub's GetServerVersionBlocking() maps 1:1.
-        if two && lloyd_core::rustudio_settings::core_scripts() {
+        if two && lloyd_core::lloyd_settings::core_scripts() {
             let root = server_doc.dom.root_ref();
             let rrs = server_doc
                 .find_child(root, "RobloxReplicatedStorage")
@@ -1107,9 +1107,9 @@ impl Game {
         // startup and client join. CoreScripts still start in
         // `setup_client_player` once LocalPlayer exists.
         let core_scripts = if let Some(cdoc) = client_doc.as_mut() {
-            if lloyd_core::rustudio_settings::core_scripts()
+            if lloyd_core::lloyd_settings::core_scripts()
                 && (lloyd_core::core_scripts::patch_path().is_some()
-                    || lloyd_core::rustudio_settings::core_scripts_forced())
+                    || lloyd_core::lloyd_settings::core_scripts_forced())
             {
                 // Populate Stats.PerformanceStats with native StatsItem children
                 // (not creatable via Instance.new) for DevConsole & PerformanceStats.

@@ -645,7 +645,7 @@ fn begin_run(lua: &Lua) -> mlua::Result<()> {
             rendering_done: false,
         });
     }
-    let shared: Table = lua.named_registry_value("rustudio_shared")?;
+    let shared: Table = lua.named_registry_value("lloyd_shared")?;
     for r in scripts {
         out(lua, Level::Warn, "TestService macro parser is not supported anymore.")?;
         if !world(lua)?.started.insert(r) {

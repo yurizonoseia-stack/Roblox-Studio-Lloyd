@@ -660,7 +660,7 @@ pub fn clean(p: &Path) -> PathBuf {
 /// map `../../../src` (as Rojo allows) while a downloaded project still
 /// can't reach `~/.ssh`.
 pub fn bound(root: &Path) -> Option<PathBuf> {
-    if lloyd_core::rustudio_settings::project_any_path() {
+    if lloyd_core::lloyd_settings::project_any_path() {
         return None;
     }
     Some(repo_root(root))

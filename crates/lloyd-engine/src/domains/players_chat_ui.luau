@@ -1,4 +1,4 @@
--- rustudio engine library: CoreGui-based ExperienceChat, BubbleChat,
+-- lloyd engine library: CoreGui-based ExperienceChat, BubbleChat,
 -- ChannelTabs, TopBar chat toggle, and LegacyChat UI.
 -- Built entirely on the engine GUI path (ScreenGui / BillboardGui under CoreGui),
 -- matching Roblox Studio's layout, styling, keybinds, and behaviour.
@@ -428,7 +428,7 @@ local function update_topbar_badge()
 	topbar_badge.Visible = (not chat_visible) and unread_count > 0
 end
 
--- Roblox's CoreScripts running (RUSTUDIO_CORE_SCRIPTS): their TopBarApp is
+-- Roblox's CoreScripts running (LLOYD_CORE_SCRIPTS): their TopBarApp is
 -- the top bar, so none is built here, and its chat button reaches this
 -- window the way it reaches Roblox's Lua chat — through the BindableEvents
 -- the chat hands NewChat.lua with StarterGui:SetCore("CoreGuiChatConnections").
@@ -1852,7 +1852,7 @@ local function connect_core_bridge()
 			bridge = bridge_offer.ChatWindow
 		elseif not ok and not bridge_warned then
 			bridge_warned = true
-			warn("rustudio: the CoreScripts' chat bridge (SetCore CoreGuiChatConnections) failed: " .. tostring(registered))
+			warn("lloyd: the CoreScripts' chat bridge (SetCore CoreGuiChatConnections) failed: " .. tostring(registered))
 		end
 		return
 	end
@@ -1916,7 +1916,7 @@ local function connect_core_bridge()
 		bridge = b.ChatWindow
 	elseif not ok and not bridge_warned then
 		bridge_warned = true
-		warn("rustudio: the CoreScripts' chat bridge (SetCore CoreGuiChatConnections) failed: " .. tostring(registered))
+		warn("lloyd: the CoreScripts' chat bridge (SetCore CoreGuiChatConnections) failed: " .. tostring(registered))
 	end
 end
 

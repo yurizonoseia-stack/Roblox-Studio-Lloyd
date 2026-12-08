@@ -191,7 +191,7 @@ pub fn classify_gateway_close_code(close_code: i32) -> GatewayCloseAction {
     }
 }
 
-fn has_saved_tokens(tokens: &lloyd_core::rustudio_settings::DiscordTokens) -> bool {
+fn has_saved_tokens(tokens: &lloyd_core::lloyd_settings::DiscordTokens) -> bool {
     !tokens.discord_access_token.is_empty() || !tokens.discord_refresh_token.is_empty()
 }
 
@@ -1024,14 +1024,14 @@ impl DiscordRpc {
         if !matches!(self.state, AuthState::Error(_)) {
             return false;
         }
-        let tokens = lloyd_core::rustudio_settings::discord_tokens();
+        let tokens = lloyd_core::lloyd_settings::discord_tokens();
         tokens.discord_access_token.is_empty() && tokens.discord_refresh_token.is_empty()
     }
 
     /// Fully signs out of Discord: clears persisted tokens and username, disconnects
     /// the SDK client, and resets local state to `NotConnected`.
     pub fn disconnect(&mut self) {
-        lloyd_core::rustudio_settings::clear_discord_tokens();
+        lloyd_core::lloyd_settings::clear_discord_tokens();
         self.connected_user = None;
         self.clear();
     }
@@ -1369,7 +1369,7 @@ impl DiscordRpc {
                     "discord_rpc: connected as {}",
                     format_user_mention(&formatted)
                 );
-                lloyd_core::rustudio_settings::set_discord_username(&formatted);
+                lloyd_core::lloyd_settings::set_discord_username(&formatted);
                 self.connected_user = Some(formatted);
             }
         }
@@ -1391,7 +1391,7 @@ impl DiscordRpc {
         sdk_status: i32,
         details: &str,
         state: &str,
-        tokens: &lloyd_core::rustudio_settings::DiscordTokens,
+        tokens: &lloyd_core::lloyd_settings::DiscordTokens,
     ) -> Vec<SdkAction> {
         let mut actions = Vec::new();
         let mut has_tokens = has_saved_tokens(tokens);
@@ -1515,7 +1515,7 @@ impl DiscordRpc {
                     expires_in,
                 } => {
                     let expires_at = compute_expires_at(now_unix_secs, expires_in);
-                    lloyd_core::rustudio_settings::set_discord_tokens(
+                    lloyd_core::lloyd_settings::set_discord_tokens(
                         &access_token,
                         &refresh_token,
                         expires_at,
@@ -1531,7 +1531,7 @@ impl DiscordRpc {
                             log::warn!(
                                 "discord_rpc: refresh token permanently rejected ({err}); clearing saved tokens"
                             );
-                            lloyd_core::rustudio_settings::clear_discord_tokens();
+                            lloyd_core::lloyd_settings::clear_discord_tokens();
                             has_tokens = false;
                             self.connected_user = None;
                             self.ever_connected = false;
@@ -1762,7 +1762,7 @@ impl DiscordRpc {
                         tokens.discord_refresh_token.clone(),
                     ));
                 } else {
-                    lloyd_core::rustudio_settings::clear_discord_tokens();
+                    lloyd_core::lloyd_settings::clear_discord_tokens();
                     self.connected_user = None;
                     self.ever_connected = false;
                     self.fail_auth("Discord session expired; please reconnect".to_string());
@@ -2033,7 +2033,7 @@ impl DiscordRpc {
             STATUS_DISCONNECTED
         };
 
-        let tokens = lloyd_core::rustudio_settings::discord_tokens();
+        let tokens = lloyd_core::lloyd_settings::discord_tokens();
         let actions =
             self.step_state_machine(now, unix_now_secs(), sdk_status, details, state, &tokens);
 
@@ -2402,7 +2402,7 @@ mod tests {
 
     #[test]
     fn auth_timeout_emits_error_notice_and_flags_missing_tokens() {
-        lloyd_core::rustudio_settings::clear_discord_tokens();
+        lloyd_core::lloyd_settings::clear_discord_tokens();
 
         let mut rpc = DiscordRpc::default();
         rpc.begin_authorize();
@@ -2430,15 +2430,15 @@ mod tests {
         assert!(rpc.take_notice().is_none());
 
         // If tokens exist, auth_failed_without_tokens returns false.
-        lloyd_core::rustudio_settings::set_discord_tokens("acc", "ref", 9_999_999_999);
+        lloyd_core::lloyd_settings::set_discord_tokens("acc", "ref", 9_999_999_999);
         assert!(!rpc.auth_failed_without_tokens());
-        lloyd_core::rustudio_settings::clear_discord_tokens();
+        lloyd_core::lloyd_settings::clear_discord_tokens();
     }
 
     #[test]
     fn disconnect_clears_tokens_username_and_resets_state() {
-        lloyd_core::rustudio_settings::set_discord_tokens("acc", "ref", 9_999_999_999);
-        lloyd_core::rustudio_settings::set_discord_username("alice");
+        lloyd_core::lloyd_settings::set_discord_tokens("acc", "ref", 9_999_999_999);
+        lloyd_core::lloyd_settings::set_discord_username("alice");
 
         let mut rpc = DiscordRpc::default();
         rpc.state = AuthState::Connected;
@@ -2452,13 +2452,13 @@ mod tests {
         assert_eq!(rpc.status_label(), "Not connected");
         assert!(!rpc.active);
         assert_eq!(
-            lloyd_core::rustudio_settings::discord_tokens(),
-            lloyd_core::rustudio_settings::DiscordTokens::default()
+            lloyd_core::lloyd_settings::discord_tokens(),
+            lloyd_core::lloyd_settings::DiscordTokens::default()
         );
     }
 
-    fn valid_tokens(now_unix: u64) -> lloyd_core::rustudio_settings::DiscordTokens {
-        lloyd_core::rustudio_settings::DiscordTokens {
+    fn valid_tokens(now_unix: u64) -> lloyd_core::lloyd_settings::DiscordTokens {
+        lloyd_core::lloyd_settings::DiscordTokens {
             discord_access_token: "access_ok".to_string(),
             discord_refresh_token: "refresh_ok".to_string(),
             discord_token_expires_at: now_unix + 3600,
@@ -2754,9 +2754,9 @@ mod tests {
 
     #[test]
     fn transient_refresh_error_preserves_tokens_while_permanent_error_clears_them() {
-        lloyd_core::rustudio_settings::set_discord_tokens("old_acc", "old_ref", 100);
+        lloyd_core::lloyd_settings::set_discord_tokens("old_acc", "old_ref", 100);
         let unix0 = 1_700_000_000u64;
-        let expired_toks = lloyd_core::rustudio_settings::DiscordTokens {
+        let expired_toks = lloyd_core::lloyd_settings::DiscordTokens {
             discord_access_token: "old_acc".to_string(),
             discord_refresh_token: "old_ref".to_string(),
             discord_token_expires_at: 100,
@@ -2792,7 +2792,7 @@ mod tests {
         assert_eq!(rpc.state, AuthState::Connecting);
         assert!(rpc.next_reconnect_at.is_some());
         assert_eq!(
-            lloyd_core::rustudio_settings::discord_tokens().discord_refresh_token,
+            lloyd_core::lloyd_settings::discord_tokens().discord_refresh_token,
             "old_ref"
         );
         assert!(!rpc.auth_failed_without_tokens());
@@ -2813,7 +2813,7 @@ mod tests {
         );
         assert!(matches!(rpc.state, AuthState::Error(_)));
         assert!(rpc.auth_failed_without_tokens());
-        assert!(lloyd_core::rustudio_settings::discord_tokens()
+        assert!(lloyd_core::lloyd_settings::discord_tokens()
             .discord_refresh_token
             .is_empty());
     }
@@ -2908,7 +2908,7 @@ mod tests {
         rpc.rp_confirmed = true;
 
         // Advance time so token is inside TOKEN_EXPIRY_MARGIN_SECS and TOKEN_CHECK_INTERVAL elapsed.
-        let nearing_expiry_toks = lloyd_core::rustudio_settings::DiscordTokens {
+        let nearing_expiry_toks = lloyd_core::lloyd_settings::DiscordTokens {
             discord_access_token: "access_ok".to_string(),
             discord_refresh_token: "refresh_ok".to_string(),
             discord_token_expires_at: unix0 + 30 + TOKEN_EXPIRY_MARGIN_SECS - 5,
@@ -2955,7 +2955,7 @@ mod tests {
         );
         assert_eq!(rpc.state, AuthState::Connected);
         assert!(actions.iter().any(|a| matches!(a, SdkAction::PushPresence { .. })));
-        lloyd_core::rustudio_settings::clear_discord_tokens();
+        lloyd_core::lloyd_settings::clear_discord_tokens();
     }
 
     #[test]
@@ -3029,7 +3029,7 @@ mod tests {
         let mut rpc = DiscordRpc::default();
         let t0 = Instant::now();
         let unix0 = 1_700_000_000u64;
-        let empty = lloyd_core::rustudio_settings::DiscordTokens::default();
+        let empty = lloyd_core::lloyd_settings::DiscordTokens::default();
 
         // First tick before settings/tokens are available: must NOT latch bootstrapped_tokens.
         let actions = rpc.step_state_machine(

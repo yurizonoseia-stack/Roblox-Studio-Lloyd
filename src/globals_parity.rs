@@ -244,7 +244,7 @@ fn extends(c: char) -> bool {
 }
 
 /// Installs the script-visible globals. `public` is the table script
-/// environments read through (the runtime's `rustudio_shared`).
+/// environments read through (the runtime's `lloyd_shared`).
 pub fn install(lua: &Lua, public: &Table) -> mlua::Result<()> {
     let g = lua.globals();
 
@@ -369,7 +369,7 @@ pub fn install(lua: &Lua, public: &Table) -> mlua::Result<()> {
 /// after the host globals change (bind_globals).
 pub fn sync(lua: &Lua) -> mlua::Result<()> {
     let g = lua.globals();
-    let public: Table = reg(lua, "rustudio_shared")?;
+    let public: Table = reg(lua, "lloyd_shared")?;
     // Aliases (ypcall = pcall, Spawn = spawn…) must not name the original.
     for n in ["spawn", "delay", "elapsedTime", "pcall"] {
         if let Ok(f) = g.raw_get::<Function>(n) {

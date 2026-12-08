@@ -1015,7 +1015,7 @@ mod sampler {
 
 // ------------------------------------------------------------------ exact
 
-/// Exact mode: Luau's single-step interpreter calls `rustudio_callhook` on
+/// Exact mode: Luau's single-step interpreter calls `lloyd_callhook` on
 /// every Lua function entry / return and around every C call (vendored
 /// lvmexecute.cpp). Each OS thread keeps its own shadow stacks (one per
 /// lua_State) and call tree; touched nodes are flushed into the shared

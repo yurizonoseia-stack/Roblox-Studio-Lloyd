@@ -664,7 +664,7 @@ pub fn globals(
         perf: [
             // Shading detail: 2 high, 1 medium, 0 low (the Performance page's
             // choice list is high, medium, low).
-            match lloyd_core::rustudio_settings::performance_value("detail") {
+            match lloyd_core::lloyd_settings::performance_value("detail") {
                 "low" => 0.0,
                 "medium" => 1.0,
                 _ => 2.0,

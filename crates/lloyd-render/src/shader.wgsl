@@ -1,6 +1,6 @@
 const VIEWPORT_SAMPLES: i32 = 4;
 
-// rustudio viewport shader: sky, parts, lines, shadows and the final image.
+// lloyd viewport shader: sky, parts, lines, shadows and the final image.
 //
 // Lighting follows Roblox Studio's own shaders and measurements (see
 // docs/MECHANICS.md, "Lighting"): colours are linearised by squaring (gamma 2.0),
@@ -755,7 +755,7 @@ fn brdf_ab(rough: f32, nv: f32) -> vec2<f32> {
 }
 
 /// The prefiltered environment a part reflects along `r` at roughness
-/// `rough` (mip roughness x 5 of Studio's cube; rustudio's cubes have more
+/// `rough` (mip roughness x 5 of Studio's cube; lloyd's cubes have more
 /// mips, so their top levels are skipped): indoors the indoor cube, outdoors
 /// the sky tinted by SkyGradientBottom..Top by the ray's height, blended by
 /// the skylight (HQ part FS).
@@ -1140,7 +1140,7 @@ var<private> ENC_OUT: bool = false;
 // 0 = ordinary premultiplied/encoded output, 1 = alpha-to-coverage opaque cutout
 // (MSAA: un-premultiplied RGB + raw alpha), 2 = hard alpha-test (1x MSAA / probe).
 var<private> CUTOUT_OUT: u32 = 0u;
-// The encoding's exponent on rustudio's linear light: Studio's own is a
+// The encoding's exponent on lloyd's linear light: Studio's own is a
 // square root, but 0.525 fits its pixels (131 probe cells within 4 levels
 // but the alpha-to-coverage ones; 0.5 left them 3 levels dark on average,
 // up to 9), i.e. Studio's linear light grows a little faster than colour².
@@ -1509,7 +1509,7 @@ const SPEC_SPECIAL_KINDS: bool = true;
 const SPEC_DEBUG_VIEWS: bool = true;
 
 fn part_shade(in: PartOut, front: bool) -> vec4<f32> {
-    // RUSTUDIO_PROBE_FLAT: the raster alone (overdraw, depth, MSAA), with no
+    // LLOYD_PROBE_FLAT: the raster alone (overdraw, depth, MSAA), with no
     // shading: a measurement switch, not a quality level.
     if (g.perf.y > 0.5) { return vec4<f32>(0.02, 0.03, 0.02, 1.0); }
     // extra.x: shading kind (0..7), + 8 mesh-UV mapping, + 16 × (layer + 1).
@@ -1913,7 +1913,7 @@ fn part_shade(in: PartOut, front: bool) -> vec4<f32> {
         let local = local_pbr(in.world, select(n, normalize(in.normal), spec_pred(16u, g.sun_color.w > 0.5)), v, rough, f0, kd, sS);
         light += local.diffuse;
         sun_spec += local.specular;
-        // RUSTUDIO_SHADE_DEBUG light / local / sun / ambient: that light alone, no albedo.
+        // LLOYD_SHADE_DEBUG light / local / sun / ambient: that light alone, no albedo.
         if (SPEC_DEBUG_VIEWS && g.sky_rot.z > 4.5) {
             let dm = g.sky_rot.z;
             var dl = light;
@@ -1963,7 +1963,7 @@ fn part_shade(in: PartOut, front: bool) -> vec4<f32> {
     if ((mode == 1u || mode >= 3u) && any(in.emissive > vec3<f32>(0.0))) {
         c += t.rgb * emask * in.emissive;
     }
-    // Debug views (RUSTUDIO_SHADE_DEBUG): world normal, or surface colour.
+    // Debug views (LLOYD_SHADE_DEBUG): world normal, or surface colour.
     if (!SPEC_DEBUG_VIEWS) {
     } else if (g.sky_rot.z > 0.5 && g.sky_rot.z < 1.5) {
         c = sq(n * 0.5 + vec3<f32>(0.5));
@@ -2628,7 +2628,7 @@ fn fs_terrain(in: TerrainOut) -> @location(0) vec4<f32> {
     if (TERRAIN_CAPTURE_ID) {
         return vec4<f32>(1.0, 0.0, 0.0, 1.0);
     }
-    // RUSTUDIO_PROBE_FLAT (see part_shade).
+    // LLOYD_PROBE_FLAT (see part_shade).
     if (g.perf.z > 0.5) { return vec4<f32>(0.02, 0.03, 0.02, 1.0); }
     // Compute derivatives in uniform control flow before per-triangle branches.
     let d0x = dpdx(in.uv01.xy);
@@ -2933,7 +2933,7 @@ fn fs_terrain(in: TerrainOut) -> @location(0) vec4<f32> {
         c = mix(c, fog_rgb_at(in.world), f);
     }
     if (g.sky_rot.z > 3.5) {
-        // RUSTUDIO_SHADE_DEBUG=skylight: the sky a point sees.
+        // LLOYD_SHADE_DEBUG=skylight: the sky a point sees.
         c = vec3<f32>(sv);
     }
     return vec4<f32>(c, 1.0);

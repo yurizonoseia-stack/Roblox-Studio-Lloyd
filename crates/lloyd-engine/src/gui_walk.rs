@@ -9,7 +9,7 @@ use super::*;
 use lloyd_core::mech;
 
 extern "Rust" {
-    fn __rustudio_path2d_points_snapshot(r: Ref) -> Option<Vec<[f32; 12]>>;
+    fn __lloyd_path2d_points_snapshot(r: Ref) -> Option<Vec<[f32; 12]>>;
 }
 
 fn safe_font_size(size: f32) -> f32 {
@@ -2029,7 +2029,7 @@ impl Walk<'_, '_> {
         if thickness <= 0.0 || transparency >= 1.0 {
             return;
         }
-        let Some(pts) = (unsafe { __rustudio_path2d_points_snapshot(r) }) else {
+        let Some(pts) = (unsafe { __lloyd_path2d_points_snapshot(r) }) else {
             return;
         };
         let n = pts.len();

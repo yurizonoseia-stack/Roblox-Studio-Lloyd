@@ -108,7 +108,7 @@ xbuild quirks worth knowing (commit e67b501):
 
 | Concern | Desktop | Android |
 |---|---|---|
-| Entry point | `src/main.rs` → `lloyd::run()` | `crates/lloyd-android/src/lib.rs`: `rustudio_on_create` (the manifest's `android.app.func_name`) → android-activity's `ANativeActivity_onCreate` + the destroy hook; `android_main` → `lloyd::android::run()` |
+| Entry point | `src/main.rs` → `lloyd::run()` | `crates/lloyd-android/src/lib.rs`: `lloyd_on_create` (the manifest's `android.app.func_name`) → android-activity's `ANativeActivity_onCreate` + the destroy hook; `android_main` → `lloyd::android::run()` |
 | Window / GPU | eframe + winit (Wayland, X11, Windows, macOS) | eframe + winit on `NativeActivity` (`android-native-activity`); wgpu Vulkan, GLES 3 fallback (`wgpu_options` in src/lib.rs) |
 | Lifecycle | — | eframe's wgpu backend drops the window + surface in `suspended()` and recreates them in `resumed()`; a rotation is a resize and reconfigures the swapchain |
 | Folders (`crates/lloyd-core/src/paths.rs`) | `~/.local/share`, `~/.config`, `~/.local/state`, `~/.cache`, `~/Pictures` | `getExternalFilesDir()` for data (Studio content, places), `getFilesDir()/config`, `/state`, `getCacheDir()`, `<external>/Pictures` (`src/android/mod.rs`); `HOME` and the `XDG_*` variables are set to the same so `dirs` (lloyd-account) agrees |
@@ -125,11 +125,11 @@ xbuild quirks worth knowing (commit e67b501):
 | UI zoom | 1.0 of the display's scale | first run: the zoom that fits ~1100 points across (0.8 … 1.6 of the density), then View > Zoom In / Out as saved |
 | A played game | the dock's 3D view, at the UI zoom (View > Play Fills the Screen off) | View > Play Fills the Screen on: the game alone over the window at zoom 1 (a point is a dp, Roblox's unit on Android) until it ends (`LLOYD_PLAY_FULL`; "The game's canvas" below) |
 | GPU driver | the system's | the device's Vulkan driver, or on Snapdragon phones the Turnip (Mesa) driver shipped in the APK, swapped in before wgpu starts (`src/android/turnip.rs`; "Turnip driver" below) — on an Adreno 6xx with its bandwidth compression (UBWC) off, which restarted a Snapdragon 865 phone outright ("UBWC and the whole-device restarts" below); OpenGL ES as the fallback either way |
-| Graphics quality (File > Studio Settings > lloyd > Performance) | Manual at the full profile, 100% 3D resolution; Automatic from level 5 | weak-GPU mode (`gpu_caps.rs`: every Android device): Automatic from level 1 — no shadows, SSAO, clouds, bloom, DoF, probe or grass until the frame times allow — and 75% 3D resolution (`rustudio_settings::choice_default`); "Frame time on a phone" below. View > GPU Driver names the adapter and holds the Mesa driver switch |
+| Graphics quality (File > Studio Settings > lloyd > Performance) | Manual at the full profile, 100% 3D resolution; Automatic from level 5 | weak-GPU mode (`gpu_caps.rs`: every Android device): Automatic from level 1 — no shadows, SSAO, clouds, bloom, DoF, probe or grass until the frame times allow — and 75% 3D resolution (`lloyd_settings::choice_default`); "Frame time on a phone" below. View > GPU Driver names the adapter and holds the Mesa driver switch |
 | Logging | stderr | logcat tag `lloyd` (`log` → android_logger), stdout/stderr forwarded by android-activity |
 | Crash reports | `~/.cache/lloyd/crash/` | `Android/data/com.lloyd.robloxstudio/files/crash/<timestamp>-<pid>.txt` on the shared volume (`adb pull`, or a PC over USB; the private cache folder needed root). Same `crates/lloyd-core/src/crash.rs`: panic hook + signal handlers chain to debuggerd; the next start names the report in Output and logcat (`lloyd crashed last time: panic in thread … at file:line — message`). A report ends with the last 24 notes (`crash::note`): the GPU errors wgpu reported, a lost device, so it says what led up to it |
 | GPU device lost, GPU out of memory | wgpu's default: a panic | The device gets an uncaptured-error handler and a device-lost callback (`android/mod.rs install_gpu_error_handler`): errors go to logcat and the report notes, the frame goes on. The vendored egui-wgpu (upstream's `renderer.rs` `upload_failed`, since 0.3.3-alpha.2) skips a frame whose index/vertex upload the device refuses instead of panicking (`renderer.rs:984 Failed to create staging buffer for index data` — what a reset Adreno driver looked like). A lost device, or out-of-memory errors every frame for 5 s, ends the run in order (`gpu_watch`): the open place is written to `Android/data/com.lloyd.robloxstudio/files/recovery/<name>-<stamp>.rbxl`, a report says so for the next start, and the activity is relaunched (`jni::relaunch`) |
-| Studio content download | ureq + rustls (ring) | the same, three packages at a time; Play can use the content once the packages are in (the retired textures and View Selector follow in the background). Without a network at start (ConnectivityManager, INTERNET capability — not VALIDATED, which some networks never get) it starts when one comes. A `network check: …` line in Output (and logcat) at every start says how Roblox's servers are reached, phase by phase — DNS, a TCP connect to the first IPv4 and the first IPv6 address, an HTTPS GET — with the time each took; `lloyd --network-check` prints the same on a desktop. Every agent resolves a host IPv4 first (`rustudio_account::http`): a network that advertises an IPv6 that doesn't route — some phones' Wi-Fi and mobile networks — otherwise cost every new connection a connect timeout, and the app "worked, but very slowly". Connects time out after 10 s; one agent (connection pool) per purpose for the process, so an asset doesn't pay DNS, TCP and TLS twice over |
+| Studio content download | ureq + rustls (ring) | the same, three packages at a time; Play can use the content once the packages are in (the retired textures and View Selector follow in the background). Without a network at start (ConnectivityManager, INTERNET capability — not VALIDATED, which some networks never get) it starts when one comes. A `network check: …` line in Output (and logcat) at every start says how Roblox's servers are reached, phase by phase — DNS, a TCP connect to the first IPv4 and the first IPv6 address, an HTTPS GET — with the time each took; `lloyd --network-check` prints the same on a desktop. Every agent resolves a host IPv4 first (`lloyd_account::http`): a network that advertises an IPv6 that doesn't route — some phones' Wi-Fi and mobile networks — otherwise cost every new connection a connect timeout, and the app "worked, but very slowly". Connects time out after 10 s; one agent (connection pool) per purpose for the process, so an asset doesn't pay DNS, TCP and TLS twice over |
 | Login keyring | `keyring` 4 (Secret Service / Keychain / Credential Manager) | `keyring-core` + `android-native-keyring-store` (SharedPreferences + Android Keystore) behind the same `Entry` API (`crates/lloyd-account/src/store.rs`) |
 | TLS roots (`lloyd-account` MessagingService socket) | OS store (`rustls-native-certs`) | Mozilla's (`webpki-roots`, enabled alongside): Android's CA store isn't in a form `rustls-native-certs` reads; `ureq` already used `webpki-roots` |
 
@@ -546,7 +546,7 @@ Settings > lloyd, and the MicroProfiler). What a phone gets from it:
   software adapters, OpenGL and old Intel graphics on a computer; a
   phone's GPU is a tiler with a tenth of a desktop card's bandwidth and a
   thermal budget). Graphics quality defaults to Automatic
-  (`rustudio_settings::choice_default`) and Automatic starts at its lowest
+  (`lloyd_settings::choice_default`) and Automatic starts at its lowest
   level (`quality::WEAK_START_LEVEL`: no SSAO, no sun or light shadows,
   no clouds, depth of field, bloom or scene probe, no grass) and climbs as
   the frame times allow (Studio's Windows profile, `quality::TARGET_MS`).
@@ -642,7 +642,7 @@ Settings > lloyd, and the MicroProfiler). What a phone gets from it:
   `LLOYD_PERF_DETAIL`, `LLOYD_PERF_SSAO`, `LLOYD_PERF_SHADOWS`,
   `LLOYD_PERF_GRASS`, `LLOYD_PERF_BLOOM`, `LLOYD_PERF_FPS`,
   `LLOYD_PERF_PRESENT`, `LLOYD_PERF_IDLE`; the values are the
-  dialog's ids, `rustudio_settings.rs` `OPTS`) that wins over the saved
+  dialog's ids, `lloyd_settings.rs` `OPTS`) that wins over the saved
   choice for the run.
 - **View > GPU Driver** (`src/graphics_settings.rs`) names the adapter,
   backend and driver the 3D view runs on (Vulkan is the one wanted; a GL
@@ -764,7 +764,7 @@ check` of the Android target is blind to all three (it links nothing):
   `libclang_rt.builtins-aarch64-android.a`, so the reference stayed
   undefined — a shared library links anyway — and the first APK of the
   rebased port died in `NativeActivity.onCreate`: `dlopen failed: cannot
-  locate symbol "__clear_cache" referenced by librustudio_android.so`.
+  locate symbol "__clear_cache" referenced by liblloyd_android.so`.
   `CodeAllocator.cpp flushInstructionCache` now does the maintenance
   inline on Android (compiler-rt's own sequence for AArch64: `dc cvau`
   over the data cache lines, `ic ivau` over the instruction cache lines,
@@ -777,7 +777,7 @@ check` of the Android target is blind to all three (it links nothing):
   libc++_shared.so included (`llvm-readelf --dyn-syms` shows no
   `_Unwind_*` there), so with the shared libc++ an exception thrown by
   its `__cxa_throw` is unwound by *its* copy, which has never heard of
-  the tables Luau handed to the copy inside librustudio_android.so: the
+  the tables Luau handed to the copy inside liblloyd_android.so: the
   first `error()` under a `--!native` function would have ended in
   `std::terminate`. The Android targets therefore link libc++ statically
   (`.cargo/config.toml` `[env]`: `CXXSTDLIB_aarch64_linux_android =
@@ -802,10 +802,10 @@ faster than the same code without the directive (the Script Profiler, or
 `os.clock()` around it), and `pcall(function() error("x") end)` inside a
 `--!native` function must return `false, "x"` — an abort there would
 mean the unwinder above isn't the one that threw. Without a device:
-`llvm-nm -D --undefined-only librustudio_android.so` lists what dlopen
+`llvm-nm -D --undefined-only liblloyd_android.so` lists what dlopen
 will look up (nothing named `__clear_cache`), `llvm-readelf -d … | grep
 NEEDED` the libraries it may look in (no libc++_shared.so), and `llvm-nm
-librustudio_android.so | grep -E ' (__register_frame|__cxa_throw|_Unwind_RaiseException)$'`
+liblloyd_android.so | grep -E ' (__register_frame|__cxa_throw|_Unwind_RaiseException)$'`
 must show all three defined (`t`/`T`) inside the library.
 
 ## Turnip driver (Snapdragon) and PanVK (Mali): `src/android/turnip.rs`
@@ -1284,7 +1284,7 @@ also echoed to logcat at the next start.
   so an early lost redraw can't leave the splash up; `App::save` keeps the
   layout at eframe's save moments (the surface going away).
   The hook gets the `ANativeActivity` from the library's own entry point
-  (`rustudio_on_create`, named by `android.app.func_name` in
+  (`lloyd_on_create`, named by `android.app.func_name` in
   manifest.yaml), not from `AndroidApp::activity_as_ptr()`, which is the
   Java `Activity`'s JNI reference: the first phase-2 APK read that as the
   struct and crashed at start (`SIGSEGV` at a small address in
@@ -1508,7 +1508,7 @@ also echoed to logcat at the next start.
   `UIShadow` (138), now drawn (`crates/lloyd-engine/src/gui_fx.rs shadow`).
 - **Dead at start after the rebase onto v0.3.3-alpha.2 (11-20):
   `java.lang.UnsatisfiedLinkError: … dlopen failed: cannot locate symbol
-  "__clear_cache" referenced by librustudio_android.so` in
+  "__clear_cache" referenced by liblloyd_android.so` in
   `NativeActivity.onCreate`, twice (the relaunch too).** Upstream's new
   Luau code generator (`luau-jit`): its instruction-cache flush is a
   call into compiler-rt's builtins on AArch64, which a Rust link has no

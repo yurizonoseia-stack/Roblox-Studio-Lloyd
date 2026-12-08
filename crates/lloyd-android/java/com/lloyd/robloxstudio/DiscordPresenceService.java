@@ -31,7 +31,7 @@ public class DiscordPresenceService extends Service {
             "com.lloyd.robloxstudio.action.DISCORD_PRESENCE_STOP";
 
     private static final String TAG = "LloydDiscord";
-    private static final String CHANNEL_ID = "rustudio_discord_presence";
+    private static final String CHANNEL_ID = "lloyd_discord_presence";
     private static final String CHANNEL_NAME = "Lloyd Discord Presence";
     private static final String CHANNEL_DESC = "Discord Rich Presence active in background";
     private static final int NOTIFICATION_ID = 0x52534450;

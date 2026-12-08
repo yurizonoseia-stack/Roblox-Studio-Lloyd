@@ -1,5 +1,5 @@
 //! Cross-account synchronization probe. Only use in an authorized test place.
-//! Requires the marked ModuleScript beneath Workspace.rustudio_tc_test.
+//! Requires the marked ModuleScript beneath Workspace.lloyd_tc_test.
 use lloyd_net::{
     live::{LiveEvent, LiveSession},
     model::LiveModel,
@@ -34,7 +34,7 @@ fn main() {
     let session=LiveSession::connect(args[0].parse().unwrap(),args[1].parse().unwrap()).unwrap();
     let (model,_)=load(&session);println!("source probe ready: {} instances",model.instance_count());
     let until=Instant::now()+Duration::from_secs(180);
-    let mut script_id=model.dom().descendants().find(|i| i.class.as_str()=="ModuleScript" && i.name=="rustudio_script_probe" && matches!(i.properties.get(&"Attributes".into()),Some(rbx_types::Variant::Attributes(a)) if matches!(a.get("Lloyd StudioSyncProbe"),Some(rbx_types::Variant::Bool(true)))) && model.dom().get_by_ref(i.parent()).is_some_and(|p| p.name=="rustudio_tc_test" && p.class.as_str()=="Folder")).and_then(|i|model.server_id(i.referent()));
+    let mut script_id=model.dom().descendants().find(|i| i.class.as_str()=="ModuleScript" && i.name=="lloyd_script_probe" && matches!(i.properties.get(&"Attributes".into()),Some(rbx_types::Variant::Attributes(a)) if matches!(a.get("Lloyd StudioSyncProbe"),Some(rbx_types::Variant::Bool(true)))) && model.dom().get_by_ref(i.parent()).is_some_and(|p| p.name=="lloyd_tc_test" && p.class.as_str()=="Folder")).and_then(|i|model.server_id(i.referent()));
     if let Some(id)=script_id {
         session.send_property(id,"ModuleScript".into(),"Source".into(),PropValue::String("-- lloyd synchronization probe\nreturn 3\n".into())).unwrap();
         println!("outgoing marked ModuleScript source queued");
@@ -44,7 +44,7 @@ fn main() {
         match session.events.recv_timeout(Duration::from_millis(100)) {
             Ok(LiveEvent::Batch(ops))=>for op in ops {
                 match op {
-                    RepOp::NewInstance {id,class,props,..} if class=="ModuleScript" && props.iter().any(|(k,v)| k=="Name" && v==&PropValue::String("rustudio_script_probe".into())) => {
+                    RepOp::NewInstance {id,class,props,..} if class=="ModuleScript" && props.iter().any(|(k,v)| k=="Name" && v==&PropValue::String("lloyd_script_probe".into())) => {
                         script_id=Some(id);println!("received marked ModuleScript {id}");
                         for (key,value) in props {if key=="Source" {if let PropValue::CachedSharedString {hash,bytes}=value {
                             println!("probe Source bytes {}, BLAKE2b-128 matches {}",bytes.len(),{use blake2::{Blake2b,Digest,digest::consts::U16};hash.as_slice()==Blake2b::<U16>::digest(&bytes).as_slice()});

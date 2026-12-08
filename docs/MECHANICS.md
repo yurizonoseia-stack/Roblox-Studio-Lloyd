@@ -2374,7 +2374,7 @@ sent and lloyd asks: Overwrite, Download version N, or Cancel. Saving
 uses Open Cloud Place Publishing with the publishing key; without one it
 says what key to make and sends nothing (the session upload is refused by
 Roblox, AUTH.md). Tested only against a local mock of Roblox
-(`rustudio_account::mock`, `Endpoints::mock`): the unit test
+(`lloyd_account::mock`, `Endpoints::mock`): the unit test
 `save_checks_the_server_version_first` and the self-test's Ctrl+S /
 Overwrite / no-key checks. No save was made to Roblox.
 

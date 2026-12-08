@@ -169,7 +169,7 @@ pub fn fetch_classic_oof_once() {
     static STARTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
     // (LLOYD_NO_STUDIO_FETCH or the lloyd option turns it off)
     if cfg!(test)
-        || !crate::rustudio_settings::classic_death_sound_fetch()
+        || !crate::lloyd_settings::classic_death_sound_fetch()
         || classic_oof().is_file()
         || STARTED.swap(true, std::sync::atomic::Ordering::AcqRel)
     {

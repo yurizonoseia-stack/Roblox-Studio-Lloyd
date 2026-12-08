@@ -429,7 +429,7 @@ pub fn run() -> eframe::Result<()> {
     let _ = lloyd_engine::runtime::process_start();
     lloyd_engine::runtime::luau_flags();
     lloyd_render::matpack::init_from_env();
-    lloyd_core::rustudio_settings::init(std::env::var_os("LLOYD_LAYOUT").is_some());
+    lloyd_core::lloyd_settings::init(std::env::var_os("LLOYD_LAYOUT").is_some());
     if profile_capture.is_none() {
         lloyd_core::profiler::load_saved_config();
     }

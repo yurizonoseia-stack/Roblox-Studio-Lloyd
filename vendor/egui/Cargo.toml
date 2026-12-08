@@ -356,5 +356,5 @@ priority = -1
 all = "warn"
 
 [[test]]
-name = "rustudio_clicks"
-path = "tests/rustudio_clicks.rs"
+name = "lloyd_clicks"
+path = "tests/lloyd_clicks.rs"

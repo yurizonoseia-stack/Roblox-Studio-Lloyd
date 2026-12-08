@@ -4821,9 +4821,9 @@ impl Renderer {
             scratch: FrameScratch::default(),
         };
         r.add_texture(device, queue, 1, 1, &[255, 255, 255, 255]);
-        let one_sample_likely = lloyd_core::rustudio_settings::weak_gpu()
-            || lloyd_core::rustudio_settings::performance_value("quality") == "automatic"
-            || lloyd_core::rustudio_settings::performance_value("detail") == "low";
+        let one_sample_likely = lloyd_core::lloyd_settings::weak_gpu()
+            || lloyd_core::lloyd_settings::performance_value("quality") == "automatic"
+            || lloyd_core::lloyd_settings::performance_value("detail") == "low";
         // (not when the probe's set is the one-sample set already: OpenGL,
         // where it would be built twice)
         let prebuild_1x = !use_incremental_pipelines(&r.caps)
@@ -6387,13 +6387,13 @@ impl Renderer {
         // every quality level up to 16 (quality.rs samples(); a weak GPU's
         // levels): 4x MSAA multiplied the raster, the see-through encode
         // and decode (both per sample) and the resolve.
-        let low_detail = lloyd_core::rustudio_settings::performance_value("detail") == "low";
+        let low_detail = lloyd_core::lloyd_settings::performance_value("detail") == "low";
         // Respect explicit Anti-Aliasing setting (Off / 2x / 4x). In "auto",
         // tile-based mobile GPUs (Android, e.g. Mali-G52 MC2 with 128-bit
         // on-chip tile memory) use 1x — matching Roblox Mobile and Studio
         // quality levels 1..=16 — to avoid a 3x tile-memory spill on 4x MSAA
         // Rgba16Float + Depth32Float while keeping all visual features intact.
-        let aa_choice = lloyd_core::rustudio_settings::anti_aliasing_choice();
+        let aa_choice = lloyd_core::lloyd_settings::anti_aliasing_choice();
         let manual = match aa_choice {
             "off" => 1,
             "2x" => 2,
@@ -8163,7 +8163,7 @@ impl Renderer {
         if !self.caps.is_powervr()
             && frame.globals.ssao[3] >= 0.5
             && frame.quality.map_or_else(
-                || lloyd_core::rustudio_settings::performance_value("ssao") != "off",
+                || lloyd_core::lloyd_settings::performance_value("ssao") != "off",
                 |profile| profile.ssao(),
             ) {
             // On Android SSAO_FAST_APPLY uses direct multiplicative blending without

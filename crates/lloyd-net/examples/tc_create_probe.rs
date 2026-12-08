@@ -1,6 +1,6 @@
 //! Opt-in live probe: which NewObject a Team Create server refuses (0x104,
 //! "Error while receiving data"). Each case runs on a fresh connection:
-//! join, make sure `ServerStorage.rustudio_tc_probe` exists, send the case's
+//! join, make sure `ServerStorage.lloyd_tc_probe` exists, send the case's
 //! creates into it, then watch the stream for 6 s. At the end the probe
 //! folder is deleted and a last join checks it is gone. Nothing else in the
 //! place is touched. Run it only against a place whose owner agreed.
@@ -11,7 +11,7 @@ use lloyd_net::model::LiveModel;
 use lloyd_net::replicator::PropValue as P;
 use std::time::{Duration, Instant};
 
-const FOLDER: &str = "rustudio_tc_probe";
+const FOLDER: &str = "lloyd_tc_probe";
 
 type Creates = Vec<(&'static str, Vec<(String, P)>)>;
 
@@ -202,7 +202,7 @@ fn main() {
         let look = |live: &Live| {
             let storage = live.storage().unwrap();
             let f = live.child(storage, "Folder", FOLDER);
-            let f2 = live.child(storage, "Folder", "rustudio_tc_probe2");
+            let f2 = live.child(storage, "Folder", "lloyd_tc_probe2");
             let m = f.and_then(|f| live.child(f, "ModuleScript", "seq_module"));
             let sa = f.and_then(|f| live.child(f, "SurfaceAppearance", "seq_sa"));
             println!("  state: folder {f:x?} folder2 {f2:x?} module {m:x?} surface {sa:x?}");
@@ -213,7 +213,7 @@ fn main() {
             let f = live.create("Folder", storage, vec![named(FOLDER)])?;
             live.create("ModuleScript", f, vec![named("seq_module"), ("Source".into(), P::String("return 1\n".into()))])?;
             live.create("SurfaceAppearance", f, vec![named("seq_sa"), ("AlphaMode".into(), P::Enum(1))])?;
-            live.create("Folder", storage, vec![named("rustudio_tc_probe2")])?;
+            live.create("Folder", storage, vec![named("lloyd_tc_probe2")])?;
             Ok(())
         });
         step("B delete the surface and folder2", &mut |live| {
@@ -245,7 +245,7 @@ fn main() {
         return;
     }
     // LLOYD_PROBE_CLEAN=1: delete (or with =check only list) every
-    // ServerStorage child named rustudio_tc_probe*.
+    // ServerStorage child named lloyd_tc_probe*.
     if let Ok(mode) = std::env::var("LLOYD_PROBE_CLEAN") {
         match join(universe, place, account) {
             Ok(mut live) => {
@@ -253,7 +253,7 @@ fn main() {
                 let r = live.model.reference(storage).unwrap();
                 let found: Vec<(String, String, Option<u64>, usize)> = live.model.dom().get_by_ref(r).unwrap().children().iter().filter_map(|c| {
                     let i = live.model.dom().get_by_ref(*c)?;
-                    i.name.starts_with("rustudio_tc_probe").then(|| (i.class.to_string(), i.name.clone(), live.model.server_id(*c), live.model.dom().descendants_of(*c).count() - 1))
+                    i.name.starts_with("lloyd_tc_probe").then(|| (i.class.to_string(), i.name.clone(), live.model.server_id(*c), live.model.dom().descendants_of(*c).count() - 1))
                 }).collect();
                 println!("CLEAN: {} probe instance(s) in ServerStorage", found.len());
                 for (class, name, id, below) in &found {
@@ -273,7 +273,7 @@ fn main() {
     // LLOYD_PROBE_SEQ=3: three childless folders (indices 1, 2, 3 of one
     // session's scope); another session deletes only the middle one.
     if std::env::var("LLOYD_PROBE_SEQ").is_ok_and(|v| v == "3") {
-        let names = ["rustudio_tc_probe_p1", "rustudio_tc_probe_p2", "rustudio_tc_probe_p3"];
+        let names = ["lloyd_tc_probe_p1", "lloyd_tc_probe_p2", "lloyd_tc_probe_p3"];
         let ids = |live: &Live| {
             let storage = live.storage().unwrap();
             names.map(|n| live.child(storage, "Folder", n))
@@ -312,7 +312,7 @@ fn main() {
     // LLOYD_PROBE_SEQ=2: is it "had children" or "the session's first
     // referent" that a delete can't remove?
     if std::env::var("LLOYD_PROBE_SEQ").is_ok_and(|v| v == "2") {
-        let names = ["rustudio_tc_probe_first", "rustudio_tc_probe_parent"];
+        let names = ["lloyd_tc_probe_first", "lloyd_tc_probe_parent"];
         let ids = |live: &Live| {
             let storage = live.storage().unwrap();
             names.map(|n| live.child(storage, "Folder", n))

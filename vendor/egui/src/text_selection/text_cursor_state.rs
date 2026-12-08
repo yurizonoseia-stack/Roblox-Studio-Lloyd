@@ -121,7 +121,7 @@ impl TextCursorState {
 }
 
 fn click_mode_id(widget: crate::Id) -> crate::Id {
-    widget.with("rustudio_click_mode")
+    widget.with("lloyd_click_mode")
 }
 
 /// lloyd patch: while dragging after a double/triple press on `widget`,
@@ -167,7 +167,7 @@ fn press_count(ui: &Ui) -> u8 {
         pos: Option<crate::Pos2>,
         count: u8,
     }
-    let id = crate::Id::new("rustudio_text_press_count");
+    let id = crate::Id::new("lloyd_text_press_count");
     let pass = ui.ctx().cumulative_frame_nr();
     let (time, pos, delay) = ui.input(|i| {
         (i.time, i.pointer.interact_pos(), 0.4)

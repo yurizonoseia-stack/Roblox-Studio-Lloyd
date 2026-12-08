@@ -94,10 +94,10 @@ impl SolverKind {
 }
 
 /// The solver of this Play session: `LLOYD_SOLVER`, else the saved
-/// lloyd option, else studio (src/rustudio_settings.rs), re-read at each
+/// lloyd option, else studio (src/lloyd_settings.rs), re-read at each
 /// Play start.
 pub fn kind() -> SolverKind {
-    crate::rustudio_settings::solver()
+    crate::lloyd_settings::solver()
 }
 
 pub fn strict() -> bool {

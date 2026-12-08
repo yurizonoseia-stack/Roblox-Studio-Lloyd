@@ -65,13 +65,13 @@ use std::sync::OnceLock;
 
 pub use step::StudioSolver;
 
-pub use lloyd_core::rustudio_settings::SolverKind;
+pub use lloyd_core::lloyd_settings::SolverKind;
 
 /// The solver of this Play session: `LLOYD_SOLVER`, else the saved
-/// lloyd option, else studio (crates/lloyd-core/src/rustudio_settings.rs), re-read at each
+/// lloyd option, else studio (crates/lloyd-core/src/lloyd_settings.rs), re-read at each
 /// Play start.
 pub fn kind() -> SolverKind {
-    lloyd_core::rustudio_settings::solver()
+    lloyd_core::lloyd_settings::solver()
 }
 
 pub fn strict() -> bool {

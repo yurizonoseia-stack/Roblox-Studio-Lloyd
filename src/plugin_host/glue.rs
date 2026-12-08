@@ -21,8 +21,8 @@ impl Editor {
             if self.harness.no_plugins {
                 self.plugins.set_enabled(false);
             } else {
-                self.builtin_tools = lloyd_core::rustudio_settings::BuiltinToolChoices::from_settings();
-                if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Draggers)
+                self.builtin_tools = lloyd_core::lloyd_settings::BuiltinToolChoices::from_settings();
+                if self.builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::Draggers)
                     && matches!(
                         self.tool,
                         crate::app::Tool::Select | crate::app::Tool::Move | crate::app::Tool::Scale | crate::app::Tool::Rotate
@@ -32,7 +32,7 @@ impl Editor {
                 }
                 if self.builtin_tools.plugins_enabled {
                     let _ = self.plugins.load_builtins_with_choices(self.builtin_tools);
-                    if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::ViewSelector) {
+                    if self.builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::ViewSelector) {
                         self.plugins.wake_plugin_by_name("ViewSelector");
                     }
                 }
@@ -255,7 +255,7 @@ impl Editor {
                     use crate::app::Tool;
                     let roblox_draggers = self
                         .builtin_tools
-                        .use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Draggers);
+                        .use_roblox(lloyd_core::lloyd_settings::BuiltinTool::Draggers);
                     match tool.as_str() {
                         "Select" | "Move" | "Scale" | "Rotate" if roblox_draggers => {
                             self.tool = Tool::None;

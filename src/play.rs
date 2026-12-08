@@ -495,7 +495,7 @@ impl Editor {
         }
         // lloyd's per-session physics options (solver, spin guard, client
         // link): LLOYD_* env, else the saved option, read once per Play.
-        let solver = crate::rustudio_settings::latch_for_play();
+        let solver = crate::lloyd_settings::latch_for_play();
         // Studio Settings > Output > Clear Output On Start, for runs a person
         // drives (harness logs and --log keep everything).
         if self.harness.plain() && crate::studio_settings::flag("Studio", "Clear Output On Start", true) {
@@ -535,7 +535,7 @@ impl Editor {
                 ),
             );
         }
-        if crate::rustudio_settings::live_data() {
+        if crate::lloyd_settings::live_data() {
             self.info("DataStores: live");
         }
         let server = match new_side(mode, Side::Server, two) {

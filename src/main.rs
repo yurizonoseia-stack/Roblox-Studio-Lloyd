@@ -20,8 +20,8 @@ fn main() -> eframe::Result<()> {
     lloyd_core::profiler::set_build(option_env!("LLOYD_GIT_SHA").unwrap_or(""));
     let result = lloyd::run();
     match &result {
-        Ok(()) => log::info!("RusTudio exited"),
-        Err(error) => log::error!("RusTudio startup or event loop failed: {error}"),
+        Ok(()) => log::info!("Lloyd Studio exited"),
+        Err(error) => log::error!("Lloyd Studio startup or event loop failed: {error}"),
     }
     result
 }

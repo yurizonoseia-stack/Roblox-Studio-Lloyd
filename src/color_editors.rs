@@ -103,7 +103,7 @@ pub enum BrickPick {
 /// routes drags on it immediately as Primary drags instead of scrolling.
 pub(crate) fn push_modal_direct_drag(ctx: &egui::Context, rect: Rect) {
     ctx.data_mut(|d| {
-        d.get_temp_mut_or_default::<Vec<Rect>>(egui::Id::new("rustudio_modal_direct_drag"))
+        d.get_temp_mut_or_default::<Vec<Rect>>(egui::Id::new("lloyd_modal_direct_drag"))
             .push(rect);
     });
 }

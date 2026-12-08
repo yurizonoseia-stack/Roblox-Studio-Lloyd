@@ -101,7 +101,7 @@ android:
             # activity's onDestroy (src/android/lifecycle.rs). xbuild adds
             # android.app.lib_name itself.
             - name: android.app.func_name
-              value: rustudio_on_create
+              value: lloyd_on_create
           intent_filters:
             # Open a place or model from a file manager / share sheet: the
             # Intent's content: URI is read through ContentResolver at

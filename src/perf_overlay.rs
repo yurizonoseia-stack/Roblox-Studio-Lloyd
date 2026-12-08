@@ -340,7 +340,7 @@ impl PerfOverlay {
             None => "N/A".to_string(),
         };
 
-        egui::Area::new(egui::Id::new("rustudio_perf_overlay"))
+        egui::Area::new(egui::Id::new("lloyd_perf_overlay"))
             .order(egui::Order::Foreground)
             .interactable(false)
             .fixed_pos(pos)

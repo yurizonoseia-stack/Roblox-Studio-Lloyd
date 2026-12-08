@@ -529,7 +529,7 @@ fn palette_for_id(id: &str, imported: &[CustomTheme]) -> Option<(String, ThemePa
     }
 }
 
-/// Activates a theme by ID (built-in or imported) and persists it to `rustudio_settings`.
+/// Activates a theme by ID (built-in or imported) and persists it to `lloyd_settings`.
 /// Returns `true` if the theme was found and activated.
 pub fn set_active(id: &str) -> bool {
     let ok = set_active_internal(id, true);
@@ -551,7 +551,7 @@ fn set_active_internal(id: &str, persist: bool) -> bool {
     drop(s);
     sync_engine_palette(&palette);
     if persist {
-        lloyd_core::rustudio_settings::set_active_theme(&canonical_id);
+        lloyd_core::lloyd_settings::set_active_theme(&canonical_id);
     }
     if changed {
         GENERATION.fetch_add(1, Ordering::AcqRel);
@@ -559,14 +559,14 @@ fn set_active_internal(id: &str, persist: bool) -> bool {
     true
 }
 
-/// Loads imported XML themes from disk and applies the saved `active_theme` from `rustudio_settings`.
+/// Loads imported XML themes from disk and applies the saved `active_theme` from `lloyd_settings`.
 pub fn init_from_settings() {
     {
         let mut s = state().write().unwrap();
         s.imported = load_themes_from_dir(&themes_dir());
         s.loaded_dir = true;
     }
-    let saved = lloyd_core::rustudio_settings::active_theme();
+    let saved = lloyd_core::lloyd_settings::active_theme();
     if !set_active_internal(&saved, false) {
         let _ = set_active_internal("dark", false);
     }

@@ -177,7 +177,7 @@ pub fn scratch_universe() -> u64 {
 /// Whether this Play keeps DataStores, MemoryStores and Messaging in memory.
 /// A published place other than the scratch experience does, unless the
 /// user opts in (LLOYD_LIVE_DATA=1 or Studio Settings > lloyd > Use
-/// live DataStores, crates/lloyd-core/src/rustudio_settings.rs; latched at Play start). LLOYD_LOCAL_DATASTORE=1
+/// live DataStores, crates/lloyd-core/src/lloyd_settings.rs; latched at Play start). LLOYD_LOCAL_DATASTORE=1
 /// (a test aid) keeps everything in memory regardless: a Play of a live game must never
 /// read-modify-write real players' saves (the local player's own save
 /// included) or publish to its live servers.
@@ -187,7 +187,7 @@ pub fn local_mode_for(universe: u64) -> bool {
     }
     universe != 0
         && universe != scratch_universe()
-        && !lloyd_core::rustudio_settings::live_data()
+        && !lloyd_core::lloyd_settings::live_data()
 }
 
 pub fn install(lua: &Lua) -> mlua::Result<()> {
@@ -230,7 +230,7 @@ fn install_mode(lua: &Lua, local_mode: bool) -> mlua::Result<()> {
         .call::<()>((local_mode, create.clone(), register, now, encode.clone()))?;
     let server = lua.load("return function() local r=game:GetService('RunService'); return r:IsServer() and r:IsRunning() end").eval::<mlua::Function>()?;
     let remote = lua.create_table()?;
-    lua.set_named_registry_value("rustudio_messaging_remote", remote.clone())?;
+    lua.set_named_registry_value("lloyd_messaging_remote", remote.clone())?;
     let messaging_local = local_mode || PLAY_UNIVERSE.load(std::sync::atomic::Ordering::Relaxed) == 0;
     lua.load(messaging::SOURCE)
         .set_name("=lloyd.data.messaging")

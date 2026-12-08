@@ -119,7 +119,7 @@ impl Editor {
         let teleport = self.game.teleport_to.as_ref().map(|t| t.place_id);
         let clear_output = teleport.is_none()
             && self.harness.plain()
-            && lloyd_core::rustudio_settings::studio_flag("Studio", "Clear Output On Start", true);
+            && lloyd_core::lloyd_settings::studio_flag("Studio", "Clear Output On Start", true);
         if let Some(place) = teleport {
             // Asset delivery answers for the place being played.
             lloyd_account::session::set_place_context(place);

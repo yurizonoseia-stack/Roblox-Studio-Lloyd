@@ -278,7 +278,7 @@ pub struct Editor {
     /// Studio plugins in the edit DataModel (src/plugin_host).
     pub plugins: crate::plugin_host::PluginHost,
     /// Latched built-in plugin toggle and per-tool native/Roblox choices.
-    pub builtin_tools: lloyd_core::rustudio_settings::BuiltinToolChoices,
+    pub builtin_tools: lloyd_core::lloyd_settings::BuiltinToolChoices,
     /// Plugin toolbars / menus / shortcuts as the editor draws them
     /// (src/plugin_host/ui_ribbon.rs).
     pub plugin_bar: crate::plugin_host::ui_ribbon::PluginUi,
@@ -490,14 +490,14 @@ pub struct Lloyd StudioApp {
 /// Studio's starting layout, from the placement table (src/panels.rs):
 /// Explorer right, Properties under it, Output under the 3D view.
 pub fn default_dock() -> DockState<Tab> {
-    default_dock_for(lloyd_core::rustudio_settings::BuiltinToolChoices::default())
+    default_dock_for(lloyd_core::lloyd_settings::BuiltinToolChoices::default())
 }
 
-pub fn default_dock_for(choices: lloyd_core::rustudio_settings::BuiltinToolChoices) -> DockState<Tab> {
+pub fn default_dock_for(choices: lloyd_core::lloyd_settings::BuiltinToolChoices) -> DockState<Tab> {
     let mut dock = DockState::new(vec![Tab::Viewport]);
     let none = HashMap::new();
     crate::panels::place(&mut dock, Tab::Explorer, &none);
-    if choices.use_native(lloyd_core::rustudio_settings::BuiltinTool::Toolbox) {
+    if choices.use_native(lloyd_core::lloyd_settings::BuiltinTool::Toolbox) {
         crate::panels::place(&mut dock, Tab::Toolbox, &none);
     }
     for t in [Tab::Properties, Tab::Output] {
@@ -509,8 +509,8 @@ pub fn default_dock_for(choices: lloyd_core::rustudio_settings::BuiltinToolChoic
     dock
 }
 
-fn native_tab_enabled(tab: Tab, choices: lloyd_core::rustudio_settings::BuiltinToolChoices) -> bool {
-    use lloyd_core::rustudio_settings::BuiltinTool;
+fn native_tab_enabled(tab: Tab, choices: lloyd_core::lloyd_settings::BuiltinToolChoices) -> bool {
+    use lloyd_core::lloyd_settings::BuiltinTool;
     match tab {
         Tab::Toolbox => choices.use_native(BuiltinTool::Toolbox),
         Tab::TerrainEditor => choices.use_native(BuiltinTool::TerrainEditor),
@@ -521,7 +521,7 @@ fn native_tab_enabled(tab: Tab, choices: lloyd_core::rustudio_settings::BuiltinT
 fn strip_disabled_native_tabs(
     dock: &mut DockState<Tab>,
     panels: &mut crate::panels::Panels,
-    choices: lloyd_core::rustudio_settings::BuiltinToolChoices,
+    choices: lloyd_core::lloyd_settings::BuiltinToolChoices,
 ) {
     for tab in [Tab::Toolbox, Tab::TerrainEditor] {
         if !native_tab_enabled(tab, choices) {
@@ -562,8 +562,8 @@ impl Lloyd StudioApp {
         theme::init_from_settings();
         theme::apply_to_egui(egui_ctx);
         lloyd_engine::mouse_lock::note_window(wayland);
-        let builtin_tools = lloyd_core::rustudio_settings::BuiltinToolChoices::from_settings();
-        let initial_tool = if builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Draggers) {
+        let builtin_tools = lloyd_core::lloyd_settings::BuiltinToolChoices::from_settings();
+        let initial_tool = if builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::Draggers) {
             Tool::None
         } else {
             Tool::Select
@@ -768,7 +768,7 @@ impl Lloyd StudioApp {
         let mut layout = None;
         let mut panels = crate::panels::Panels::default();
         let mut mobile_windows = crate::mobile_windows::MobileWindowManager::new().with_touch_mode(
-            cfg!(target_os = "android") || lloyd_core::rustudio_settings::mobile_floating_windows(),
+            cfg!(target_os = "android") || lloyd_core::lloyd_settings::mobile_floating_windows(),
         );
         if !ed.harness.run.no_ui && crate::layout_store::enabled(&ed.harness) {
             let saved = crate::layout_store::load();
@@ -781,7 +781,7 @@ impl Lloyd StudioApp {
                 if !l.floating_windows.is_empty() {
                     mobile_windows = crate::mobile_windows::MobileWindowManager::from_saved(&l.floating_windows);
                     mobile_windows.set_touch_mode(
-                        cfg!(target_os = "android") || lloyd_core::rustudio_settings::mobile_floating_windows(),
+                        cfg!(target_os = "android") || lloyd_core::lloyd_settings::mobile_floating_windows(),
                     );
                 }
             }
@@ -822,7 +822,7 @@ impl Lloyd StudioApp {
             updater: crate::update::Updater::start(),
             changelog_screen: {
                 let current_ver = env!("CARGO_PKG_VERSION");
-                let last_seen = lloyd_core::rustudio_settings::last_seen_version();
+                let last_seen = lloyd_core::lloyd_settings::last_seen_version();
                 let has_prior = crate::changelog_screen::has_existing_user_data();
                 if !crate::changelog_screen::should_show_post_update_changelog(
                     last_seen.as_deref(),
@@ -830,7 +830,7 @@ impl Lloyd StudioApp {
                     has_prior,
                 ) {
                     if last_seen.is_none() {
-                        lloyd_core::rustudio_settings::set_last_seen_version(current_ver);
+                        lloyd_core::lloyd_settings::set_last_seen_version(current_ver);
                     }
                     crate::changelog_screen::ChangelogScreen::hidden()
                 } else {
@@ -867,15 +867,15 @@ impl Lloyd StudioApp {
             #[cfg(target_os = "android")]
             ribbon_focused_id: None,
             discord_rpc: crate::discord_rpc::DiscordRpc::default(),
-            discord_prompt_open: !lloyd_core::rustudio_settings::discord_prompt_seen()
-                || (lloyd_core::rustudio_settings::discord_rpc_enabled()
-                    && lloyd_core::rustudio_settings::discord_tokens()
+            discord_prompt_open: !lloyd_core::lloyd_settings::discord_prompt_seen()
+                || (lloyd_core::lloyd_settings::discord_rpc_enabled()
+                    && lloyd_core::lloyd_settings::discord_tokens()
                         .discord_access_token
                         .is_empty()
-                    && lloyd_core::rustudio_settings::discord_tokens()
+                    && lloyd_core::lloyd_settings::discord_tokens()
                         .discord_refresh_token
                         .is_empty()),
-            prev_discord_rpc_enabled: lloyd_core::rustudio_settings::discord_rpc_enabled(),
+            prev_discord_rpc_enabled: lloyd_core::lloyd_settings::discord_rpc_enabled(),
             discord_ui_dirty: true,
             last_discord_ui_sync: None,
             #[cfg(target_os = "android")]
@@ -1099,23 +1099,23 @@ impl Editor {
         // Plugins run in the place that's open: the
         // old place's go, the new place gets them all.
         self.plugin_store.on_place_opened();
-        self.builtin_tools = lloyd_core::rustudio_settings::BuiltinToolChoices::from_settings();
-        if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Draggers) {
+        self.builtin_tools = lloyd_core::lloyd_settings::BuiltinToolChoices::from_settings();
+        if self.builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::Draggers) {
             if matches!(self.tool, Tool::Select | Tool::Move | Tool::Scale | Tool::Rotate) {
                 self.tool = Tool::None;
             }
         } else if self.tool == Tool::None {
             self.tool = Tool::Select;
         }
-        if !self.builtin_tools.use_native(lloyd_core::rustudio_settings::BuiltinTool::RigBuilder) {
+        if !self.builtin_tools.use_native(lloyd_core::lloyd_settings::BuiltinTool::RigBuilder) {
             self.chars.open = false;
         }
-        if !self.builtin_tools.use_native(lloyd_core::rustudio_settings::BuiltinTool::TerrainEditor) {
+        if !self.builtin_tools.use_native(lloyd_core::lloyd_settings::BuiltinTool::TerrainEditor) {
             self.terrain_ed.tool = None;
         }
         if self.harness.plugins_started && !self.harness.no_plugins {
             self.plugins.replace_builtins(self.builtin_tools);
-            if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::ViewSelector) {
+            if self.builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::ViewSelector) {
                 self.plugins.wake_plugin_by_name("ViewSelector");
             }
         }
@@ -2940,7 +2940,7 @@ impl Editor {
         if !self.beta_features_open {
             return;
         }
-        use lloyd_core::rustudio_settings as rs;
+        use lloyd_core::lloyd_settings as rs;
         let screen = ctx.content_rect();
         let win_w = (screen.width() - 32.0).clamp(300.0, 520.0);
         let win_h = (screen.height() - 28.0).clamp(220.0, 460.0);
@@ -3557,7 +3557,7 @@ impl Editor {
     pub fn build_demo(&mut self) {
         let last = build_demo_parts(&mut self.game.doc);
         self.game.doc.selection = vec![last];
-        if self.builtin_tools.use_native(lloyd_core::rustudio_settings::BuiltinTool::Draggers) {
+        if self.builtin_tools.use_native(lloyd_core::lloyd_settings::BuiltinTool::Draggers) {
             self.tool = Tool::Move;
         }
         self.game.cam = Camera::default();
@@ -3696,7 +3696,7 @@ impl Editor {
     /// Puts a line on the system clipboard after a copy: egui-winit only
     /// delivers Ctrl+V when the system clipboard holds text.
     pub fn note_os_clipboard(&self, ctx: &egui::Context) {
-        if self.builtin_tools.use_native(lloyd_core::rustudio_settings::BuiltinTool::TerrainEditor)
+        if self.builtin_tools.use_native(lloyd_core::lloyd_settings::BuiltinTool::TerrainEditor)
             && self.terrain_ed.tool.is_some_and(crate::terrain_editor::Tool::is_region)
         {
             if self.terrain_ed.clipboard.is_some() && self.harness.selftest.is_none() {
@@ -3711,7 +3711,7 @@ impl Editor {
 
     pub fn run_action(&mut self, a: &str) {
         // A Terrain Editor Region tool has Copy, Cut, Paste, Duplicate and Delete.
-        if self.builtin_tools.use_native(lloyd_core::rustudio_settings::BuiltinTool::TerrainEditor)
+        if self.builtin_tools.use_native(lloyd_core::lloyd_settings::BuiltinTool::TerrainEditor)
             && self.terrain_ed.tool.is_some_and(crate::terrain_editor::Tool::is_region)
             && matches!(a, "copy" | "cut" | "paste" | "duplicate" | "delete")
             && self.terrain_region_action(a)
@@ -3804,7 +3804,7 @@ impl Editor {
             }
             PendingAction::Quit => {
                 crate::studio_settings::flush();
-                lloyd_core::rustudio_settings::flush();
+                lloyd_core::lloyd_settings::flush();
                 #[cfg(target_os = "android")]
                 {
                     crate::crash::begin_shutdown();
@@ -3824,7 +3824,7 @@ impl Editor {
     /// and exits this one.
     fn restart(&mut self) {
         crate::studio_settings::flush();
-        lloyd_core::rustudio_settings::flush();
+        lloyd_core::lloyd_settings::flush();
         #[cfg(target_os = "android")]
         {
             crate::android::jni::restart_app();
@@ -3864,7 +3864,7 @@ impl Editor {
                 ui.label(RichText::new(format!("● {s}")).color(theme::current().danger).strong());
                 ui.separator();
             }
-            let tool_label = if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::Draggers)
+            let tool_label = if self.builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::Draggers)
                 && self.tool == Tool::None
             {
                 self.active_roblox_dragger_label().unwrap_or(self.tool.label())
@@ -4820,7 +4820,7 @@ impl Lloyd StudioApp {
                 _ => None,
             }
         });
-        let use_mobile_float = lloyd_core::rustudio_settings::mobile_floating_windows();
+        let use_mobile_float = lloyd_core::lloyd_settings::mobile_floating_windows();
         // (Tabs dragged out of the main dock stay floating inside it.)
         for mv in std::mem::take(&mut self.ed.ui.dock_moves) {
             match &mv {
@@ -4896,7 +4896,7 @@ impl eframe::App for Lloyd StudioApp {
         crate::crash::begin_shutdown();
         lloyd_core::crash::begin_shutdown();
         crate::studio_settings::flush();
-        lloyd_core::rustudio_settings::flush();
+        lloyd_core::lloyd_settings::flush();
         lloyd_render::pipeline_cache::save(true);
         crate::plugin_host::widgets_ui::on_exit();
         if !self.ed.game.doc.dirty() {
@@ -5085,7 +5085,7 @@ impl Lloyd StudioApp {
     /// Fixed-step and harness runs stay frame-driven, so they replay the same.
     fn hidden_interval(&self) -> Option<std::time::Duration> {
         let ed = &self.ed;
-        if lloyd_core::rustudio_settings::performance_value("background") == "pause"
+        if lloyd_core::lloyd_settings::performance_value("background") == "pause"
             || ed.game.fixed_dt.is_some()
             || ed.harness.run.screenshot.is_some()
             || ed.harness.run.bench.is_some()
@@ -5221,8 +5221,8 @@ impl Lloyd StudioApp {
             if let Some(action) = crate::studio_settings::take_discord_ui_action() {
                 match action {
                     crate::studio_settings::DiscordUiAction::Connect => {
-                        lloyd_core::rustudio_settings::set_discord_rpc_enabled(true);
-                        lloyd_core::rustudio_settings::set_discord_prompt_seen(true);
+                        lloyd_core::lloyd_settings::set_discord_rpc_enabled(true);
+                        lloyd_core::lloyd_settings::set_discord_prompt_seen(true);
                         self.prev_discord_rpc_enabled = true;
                         self.discord_prompt_open = false;
                         self.discord_rpc.begin_authorize();
@@ -5230,15 +5230,15 @@ impl Lloyd StudioApp {
                     }
                     crate::studio_settings::DiscordUiAction::Disconnect => {
                         self.discord_rpc.disconnect();
-                        lloyd_core::rustudio_settings::set_discord_rpc_enabled(false);
+                        lloyd_core::lloyd_settings::set_discord_rpc_enabled(false);
                         self.prev_discord_rpc_enabled = false;
                         disconnected_msg = true;
                     }
                 }
             }
-            let rpc_enabled = lloyd_core::rustudio_settings::discord_rpc_enabled();
+            let rpc_enabled = lloyd_core::lloyd_settings::discord_rpc_enabled();
             if rpc_enabled && !self.prev_discord_rpc_enabled {
-                let toks = lloyd_core::rustudio_settings::discord_tokens();
+                let toks = lloyd_core::lloyd_settings::discord_tokens();
                 if toks.discord_access_token.is_empty() && toks.discord_refresh_token.is_empty() {
                     self.discord_rpc.begin_authorize();
                     started_auth = true;
@@ -5258,7 +5258,7 @@ impl Lloyd StudioApp {
                 if is_err {
                     self.ed.warn(msg);
                     if self.discord_rpc.auth_failed_without_tokens() {
-                        lloyd_core::rustudio_settings::set_discord_rpc_enabled(false);
+                        lloyd_core::lloyd_settings::set_discord_rpc_enabled(false);
                         self.prev_discord_rpc_enabled = false;
                     }
                 } else {
@@ -5277,7 +5277,7 @@ impl Lloyd StudioApp {
             if sync_discord_ui {
                 self.discord_ui_dirty = false;
                 self.last_discord_ui_sync = Some(Instant::now());
-                let toks = lloyd_core::rustudio_settings::discord_tokens();
+                let toks = lloyd_core::lloyd_settings::discord_tokens();
                 let auth_st = self.discord_rpc.auth_state();
                 let busy = matches!(
                     auth_st,
@@ -5377,14 +5377,14 @@ impl Lloyd StudioApp {
                         });
                     });
                 if connect {
-                    lloyd_core::rustudio_settings::set_discord_rpc_enabled(true);
-                    lloyd_core::rustudio_settings::set_discord_prompt_seen(true);
+                    lloyd_core::lloyd_settings::set_discord_rpc_enabled(true);
+                    lloyd_core::lloyd_settings::set_discord_prompt_seen(true);
                     self.prev_discord_rpc_enabled = true;
                     self.discord_prompt_open = false;
                     self.discord_rpc.begin_authorize();
                     self.ed.info("Connecting to Discord...");
                 } else if skip {
-                    lloyd_core::rustudio_settings::set_discord_prompt_seen(true);
+                    lloyd_core::lloyd_settings::set_discord_prompt_seen(true);
                     self.discord_prompt_open = false;
                 }
             }
@@ -5430,7 +5430,7 @@ impl Lloyd StudioApp {
                 }
             }
             self.poll_android_insets(&ctx);
-            let cutout_mode = lloyd_core::rustudio_settings::display_cutout_mode();
+            let cutout_mode = lloyd_core::lloyd_settings::display_cutout_mode();
             if cutout_mode != self.last_cutout_mode {
                 self.last_cutout_mode = cutout_mode;
                 crate::android::jni::set_display_cutout_mode(cutout_mode == "avoid");
@@ -5527,7 +5527,7 @@ impl Lloyd StudioApp {
             if let crate::changelog_screen::ChangelogAction::Finished =
                 self.changelog_screen.show(&ctx)
             {
-                lloyd_core::rustudio_settings::set_last_seen_version(env!("CARGO_PKG_VERSION"));
+                lloyd_core::lloyd_settings::set_last_seen_version(env!("CARGO_PKG_VERSION"));
             }
         }
         ed.game.frame_no += 1;
@@ -5601,11 +5601,11 @@ impl Lloyd StudioApp {
             ed.file_sync_tick();
             ed.template_preview_tick();
             ed.plugins_tick();
-            if ed.builtin_tools.use_native(lloyd_core::rustudio_settings::BuiltinTool::Toolbox) {
+            if ed.builtin_tools.use_native(lloyd_core::lloyd_settings::BuiltinTool::Toolbox) {
                 ed.toolbox_tick(&ctx);
             }
             ed.asset_manager_tick(&ctx);
-            if ed.builtin_tools.use_native(lloyd_core::rustudio_settings::BuiltinTool::Toolbox) {
+            if ed.builtin_tools.use_native(lloyd_core::lloyd_settings::BuiltinTool::Toolbox) {
                 ed.toolbox_harness_tick();
             }
         }
@@ -5762,7 +5762,7 @@ impl Lloyd StudioApp {
             }
         }
         let ed = &mut self.ed;
-        if let Some(scale) = lloyd_core::rustudio_settings::ui_scale() {
+        if let Some(scale) = lloyd_core::lloyd_settings::ui_scale() {
             ed.ui.zoom = scale;
             ed.auto_zoom = false;
         }
@@ -5820,7 +5820,7 @@ impl Lloyd StudioApp {
             #[cfg(target_os = "android")]
             let top_notch: i8 = {
                 let screen = ctx.viewport_rect();
-                let mode = lloyd_core::rustudio_settings::display_cutout_mode();
+                let mode = lloyd_core::lloyd_settings::display_cutout_mode();
                 let already_padded = if mode == "safe_pad" {
                     let ppp = ctx.pixels_per_point().max(0.5);
                     (crate::android::jni::display_cutout_insets()[1].max(0) as f32) / ppp
@@ -6212,7 +6212,7 @@ impl Lloyd StudioApp {
             }
             if !restore_floating_ids.is_empty() {
                 ctx.data_mut(|d| {
-                    d.insert_temp(egui::Id::new("rustudio_restore_floating_ids"), restore_floating_ids);
+                    d.insert_temp(egui::Id::new("lloyd_restore_floating_ids"), restore_floating_ids);
                 });
             }
         }
@@ -6241,7 +6241,7 @@ impl Lloyd StudioApp {
             }
         }
         ctx.data_mut(|d| {
-            d.insert_temp(egui::Id::new("rustudio_modal_direct_drag"), Vec::<egui::Rect>::new());
+            d.insert_temp(egui::Id::new("lloyd_modal_direct_drag"), Vec::<egui::Rect>::new());
         });
         self.ed.game.touch.zones.direct_drag.clear();
         self.ed.game.touch.zones.direct_drag.extend_from_slice(&self.ed.mobile_drag_rects);
@@ -6252,7 +6252,7 @@ impl Lloyd StudioApp {
             self.panels.popped.iter().map(|w| (w.key.clone(), w.title())).collect()
         };
         let dock_modal_open = self.is_modal_open(&ctx);
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new("rustudio_modal_open"), dock_modal_open));
+        ctx.data_mut(|d| d.insert_temp(egui::Id::new("lloyd_modal_open"), dock_modal_open));
         lloyd_engine::touch_input::set_modal_open(dock_modal_open);
         let mut dock_rect = egui::Rect::NOTHING;
         egui::CentralPanel::default()
@@ -6285,7 +6285,7 @@ impl Lloyd StudioApp {
         self.panel_windows(&ctx, &windows, dock_rect);
         // Render touch-friendly in-viewport floating windows (draggable, resizable, click-to-collapse).
         self.mobile_windows.set_touch_mode(
-            cfg!(target_os = "android") || lloyd_core::rustudio_settings::mobile_floating_windows(),
+            cfg!(target_os = "android") || lloyd_core::lloyd_settings::mobile_floating_windows(),
         );
         // Process docked minimize / restore requests.
         let min_reqs = std::mem::take(&mut self.ed.ui.minimize_requests);
@@ -6309,7 +6309,7 @@ impl Lloyd StudioApp {
             self.panels.restore(&mut self.dock, tab);
         }
         let modal_open = self.is_modal_open(&ctx);
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new("rustudio_modal_open"), modal_open));
+        ctx.data_mut(|d| d.insert_temp(egui::Id::new("lloyd_modal_open"), modal_open));
         lloyd_engine::touch_input::set_modal_open(modal_open);
         let mobile_actions = {
             let mut viewer = Viewer { ed: &mut self.ed, window: None, windows: &windows };
@@ -6318,7 +6318,7 @@ impl Lloyd StudioApp {
         // Apply floating window rail restores after `mobile_windows.show` so the restored
         // window is not clamped against the click-frame dock_rect shrunken by the collapse rail.
         let deferred_restore_floating = ctx.data_mut(|d| {
-            std::mem::take(d.get_temp_mut_or_default::<Vec<String>>(egui::Id::new("rustudio_restore_floating_ids")))
+            std::mem::take(d.get_temp_mut_or_default::<Vec<String>>(egui::Id::new("lloyd_restore_floating_ids")))
         });
         if !deferred_restore_floating.is_empty() {
             for id in deferred_restore_floating {
@@ -6356,7 +6356,7 @@ impl Lloyd StudioApp {
             self.ed.mobile_drag_rects.push(sr);
         }
         let modal_drag_rects = ctx.data_mut(|d| {
-            std::mem::take(d.get_temp_mut_or_default::<Vec<egui::Rect>>(egui::Id::new("rustudio_modal_direct_drag")))
+            std::mem::take(d.get_temp_mut_or_default::<Vec<egui::Rect>>(egui::Id::new("lloyd_modal_direct_drag")))
         });
         self.ed.mobile_drag_rects.extend(modal_drag_rects);
         if self.ed.game.play_game_input() {
@@ -6550,7 +6550,7 @@ impl Lloyd StudioApp {
         lloyd_engine::runtime::domains::assets_cloud::capture::frame_tick(&ctx, ed.game.viewport_rect);
         ed.confirm_ui(&ctx);
         ed.account_window(&ctx);
-        if ed.builtin_tools.use_native(lloyd_core::rustudio_settings::BuiltinTool::RigBuilder) {
+        if ed.builtin_tools.use_native(lloyd_core::lloyd_settings::BuiltinTool::RigBuilder) {
             ed.character_builder_window(&ctx);
         }
         ed.cloud_windows(&ctx);
@@ -6568,7 +6568,7 @@ impl Lloyd StudioApp {
         ed.file_sync_popover_ui(&ctx);
         let _ = ed;
         let end_modal_open = self.is_modal_open(&ctx);
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new("rustudio_modal_open"), end_modal_open));
+        ctx.data_mut(|d| d.insert_temp(egui::Id::new("lloyd_modal_open"), end_modal_open));
         lloyd_engine::touch_input::set_modal_open(end_modal_open);
         #[cfg(target_os = "android")]
         let (vm_kb_open, vm_safe_rect) = (self.keyboard.height(&ctx) > 0.0, ctx.content_rect());
@@ -6661,7 +6661,7 @@ impl Lloyd StudioApp {
         ed.ui_shots_tick(&ctx);
         let work_ms = frame_start.elapsed().as_secs_f32() * 1000.0;
         ed.last_work_ms = work_ms;
-        if lloyd_core::rustudio_settings::perf_overlay_enabled() {
+        if lloyd_core::lloyd_settings::perf_overlay_enabled() {
             ed.perf_overlay.set_render_target(
                 ed.game.last_render_scale,
                 ed.game.last_render_target[0],
@@ -6767,7 +6767,7 @@ impl Lloyd StudioApp {
             self.ed.mobile_window_rects.push(vm_r);
         }
         let modal_open = self.is_modal_open(ctx);
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new("rustudio_modal_open"), modal_open));
+        ctx.data_mut(|d| d.insert_temp(egui::Id::new("lloyd_modal_open"), modal_open));
         lloyd_engine::touch_input::set_modal_open(modal_open);
         let ed = &mut self.ed;
         let mut stop = false;
@@ -6845,7 +6845,7 @@ impl Lloyd StudioApp {
         self.ed.game.touch.zones.direct_drag.clear();
 
         let modal_open = self.is_modal_open(ctx);
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new("rustudio_modal_open"), modal_open));
+        ctx.data_mut(|d| d.insert_temp(egui::Id::new("lloyd_modal_open"), modal_open));
         lloyd_engine::touch_input::set_modal_open(modal_open);
 
         // Detect whether RuANIMATOR is open (docked, popped out, or floating) or has an active rig.
@@ -6936,7 +6936,7 @@ impl Lloyd StudioApp {
         let _ = ed;
 
         let end_modal_open = self.is_modal_open(ctx);
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new("rustudio_modal_open"), end_modal_open));
+        ctx.data_mut(|d| d.insert_temp(egui::Id::new("lloyd_modal_open"), end_modal_open));
         lloyd_engine::touch_input::set_modal_open(end_modal_open);
 
         let esc_exit = ctx.input(|i| i.key_pressed(egui::Key::Escape))
@@ -7030,7 +7030,7 @@ impl Lloyd StudioApp {
         }
         self.ed.mobile_window_rects.clear();
         let modal_open = self.is_modal_open(ctx);
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new("rustudio_modal_open"), modal_open));
+        ctx.data_mut(|d| d.insert_temp(egui::Id::new("lloyd_modal_open"), modal_open));
         lloyd_engine::touch_input::set_modal_open(modal_open);
         let ed = &mut self.ed;
         egui::CentralPanel::default()

@@ -1,6 +1,6 @@
 -- Engine API domain "services": the CoreScript-only services written in Luau
 -- (services_core.rs routes their calls here). Roblox's apps run these in the
--- engine; rustudio keeps them inside the one DataModel:
+-- engine; lloyd keeps them inside the one DataModel:
 -- - MessageBusService: the app's publish / subscribe bus. Message ids read
 --   "<domain>.<name>", protocol ones "<protocol>.<method>.Request" /
 --   ".Response" (the form Roblox's own MessageBus errors print:

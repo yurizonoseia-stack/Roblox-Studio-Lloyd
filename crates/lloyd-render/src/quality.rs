@@ -86,7 +86,7 @@ impl Profile {
     }
     pub fn grass(self) -> usize {
         // (weak-GPU mode: off below level 4, where sun shadows start)
-        if self.0 <= 3 && lloyd_core::rustudio_settings::weak_gpu() {
+        if self.0 <= 3 && lloyd_core::lloyd_settings::weak_gpu() {
             2
         } else if self.0 <= 6 {
             1
@@ -181,7 +181,7 @@ const WEAK_START_LEVEL: u8 = 1;
 impl Default for Automatic {
     fn default() -> Self {
         Self {
-            level: if lloyd_core::rustudio_settings::weak_gpu() { WEAK_START_LEVEL } else { START_LEVEL },
+            level: if lloyd_core::lloyd_settings::weak_gpu() { WEAK_START_LEVEL } else { START_LEVEL },
             times: History::default(),
             averages: History::default(),
             render_times: History::default(),

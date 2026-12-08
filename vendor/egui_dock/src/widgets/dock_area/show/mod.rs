@@ -488,7 +488,7 @@ impl<Tab> DockArea<'_, Tab> {
                 expand.dim_point += style.separator.extra_interact_width / 2.0;
                 let interact_rect = separator.expand2(expand);
                 let modal_open = ui.ctx().data(|d| {
-                    d.get_temp::<bool>(egui::Id::new("rustudio_modal_open")).unwrap_or(false)
+                    d.get_temp::<bool>(egui::Id::new("lloyd_modal_open")).unwrap_or(false)
                 });
                 if !modal_open {
                     ui.ctx().data_mut(|d| {

@@ -2,7 +2,7 @@
 //!
 //! `NativeActivity` (declared in manifest.yaml, `android.app.lib_name` =
 //! `lloyd_android`) dlopens this library and calls the entry point its
-//! `android.app.func_name` meta-data names: [`rustudio_on_create`] here. It
+//! `android.app.func_name` meta-data names: [`lloyd_on_create`] here. It
 //! hands the activity to android-activity's own `ANativeActivity_onCreate`
 //! (the glue, which runs [`android_main`] on its own thread with the
 //! `AndroidApp` handle) and then wraps the activity's `onDestroy`
@@ -33,7 +33,7 @@ unsafe extern "C" {
 /// main thread with the live `ANativeActivity` and its saved state.
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rustudio_on_create(activity: *mut c_void, saved_state: *const c_void, saved_state_size: usize) {
+pub unsafe extern "C" fn lloyd_on_create(activity: *mut c_void, saved_state: *const c_void, saved_state_size: usize) {
     // SAFETY: the framework's arguments, passed on unchanged; the glue has
     // filled `activity->callbacks` when it returns, and no callback can
     // run before this returns (they share the main thread).

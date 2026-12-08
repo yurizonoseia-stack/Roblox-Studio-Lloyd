@@ -252,7 +252,7 @@ Not API gaps but engine bugs the Place A match exposed (enemies never spawned):
   content, as Roblox does (`children`: `place_children` once for the
   parent and once per Folder; test `list_layout_in_a_folder`). Not done:
   an AutomaticSize parent measuring a Folder-held list's lines.
-- **A short Team Create join played as if whole**: `rustudio_net`'s
+- **A short Team Create join played as if whole**: `lloyd_net`'s
   `Ready` is 1.5 s without an instance batch, not the server's end of
   transfer, and a child parked for a parent that never arrived left no
   trace. The Output now counts the parked instances at Ready (a few

@@ -11,7 +11,7 @@ fn studio_settings_persist_across_restart_and_take_effect() {
     let file = dir.join("studio-settings.json");
     let run = |phase: &str| {
         let out = dir.join(format!("{phase}.json"));
-        let status = std::process::Command::new(env!("CARGO_BIN_EXE_rustudio"))
+        let status = std::process::Command::new(env!("CARGO_BIN_EXE_lloyd"))
             .arg("--self-test")
             .arg(&out)
             .env("LLOYD_STUDIO_SETTINGS", &file)

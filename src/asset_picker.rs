@@ -1366,7 +1366,7 @@ impl AssetPicker {
         let mut want_browse = false;
 
         egui::Window::new(format!("Asset Picker - {}", target.prop_name))
-            .id(egui::Id::new("rustudio_asset_picker_window"))
+            .id(egui::Id::new("lloyd_asset_picker_window"))
             .open(&mut open)
             .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, 0.0))
             .fixed_size(win_size)

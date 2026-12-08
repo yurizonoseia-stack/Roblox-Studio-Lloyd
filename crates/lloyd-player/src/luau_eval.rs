@@ -32,7 +32,7 @@ keep(xpcall(f, function(e)
 end))"##;
 
 fn key(id: u64) -> String {
-    format!("rustudio_mcp_eval_{id}")
+    format!("lloyd_mcp_eval_{id}")
 }
 
 /// Loads `code` and runs it on a new thread at identity `identity` until it

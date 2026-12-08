@@ -89,9 +89,9 @@ waiting on a worker; time in a frame no scope covers counts here), Other.
 ## Adding scopes
 
 ```rust
-let _s = rustudio_core::profiler::scope("my_step", rustudio_core::profiler::Cat::Physics);
-let _s = rustudio_core::bench::scope("my_step"); // category from the name
-rustudio_core::profiler::counter("my count", Cat::Physics, n as f64);
+let _s = lloyd_core::profiler::scope("my_step", lloyd_core::profiler::Cat::Physics);
+let _s = lloyd_core::bench::scope("my_step"); // category from the name
+lloyd_core::profiler::counter("my count", Cat::Physics, n as f64);
 ```
 
 A scope records its source line by itself (`#[track_caller]`). While the

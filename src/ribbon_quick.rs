@@ -79,7 +79,7 @@ impl Editor {
     /// Ribbon "Material": Roblox's built-in MaterialPicker plugin when chosen,
     /// otherwise lloyd's native drop-down grid of part materials.
     pub fn material_quick_button(&mut self, ui: &mut egui::Ui, act: &mut Option<String>) {
-        if self.builtin_tools.use_roblox(lloyd_core::rustudio_settings::BuiltinTool::MaterialPicker) {
+        if self.builtin_tools.use_roblox(lloyd_core::lloyd_settings::BuiltinTool::MaterialPicker) {
             let active = self.action_state("material").1 == Some(true);
             let r = self.rb(ui, "texture", "Material", "material", active, act);
             self.ui_rects.insert("home.material", r);

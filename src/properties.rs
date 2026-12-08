@@ -1399,7 +1399,7 @@ impl Editor {
                     // On Android/touch, tapping anywhere on the color value opens the
                     // color picker directly (no raw RGB typing); desktop keeps swatch -> picker, text -> edit.
                     let on_swatch = cfg!(target_os = "android")
-                        || lloyd_core::rustudio_settings::mobile_floating_windows()
+                        || lloyd_core::lloyd_settings::mobile_floating_windows()
                         || resp.interact_pointer_pos().is_some_and(|q| q.x < tv.min.x + 8.0);
                     if clicked_value && on_swatch {
                         self.open_color_dialog(name, rgb);
@@ -1467,7 +1467,7 @@ impl Editor {
                 } else {
                     lloyd_engine::ti::paint(p.ui.painter(), Rect::from_center_size(dots.center(), Vec2::splat(13.0)), "dots", current_pal().text);
                     let open_modal = cfg!(target_os = "android")
-                        || lloyd_core::rustudio_settings::mobile_floating_windows()
+                        || lloyd_core::lloyd_settings::mobile_floating_windows()
                         || resp.interact_pointer_pos().is_some_and(|q| q.x < tv.min.x || q.x >= dots.min.x);
                     if clicked_value && open_modal {
                         self.open_number_seq_dialog(name, None, spec, ns.clone());
@@ -3338,7 +3338,7 @@ impl Editor {
                     p.ui.painter().rect_stroke(sw, 1.0, Stroke::new(1.0, current_pal().border), egui::StrokeKind::Inside);
                     let tv = Rect::from_min_max(Pos2::new(sw.max.x + 6.0, val_rect.min.y), val_rect.max);
                     let on_swatch = cfg!(target_os = "android")
-                        || lloyd_core::rustudio_settings::mobile_floating_windows()
+                        || lloyd_core::lloyd_settings::mobile_floating_windows()
                         || resp.interact_pointer_pos().is_some_and(|q| q.x >= val_rect.min.x && q.x < tv.min.x + 8.0);
                     if clicked_val && on_swatch {
                         self.open_attr_color_dialog(&k, rgb);

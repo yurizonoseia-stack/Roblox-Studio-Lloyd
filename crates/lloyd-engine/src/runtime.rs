@@ -665,14 +665,14 @@ impl Drop for Runtime {
 /// Clears process-wide engine static caches on place reset or Play stop.
 pub fn clear_engine_caches() {
     extern "Rust" {
-        fn __rustudio_path2d_clear_cache();
+        fn __lloyd_path2d_clear_cache();
     }
     domains::anim::anim_tracks::clear_cache();
     domains::avatar::web::clear_cache();
     domains::avatar::face::clear_cache();
     domains::media::video::clear_cache();
     // SAFETY: crate-internal symbol defined in `domains::gui_input_path2d`.
-    unsafe { __rustudio_path2d_clear_cache() };
+    unsafe { __lloyd_path2d_clear_cache() };
     editable::clear_links();
 }
 
@@ -6824,7 +6824,7 @@ impl Runtime {
             },
         )?;
         let rs_load_module = lua.create_function(|lua, m: LInst| {
-            let shared: Table = lua.named_registry_value("rustudio_shared")?;
+            let shared: Table = lua.named_registry_value("lloyd_shared")?;
             let uses_export = {
                 let w = world(lua)?;
                 match w.d().prop(m.0, "Source") {
@@ -6854,7 +6854,7 @@ impl Runtime {
                 })
                 .inspect(|_| signal_timing::flush_immediate(lua))
             })?;
-        lua.set_named_registry_value("rustudio_shared", self.shared.clone())?;
+        lua.set_named_registry_value("lloyd_shared", self.shared.clone())?;
         let (rs_index_raw, rs_newindex_raw) = (rs_index.clone(), rs_newindex.clone());
         security::install_globals(lua)?;
         let (inst_index, inst_newindex, wrap): (Function, Function, Function) =

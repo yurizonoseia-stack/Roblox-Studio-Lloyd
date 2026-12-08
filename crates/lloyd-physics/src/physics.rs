@@ -2048,7 +2048,7 @@ impl Physics {
             .pose(root_pose)
             .linvel(rv(init_lin))
             .angvel(rv(init_ang))
-            .can_sleep(lloyd_core::rustudio_settings::studio_flag("PhysicsSettings", "AllowSleep", true));
+            .can_sleep(lloyd_core::lloyd_settings::studio_flag("PhysicsSettings", "AllowSleep", true));
         if upright {
             rb = rb.lock_rotations();
         }

@@ -187,7 +187,7 @@ impl Game {
         use egui::ViewportCommand as V;
         let modal_open = lloyd_engine::touch_input::is_modal_open()
             || egui::Popup::is_any_open(ctx)
-            || ctx.data(|d| d.get_temp::<bool>(egui::Id::new("rustudio_modal_open")).unwrap_or(false));
+            || ctx.data(|d| d.get_temp::<bool>(egui::Id::new("lloyd_modal_open")).unwrap_or(false));
         let origin_on_overlay = ctx
             .input(|i| i.pointer.press_origin())
             .is_some_and(|p| ctx.layer_id_at(p).is_some_and(|l| l.order != egui::Order::Background));
@@ -2165,7 +2165,7 @@ impl Game {
         };
         let terrain = *terrain;
         let detail = self.quality_profile().map_or_else(
-            || lloyd_core::rustudio_settings::performance_choice("grass"),
+            || lloyd_core::lloyd_settings::performance_choice("grass"),
             |profile| profile.grass(),
         );
         let radius_scale = if detail == 1 { 0.5 } else { 1.0 };
@@ -2335,7 +2335,7 @@ impl Game {
         self.sync_terrain_params();
         self.sync_terrain_grass();
         // Decoration sways in Edit mode too, even when input is idle.
-        if !self.terrain_grass_built.is_empty() && (lloyd_core::rustudio_settings::performance_choice("idle") == 0 || self.is_playing()) {
+        if !self.terrain_grass_built.is_empty() && (lloyd_core::lloyd_settings::performance_choice("idle") == 0 || self.is_playing()) {
             ctx.request_repaint_after(std::time::Duration::from_millis(16));
         }
     }
@@ -2350,14 +2350,14 @@ impl Game {
                 };
             }
         }
-        if let Some(level) = lloyd_core::rustudio_settings::edit_quality_level() {
+        if let Some(level) = lloyd_core::lloyd_settings::edit_quality_level() {
             return match level {
                 0 => Some(self.automatic_quality.profile()),
                 1..=20 => Some(lloyd_render::quality::Profile::at(level)),
                 _ => None,
             };
         }
-        match lloyd_core::rustudio_settings::quality_preset() {
+        match lloyd_core::lloyd_settings::quality_preset() {
             "automatic" => Some(self.automatic_quality.profile()),
             "low" => Some(lloyd_render::quality::Profile::at(3)),
             "medium" => Some(lloyd_render::quality::Profile::at(10)),
@@ -2407,7 +2407,7 @@ impl Game {
             None => rect,
         };
         let is_powervr = self.renderer.as_ref().is_some_and(|r| r.caps().is_powervr());
-        let mut scale = lloyd_core::rustudio_settings::render_resolution_scale();
+        let mut scale = lloyd_core::lloyd_settings::render_resolution_scale();
         // On Android fullscreen Playtest (e.g. 2388x1080 = 2.58 Mpx on FHD+ phones),
         // cap default 3D render target to ~1.25 Mpx (~720p-class, matching Roblox Mobile)
         // while keeping 2D UI/HUD crisp at native FHD+.
@@ -3624,7 +3624,7 @@ impl Game {
             }
         }
         let shadow_divisor = quality.map_or_else(
-            || [1, 2, 0][lloyd_core::rustudio_settings::performance_choice("shadows")],
+            || [1, 2, 0][lloyd_core::lloyd_settings::performance_choice("shadows")],
             |profile| profile.shadow_tile_divisor(),
         );
         let grid_sun = fl.shadows && (shadow_divisor != 0 || quality.is_some());
@@ -3636,7 +3636,7 @@ impl Game {
             for light in &mut lights { light.extra[3] = -1.0; }
         }
         if quality.map_or_else(
-            || lloyd_core::rustudio_settings::performance_choice("bloom") == 1,
+            || lloyd_core::lloyd_settings::performance_choice("bloom") == 1,
             |profile| !profile.bloom(),
         ) {
             fl.globals.cc_tint[3] = 0.0;

@@ -80,7 +80,7 @@ public class LloydStudioActivity extends NativeActivity {
     private static final int REQ_STORAGE_PERMISSION = 4108;
     private static final int REQ_SAF_CREATE_DOC = 0x5253;
     private static final int REQ_SAF_OPEN_DOC = 0x5254;
-    private static final String PREFS_NAME = "rustudio_prefs";
+    private static final String PREFS_NAME = "lloyd_prefs";
     private static final String PREF_STORAGE_PROMPTED = "storage_perm_prompted_v1";
     private static final String ACTION_INSTALL_COMMIT = "com.lloyd.robloxstudio.ACTION_INSTALL_COMMIT";
     private ImeProxyView imeView;
@@ -1409,7 +1409,7 @@ public class LloydStudioActivity extends NativeActivity {
             int sessionId = installer.createSession(params);
             session = installer.openSession(sessionId);
             try (FileInputStream in = new FileInputStream(apk);
-                 OutputStream out = session.openWrite("rustudio_update.apk", 0, apk.length())) {
+                 OutputStream out = session.openWrite("lloyd_update.apk", 0, apk.length())) {
                 byte[] buf = new byte[65536];
                 int n;
                 while ((n = in.read(buf)) > 0) {

@@ -401,7 +401,7 @@ messages. Source: getter assembly and direct before/after API probes.
 Validation now includes a **real lloyd release Play run** under gamescope
 headless, with LLOYD_PLACE_CONTEXT=10000000000008. The harness script runs
 inside task.spawn because yielding APIs need a scheduler coroutine. Its output
-contains `SCRATCH ROUNDTRIP PASSED rustudio_rt_1794126895`. It exercised Set,
+contains `SCRATCH ROUNDTRIP PASSED lloyd_rt_1794126895`. It exercised Set,
 cached and uncached Get, conditional Update, metadata/userIds, current-version
 Get, GetVersionAtTime, ListVersions, ListKeys across empty cursor pages,
 ListDataStores, Increment, Remove, RemoveVersion and OrderedDataStore sorted
@@ -495,4 +495,4 @@ Headless release --api-coverage: scoped functions 3 → 60/74, generic-probe pro
 | QueueService | 0 → 1 / 1 | 0 → 0 / 0 | 0 / 0 |
 | StandardQueue | 0 → 0 / 3 | 0 → 0 / 0 | 0 / 0 |
 
-Final release Play validation: /tmp/lloyd-data-final-play.log logged SCRATCH ROUNDTRIP PASSED rustudio_rt_1794130271 with initial/update/removal OnUpdate assertions, ordered batch reads, ordered CAS update, metadata/userIds, versions/time lookup, listings and removals. Combined UMS/CSM Play previously passed in /tmp/lloyd-memory-play3.log. The focused data suite passed 14/14; three account access mocks and the real scratch CSM transport test also passed. Final cargo check passed after a transient independently owned runtime.rs parse error was fixed by its owner. No live target except the authorized scratch universe was written, and no place was published.
+Final release Play validation: /tmp/lloyd-data-final-play.log logged SCRATCH ROUNDTRIP PASSED lloyd_rt_1794130271 with initial/update/removal OnUpdate assertions, ordered batch reads, ordered CAS update, metadata/userIds, versions/time lookup, listings and removals. Combined UMS/CSM Play previously passed in /tmp/lloyd-memory-play3.log. The focused data suite passed 14/14; three account access mocks and the real scratch CSM transport test also passed. Final cargo check passed after a transient independently owned runtime.rs parse error was fixed by its owner. No live target except the authorized scratch universe was written, and no place was published.

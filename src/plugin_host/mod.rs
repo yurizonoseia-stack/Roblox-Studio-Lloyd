@@ -410,7 +410,7 @@ impl PluginHost {
         self.load_builtin_dir_with_choices(
             dir,
             filter,
-            lloyd_core::rustudio_settings::BuiltinToolChoices::all_roblox(),
+            lloyd_core::lloyd_settings::BuiltinToolChoices::all_roblox(),
         )
     }
 
@@ -421,7 +421,7 @@ impl PluginHost {
         &mut self,
         dir: &std::path::Path,
         filter: Option<&[String]>,
-        choices: lloyd_core::rustudio_settings::BuiltinToolChoices,
+        choices: lloyd_core::lloyd_settings::BuiltinToolChoices,
     ) -> Vec<Result<PluginId, String>> {
         let eager = filter.is_some() || builtin_lazy::eager_env();
         if !choices.plugins_enabled && filter.is_none() {
@@ -459,14 +459,14 @@ impl PluginHost {
     /// `LLOYD_BUILTIN_PLUGINS_DIR`, `LLOYD_BUILTIN_PLUGINS` filter, and
     /// per-tool native/Roblox choices).
     pub fn load_builtins(&mut self) -> Vec<Result<PluginId, String>> {
-        self.load_builtins_with_choices(lloyd_core::rustudio_settings::BuiltinToolChoices::from_settings())
+        self.load_builtins_with_choices(lloyd_core::lloyd_settings::BuiltinToolChoices::from_settings())
     }
 
     /// Loads Studio's built-in plugins using an explicit `BuiltinToolChoices`
     /// snapshot.
     pub fn load_builtins_with_choices(
         &mut self,
-        choices: lloyd_core::rustudio_settings::BuiltinToolChoices,
+        choices: lloyd_core::lloyd_settings::BuiltinToolChoices,
     ) -> Vec<Result<PluginId, String>> {
         if !choices.plugins_enabled {
             return Vec::new();
@@ -481,14 +481,14 @@ impl PluginHost {
             ));
             return Vec::new();
         };
-        let filter = lloyd_core::rustudio_settings::builtin_plugins_filter();
+        let filter = lloyd_core::lloyd_settings::builtin_plugins_filter();
         self.load_builtin_dir_with_choices(&dir, filter.as_deref(), choices)
     }
 
     /// Replaces the currently registered built-in plugins when a new place
     /// opens (so changes to `builtin_plugins` or per-tool choices apply on
     /// place reopen without restarting).
-    pub fn replace_builtins(&mut self, choices: lloyd_core::rustudio_settings::BuiltinToolChoices) {
+    pub fn replace_builtins(&mut self, choices: lloyd_core::lloyd_settings::BuiltinToolChoices) {
         let builtin_ids: std::collections::HashSet<PluginId> = self
             .specs
             .iter()
@@ -1320,7 +1320,7 @@ fn edit_loadstring(rt: &Runtime) -> mlua::Result<()> {
             Err(e) => Ok((Value::Nil, Value::String(lua.create_string(lloyd_engine::runtime::describe_error(&e))?))),
         }
     })?;
-    let shared: mlua::Table = lua.named_registry_value("rustudio_shared")?;
+    let shared: mlua::Table = lua.named_registry_value("lloyd_shared")?;
     shared.raw_set("loadstring", f.clone())?;
     lua.globals().raw_set("loadstring", f)?;
     Ok(())

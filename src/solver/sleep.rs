@@ -341,7 +341,7 @@ impl SleepStage {
                 sl.hist.reset(com, rot);
             }
         }
-        // LLOYD_SOLVER_LAB_WAKE=1 (harness: run_rustudio_play.py, CHAR-NOTES): Studio's
+        // LLOYD_SOLVER_LAB_WAKE=1 (harness: run_lloyd_play.py, CHAR-NOTES): Studio's
         // character labs step with workspace:StepPhysics(1/240, parts), every unanchored
         // part listed; StepPhysics Studio wakes the listed
         // assemblies in state 4 / 5 (Studio(C, a, 0), §7.2 "StepPhysics"), and the
