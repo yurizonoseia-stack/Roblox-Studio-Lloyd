@@ -84,14 +84,14 @@ pub const SOLVERS: &[(&str, &str)] = &[("studio", "Studio solver (default)"), ("
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ToolImpl {
     #[default]
-    Lloyd Studio,
+    Lloyd,
     Roblox,
 }
 
 impl ToolImpl {
     pub fn id(self) -> &'static str {
         match self {
-            ToolImpl::Lloyd Studio => "lloyd",
+            ToolImpl::Lloyd => "lloyd",
             ToolImpl::Roblox => "roblox",
         }
     }
@@ -919,15 +919,15 @@ pub fn resolve_tool_impl(env: Option<&str>, saved: Option<&Value>) -> ToolImpl {
                 || v == "0"
                 || v.eq_ignore_ascii_case("false")
             {
-                ToolImpl::Lloyd Studio
+                ToolImpl::Lloyd
             } else {
                 eprintln!("lloyd: unknown tool choice {v:?} (lloyd|roblox), using lloyd");
-                ToolImpl::Lloyd Studio
+                ToolImpl::Lloyd
             }
         }
         None => match saved.and_then(Value::as_str) {
             Some(v) if v.eq_ignore_ascii_case("roblox") => ToolImpl::Roblox,
-            _ => ToolImpl::Lloyd Studio,
+            _ => ToolImpl::Lloyd,
         },
     }
 }
@@ -2062,14 +2062,14 @@ mod tests {
         assert_eq!(resolve_local_assets(Some(""), Some(&json!("/a"))), None);
         assert_eq!(resolve_local_assets(Some("/b"), Some(&json!("/a"))), Some(PathBuf::from("/b")));
         // Built-in tool choices: default lloyd, env beats saved beats default.
-        assert_eq!(resolve_tool_impl(None, None), ToolImpl::Lloyd Studio);
+        assert_eq!(resolve_tool_impl(None, None), ToolImpl::Lloyd);
         assert_eq!(resolve_tool_impl(None, Some(&json!("roblox"))), ToolImpl::Roblox);
-        assert_eq!(resolve_tool_impl(None, Some(&json!("lloyd"))), ToolImpl::Lloyd Studio);
+        assert_eq!(resolve_tool_impl(None, Some(&json!("lloyd"))), ToolImpl::Lloyd);
         assert_eq!(resolve_tool_impl(Some("roblox"), Some(&json!("lloyd"))), ToolImpl::Roblox);
-        assert_eq!(resolve_tool_impl(Some("lloyd"), Some(&json!("roblox"))), ToolImpl::Lloyd Studio);
+        assert_eq!(resolve_tool_impl(Some("lloyd"), Some(&json!("roblox"))), ToolImpl::Lloyd);
         assert_eq!(resolve_tool_impl(Some("1"), None), ToolImpl::Roblox);
-        assert_eq!(resolve_tool_impl(Some("0"), Some(&json!("roblox"))), ToolImpl::Lloyd Studio);
-        assert_eq!(resolve_tool_impl(Some("bogus"), Some(&json!("roblox"))), ToolImpl::Lloyd Studio);
+        assert_eq!(resolve_tool_impl(Some("0"), Some(&json!("roblox"))), ToolImpl::Lloyd);
+        assert_eq!(resolve_tool_impl(Some("bogus"), Some(&json!("roblox"))), ToolImpl::Lloyd);
     }
 
     #[test]
