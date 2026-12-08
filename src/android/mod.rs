@@ -1,7 +1,7 @@
 //! The Android app. `NativeActivity` loads `liblloyd_android.so`
 //! (crates/lloyd-android), whose `android_main` calls [`run`] with the
 //! `AndroidApp` handle android-activity made for it; everything after that
-//! is the same `Lloyd StudioApp` as on a desktop, in eframe's Android backend.
+//! is the same `LloydApp` as on a desktop, in eframe's Android backend.
 //!
 //! What differs from a desktop and lives here:
 //!
@@ -288,7 +288,7 @@ pub fn run(app: AndroidApp) {
             options,
             Box::new(move |cc| {
                 lifecycle::note_context(&cc.egui_ctx);
-                let mut app = crate::app::Lloyd StudioApp::new(cc, open, crate::app::Harness::interactive(), false);
+                let mut app = crate::app::LloydApp::new(cc, open, crate::app::Harness::interactive(), false);
                 touch::setup(&mut app, &cc.egui_ctx);
                 Ok(Box::new(app))
             }),
@@ -496,7 +496,7 @@ pub mod touch {
     /// (The 3D view's first-run quality is Automatic from the lowest
     /// level, in weak-GPU mode, at 75% 3D resolution: gpu_caps.rs
     /// `weak_reason`, lloyd_settings.rs `choice_default`.)
-    pub fn setup(app: &mut crate::app::Lloyd StudioApp, ctx: &egui::Context) {
+    pub fn setup(app: &mut crate::app::LloydApp, ctx: &egui::Context) {
         let saved = crate::layout_store::load();
         // (the window's size isn't known until the first frame: auto_zoom)
         let explicit_scale = lloyd_core::lloyd_settings::ui_scale();

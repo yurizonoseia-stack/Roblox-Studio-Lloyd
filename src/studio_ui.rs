@@ -113,7 +113,7 @@ pub struct UiState {
     pub show_gui: bool,
     pub show_view_selector: bool,
     /// View > Play Fills the Screen: a played game alone over the window
-    /// (Lloyd StudioApp::play_fills_screen); on by default on a phone or
+    /// (LloydApp::play_fills_screen); on by default on a phone or
     /// tablet, LLOYD_PLAY_FULL=1 / 0 sets it.
     pub play_full: bool,
     pub grid_size: f32,

@@ -143,18 +143,18 @@ pub const LLOYD_PAGE: usize = LLOYD_THEMES_PAGE;
 const LLOYD_PAGE_NAME: &str = "Lloyd Studio";
 
 #[derive(Clone, Copy, Debug)]
-struct Lloyd StudioSubPage {
+struct LloydSubPage {
     index: usize,
     label: &'static str,
     icon: &'static str,
 }
 
-const LLOYD_SUBPAGES: &[Lloyd StudioSubPage] = &[
-    Lloyd StudioSubPage { index: LLOYD_THEMES_PAGE, label: "ธีมสี", icon: "palette" },
-    Lloyd StudioSubPage { index: LLOYD_PERF_PAGE, label: "ประสิทธิภาพ", icon: "gauge" },
-    Lloyd StudioSubPage { index: LLOYD_CONTROLS_PAGE, label: "การควบคุมและการป้อนข้อมูล", icon: "device-gamepad-2" },
-    Lloyd StudioSubPage { index: LLOYD_PLUGINS_PAGE, label: "ปลั๊กอินและเครื่องมือ", icon: "puzzle" },
-    Lloyd StudioSubPage { index: LLOYD_GENERAL_PAGE, label: "ทั่วไปและการซิงค์", icon: "settings" },
+const LLOYD_SUBPAGES: &[LloydSubPage] = &[
+    LloydSubPage { index: LLOYD_THEMES_PAGE, label: "ธีมสี", icon: "palette" },
+    LloydSubPage { index: LLOYD_PERF_PAGE, label: "ประสิทธิภาพ", icon: "gauge" },
+    LloydSubPage { index: LLOYD_CONTROLS_PAGE, label: "การควบคุมและการป้อนข้อมูล", icon: "device-gamepad-2" },
+    LloydSubPage { index: LLOYD_PLUGINS_PAGE, label: "ปลั๊กอินและเครื่องมือ", icon: "puzzle" },
+    LloydSubPage { index: LLOYD_GENERAL_PAGE, label: "ทั่วไปและการซิงค์", icon: "settings" },
 ];
 
 fn lloyd_subpage_for_opt(o: &lloyd_core::lloyd_settings::Opt) -> usize {

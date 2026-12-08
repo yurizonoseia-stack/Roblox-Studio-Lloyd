@@ -657,7 +657,7 @@ mod tests {
     }
     #[test]
     fn binary_attributes_survive_wire_and_become_editable_attributes() {
-        let attributes=rbx_types::Attributes::new().with("Lloyd StudioSyncProbe",true).with("non_ascii",rbx_types::BinaryString::from("🦊".as_bytes())).with("value",123.456f64);
+        let attributes=rbx_types::Attributes::new().with("LloydSyncProbe",true).with("non_ascii",rbx_types::BinaryString::from("🦊".as_bytes())).with("value",123.456f64);
         let mut bytes=Vec::new();attributes.to_writer(&mut bytes).unwrap();
         assert!(String::from_utf8(bytes.clone()).is_err());
         let schema=Schema {classes:vec![SchemaClass {name:"ModuleScript".into(),props:vec![SchemaProp {name:"AttributesReplicate".into(),ty:2}],events:vec![]}],global_props:vec![(0,0)],..Default::default()};

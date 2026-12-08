@@ -271,7 +271,7 @@ impl AutoSaveState {
         self.last_attempt = Instant::now();
     }
 
-    /// Periodic per-frame tick (called from `Lloyd StudioApp::frame()`).
+    /// Periodic per-frame tick (called from `LloydApp::frame()`).
     /// Serializes dirty places and writes recovery files on a background thread.
     pub fn tick(&mut self, doc: &Document, playing: bool) {
         if !lloyd_core::lloyd_settings::autosave_enabled() {

@@ -1050,7 +1050,7 @@ fn sane_size(s: [f32; 2]) -> [f32; 2] {
 }
 
 /// A move between the main window and the panel windows (the tab
-/// buttons and menus ask; Lloyd StudioApp does it at the end of the frame).
+/// buttons and menus ask; LloydApp does it at the end of the frame).
 #[derive(Debug, Clone, PartialEq)]
 pub enum DockMove {
     /// Into a new window of its own.
@@ -1238,7 +1238,7 @@ impl Panels {
                     }
                 }
             }
-            // (Lloyd StudioApp floats and unfloats with the tab's on-screen rect.)
+            // (LloydApp floats and unfloats with the tab's on-screen rect.)
             DockMove::Float(_) | DockMove::Unfloat(_) => {}
             DockMove::MoveTo(tab, key) => {
                 let Some(dest) = self.popped.iter().position(|w| w.key == key) else { return };

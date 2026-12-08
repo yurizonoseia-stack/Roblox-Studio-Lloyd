@@ -1712,11 +1712,11 @@ public class LloydStudioActivity extends NativeActivity {
                     | EditorInfo.IME_ACTION_NONE;
             outAttrs.initialSelStart = -1;
             outAttrs.initialSelEnd = -1;
-            return new Lloyd StudioInputConnection(this);
+            return new LloydInputConnection(this);
         }
 
-        private final class Lloyd StudioInputConnection extends BaseInputConnection {
-            Lloyd StudioInputConnection(View targetView) {
+        private final class LloydInputConnection extends BaseInputConnection {
+            LloydInputConnection(View targetView) {
                 super(targetView, false);
             }
 

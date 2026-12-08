@@ -108,7 +108,7 @@ fn read_back(rs: &egui_wgpu::RenderState, t: &Target, size: [u32; 2]) -> egui::C
 pub fn run(
     config: egui_wgpu::WgpuConfiguration,
     opts: Options,
-    make: impl FnOnce(&egui::Context, Option<egui_wgpu::RenderState>) -> crate::app::Lloyd StudioApp,
+    make: impl FnOnce(&egui::Context, Option<egui_wgpu::RenderState>) -> crate::app::LloydApp,
 ) -> i32 {
     let ctx = egui::Context::default();
     let rs = if opts.render {

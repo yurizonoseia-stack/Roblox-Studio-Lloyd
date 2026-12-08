@@ -265,7 +265,7 @@ mod tests {
         let mut harness = crate::app::Harness::interactive();
         harness.run.no_ui = true;
         harness.no_plugins = true;
-        let mut app = crate::app::Lloyd StudioApp::new_in(
+        let mut app = crate::app::LloydApp::new_in(
             &egui::Context::default(),
             None,
             None,

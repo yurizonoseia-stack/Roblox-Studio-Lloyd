@@ -12,10 +12,10 @@ use winit::event::{DeviceEvent, DeviceId, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::window::WindowId;
 
-use crate::app::Lloyd StudioApp;
+use crate::app::LloydApp;
 
 // Both eframe and the deadline callback access the app on the event-loop thread.
-struct SharedApp(Rc<RefCell<Lloyd StudioApp>>);
+struct SharedApp(Rc<RefCell<LloydApp>>);
 
 impl App for SharedApp {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
@@ -40,7 +40,7 @@ pub fn run(
     mut options: NativeOptions,
     create: impl FnOnce(
         &CreationContext<'_>,
-    ) -> Result<Box<Lloyd StudioApp>, Box<dyn std::error::Error + Send + Sync>>,
+    ) -> Result<Box<LloydApp>, Box<dyn std::error::Error + Send + Sync>>,
 ) -> eframe::Result {
     let mut builder = EventLoop::<UserEvent>::with_user_event();
     if let Some(hook) = options.event_loop_builder.take() {
@@ -92,7 +92,7 @@ pub fn run(
 
 struct NativeLoop<'a> {
     eframe: EframeWinitApplication<'a>,
-    app_handle: &'a RefCell<Option<Weak<RefCell<Lloyd StudioApp>>>>,
+    app_handle: &'a RefCell<Option<Weak<RefCell<LloydApp>>>>,
     root_window: Option<WindowId>,
     wheel_received: Option<Instant>,
     last_wheel: Option<Instant>,

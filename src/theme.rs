@@ -1231,7 +1231,7 @@ pub fn generate_xml_documentation() -> String {
   NOTE: This file is itself a valid, immediately importable XML theme!
   ============================================================================
 -->
-<Lloyd StudioTheme name="Lloyd Custom Template" base="dark" author="Lloyd" version="1">
+<LloydTheme name="Lloyd Custom Template" base="dark" author="Lloyd" version="1">
   <Colors>
 "#,
     );
@@ -1414,13 +1414,13 @@ mod tests {
         // #RGB, #RRGGBB, #RRGGBBAA + base="light" inheritance
         let xml = r##"<?xml version="1.0" encoding="UTF-8"?>
         <!-- Custom test theme -->
-        <Lloyd StudioTheme name="Solar Mint" base="light" author="Tester" version="2">
+        <LloydTheme name="Solar Mint" base="light" author="Tester" version="2">
           <Colors>
             <Color name="canvas" value="#abc" />
             <Color name="accent" value="#123456" />
             <Color name="overlay_scrim" value="#11223380" />
           </Colors>
-        </Lloyd StudioTheme>"##;
+        </LloydTheme>"##;
 
         let parsed = parse_xml_theme(xml).expect("valid XML theme should parse");
         assert_eq!(parsed.name, "Solar Mint");
@@ -1447,7 +1447,7 @@ mod tests {
             <Color name="joystick_knob" value="#F5F9F7" />
             <Color name="joystick_accent" value="#C83746" />
           </Colors>
-        </Lloyd StudioTheme>"##;
+        </LloydTheme>"##;
         let parsed_joy = parse_xml_theme(joy_xml).expect("joystick XML overrides should parse");
         assert_eq!(parsed_joy.palette.joystick_bg, Color32::from_rgb(0x10, 0x20, 0x1C));
         assert_eq!(parsed_joy.palette.joystick_ring, Color32::from_rgb(0xE6, 0xBA, 0x5E));
@@ -1549,7 +1549,7 @@ mod tests {
         let light = light_palette();
         let xmas = christmas_palette();
         let custom_xml = r##"<?xml version="1.0" encoding="UTF-8"?>
-        <Lloyd StudioTheme name="Amber Slate" base="dark" author="Test" version="1">
+        <LloydTheme name="Amber Slate" base="dark" author="Test" version="1">
           <Colors>
             <Color name="panel" value="#1D1A18" />
             <Color name="popup_bg" value="#24201D" />
@@ -1560,7 +1560,7 @@ mod tests {
             <Color name="checkbox_bg" value="#2D2724" />
             <Color name="pill_bg" value="#322B27" />
           </Colors>
-        </Lloyd StudioTheme>"##;
+        </LloydTheme>"##;
         let custom = parse_xml_theme(custom_xml).expect("custom XML theme should parse");
 
         let v_dark = visuals_for(&dark);

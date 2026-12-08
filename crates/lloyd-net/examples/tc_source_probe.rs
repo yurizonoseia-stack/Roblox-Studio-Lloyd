@@ -34,7 +34,7 @@ fn main() {
     let session=LiveSession::connect(args[0].parse().unwrap(),args[1].parse().unwrap()).unwrap();
     let (model,_)=load(&session);println!("source probe ready: {} instances",model.instance_count());
     let until=Instant::now()+Duration::from_secs(180);
-    let mut script_id=model.dom().descendants().find(|i| i.class.as_str()=="ModuleScript" && i.name=="lloyd_script_probe" && matches!(i.properties.get(&"Attributes".into()),Some(rbx_types::Variant::Attributes(a)) if matches!(a.get("Lloyd StudioSyncProbe"),Some(rbx_types::Variant::Bool(true)))) && model.dom().get_by_ref(i.parent()).is_some_and(|p| p.name=="lloyd_tc_test" && p.class.as_str()=="Folder")).and_then(|i|model.server_id(i.referent()));
+    let mut script_id=model.dom().descendants().find(|i| i.class.as_str()=="ModuleScript" && i.name=="lloyd_script_probe" && matches!(i.properties.get(&"Attributes".into()),Some(rbx_types::Variant::Attributes(a)) if matches!(a.get("LloydSyncProbe"),Some(rbx_types::Variant::Bool(true)))) && model.dom().get_by_ref(i.parent()).is_some_and(|p| p.name=="lloyd_tc_test" && p.class.as_str()=="Folder")).and_then(|i|model.server_id(i.referent()));
     if let Some(id)=script_id {
         session.send_property(id,"ModuleScript".into(),"Source".into(),PropValue::String("-- lloyd synchronization probe\nreturn 3\n".into())).unwrap();
         println!("outgoing marked ModuleScript source queued");

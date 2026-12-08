@@ -1392,7 +1392,7 @@ impl Editor {
         }
 
         // switch window to main viewport when playtesting
-        // (the dock lives on Lloyd StudioApp, which consumes this flag in ui())
+        // (the dock lives on LloydApp, which consumes this flag in ui())
         self.switch_to_viewport = true;
     }
 

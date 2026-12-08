@@ -3708,9 +3708,9 @@ pub fn dress_from_description(lua: &Lua, model: Ref, desc: Ref) -> mlua::Result<
                     Some(Variant::Attributes(a)) => a.clone(),
                     _ => rbx_dom_weak::types::Attributes::new(),
                 };
-                attrs.insert("Lloyd StudioAssetId".into(), Variant::Float64(a.asset_id as f64));
+                attrs.insert("LloydAssetId".into(), Variant::Float64(a.asset_id as f64));
                 if a.layered {
-                    attrs.insert("Lloyd StudioLayered".into(), Variant::Bool(true));
+                    attrs.insert("LloydLayered".into(), Variant::Bool(true));
                 }
                 i.properties.insert(ustr("Attributes"), Variant::Attributes(attrs));
             }

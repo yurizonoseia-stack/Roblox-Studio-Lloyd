@@ -1,5 +1,5 @@
 //! Discord Social SDK Rich Presence + Android OAuth2 PKCE integration
-//! (`Lloyd StudioAndroid - <Place Name>`).
+//! (`LloydAndroid - <Place Name>`).
 //!
 //! On Android, dynamically loads `libdiscord_partner_sdk.so` (bundled from the
 //! Discord Social SDK AAR) via `dlopen`/`dlsym` using the exact C ABI from
@@ -607,7 +607,7 @@ mod ffi {
         pub result_fns: ResultFns,
     }
 
-    // SAFETY: Discord Social SDK client is driven strictly from the UI thread in Lloyd StudioApp.
+    // SAFETY: Discord Social SDK client is driven strictly from the UI thread in LloydApp.
     unsafe impl Send for Lib {}
 
     unsafe fn sym<T>(handle: *mut c_void, name: &[u8]) -> Option<T> {

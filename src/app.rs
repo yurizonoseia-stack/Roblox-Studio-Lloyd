@@ -325,7 +325,7 @@ pub struct Editor {
     /// The hovered instance's outline parts, for (hover, journal end).
     pub hover_outline_refs: (Option<(rbx_dom_weak::types::Ref, u64, u64)>, Vec<rbx_dom_weak::types::Ref>),
     /// Android: the points of the window's bottom the soft keyboard lies
-    /// over while a game TextBox is typed into (`Lloyd StudioApp::frame`; the
+    /// over while a game TextBox is typed into (`LloydApp::frame`; the
     /// panels are not laid out above it then: `Editor::keyboard_pan`).
     /// 0 otherwise, and on a desktop.
     pub keyboard_cover: f32,
@@ -424,7 +424,7 @@ pub enum PendingAction {
     Restart,
 }
 
-pub struct Lloyd StudioApp {
+pub struct LloydApp {
     watchdog: crate::frame_watchdog::Watchdog,
     updater: crate::update::Updater,
     changelog_screen: crate::changelog_screen::ChangelogScreen,
@@ -530,7 +530,7 @@ fn strip_disabled_native_tabs(
     }
 }
 
-impl Lloyd StudioApp {
+impl LloydApp {
     pub fn new(
         cc: &eframe::CreationContext<'_>,
         open: Option<PathBuf>,
@@ -817,7 +817,7 @@ impl Lloyd StudioApp {
             dock = DockState::new(vec![Tab::Viewport]);
         }
         // `--play` starts once the 3D view has its size (Camera.ViewportSize).
-        Lloyd StudioApp {
+        LloydApp {
             watchdog: crate::frame_watchdog::Watchdog::new(egui_ctx.clone()),
             updater: crate::update::Updater::start(),
             changelog_screen: {
@@ -888,7 +888,7 @@ impl Lloyd StudioApp {
 }
 
 #[cfg(target_os = "android")]
-impl Lloyd StudioApp {
+impl LloydApp {
     /// Polls Android window insets (system bars + display cutout) via JNI,
     /// converting physical pixels to logical egui points and publishing them
     /// to the engine's GUI safe-area insets.
@@ -4714,7 +4714,7 @@ impl TabViewer for Viewer<'_> {
     }
 }
 
-impl Lloyd StudioApp {
+impl LloydApp {
     fn reset_document_tabs(&mut self) {
         if std::mem::take(&mut self.ed.document_tabs_reset) {
             crate::panels::close_document_tabs(&mut self.dock, &mut self.panels);
@@ -4891,7 +4891,7 @@ impl Lloyd StudioApp {
     }
 }
 
-impl eframe::App for Lloyd StudioApp {
+impl eframe::App for LloydApp {
     fn on_exit(&mut self) {
         crate::crash::begin_shutdown();
         lloyd_core::crash::begin_shutdown();
@@ -5068,7 +5068,7 @@ const HIDDEN_PLAY_INTERVAL: std::time::Duration = std::time::Duration::from_micr
 /// Team Create alone: often enough that edits keep arriving in order.
 const HIDDEN_LIVE_INTERVAL: std::time::Duration = std::time::Duration::from_millis(50);
 
-impl Lloyd StudioApp {
+impl LloydApp {
     /// Work due between frames: plugin ticks, and while the compositor sends
     /// no redraws (`hidden`: another workspace, minimized) the playtest and
     /// Team Create, which Studio keeps running behind other windows.
@@ -6621,7 +6621,7 @@ impl Lloyd StudioApp {
 static STUDIO_CONTENT_OFFLINE_DISMISSED: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 
-impl Lloyd StudioApp {
+impl LloydApp {
     fn discord_prompt_visible(&self) -> bool {
         #[cfg(target_os = "android")]
         let ready = !self.bootstrapper.is_active()

@@ -41,7 +41,7 @@ pub struct RunHarness {
     pub frame_ms: Vec<f32>,
     pub last_frame: Option<Instant>,
     /// `--no-ui`: the 3D view (or the game) alone over the whole window; no
-    /// editor UI is built (Lloyd StudioApp::no_ui_frame).
+    /// editor UI is built (LloydApp::no_ui_frame).
     pub no_ui: bool,
     /// `--no-render`: no GPU device on purpose (src/offscreen.rs); shots
     /// write no picture.

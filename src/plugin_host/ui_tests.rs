@@ -394,7 +394,7 @@ fn handles_and_archandles_adornments_connect_and_fire_drag_events() {
 #[test]
 fn plugin_touch_hits_3d_target_allows_sky_and_locked_baseplate_look() {
     let ctx = egui::Context::default();
-    let mut app = crate::app::Lloyd StudioApp::new_in(&ctx, None, Some(false), None, crate::app::Harness::interactive(), false);
+    let mut app = crate::app::LloydApp::new_in(&ctx, None, Some(false), None, crate::app::Harness::interactive(), false);
     let ed = &mut app.ed;
     let ws = ed.game.doc.workspace().unwrap();
     // Baseplate (Locked = true) sits under the camera; unlocked RigPart sits in front of it.
@@ -636,7 +636,7 @@ fn plugin_motor6d_c0_and_transform_pose_part1_and_children_in_edit_mode() {
 #[test]
 fn plugin_touch_hits_3d_target_detects_offset_cone_handle_adornment() {
     let ctx = egui::Context::default();
-    let mut app = crate::app::Lloyd StudioApp::new_in(&ctx, None, Some(false), None, crate::app::Harness::interactive(), false);
+    let mut app = crate::app::LloydApp::new_in(&ctx, None, Some(false), None, crate::app::Harness::interactive(), false);
     let ed = &mut app.ed;
     let ws = ed.game.doc.workspace().unwrap();
     let anchor = ed.game.doc.dom.insert(

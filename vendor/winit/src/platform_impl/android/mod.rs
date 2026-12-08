@@ -408,7 +408,7 @@ impl<T: 'static> EventLoop<T> {
                 ) || motion_event.pointers().any(|p| p.tool_type() == ToolType::Mouse);
                 if is_hw_pointer {
                     // Forward hardware mouse/touchpad events to ViewPostImeInputStage
-                    // (Lloyd StudioActivity.dispatchGenericMotionEvent / dispatchTouchEvent / OnCapturedPointerListener)
+                    // (LloydActivity.dispatchGenericMotionEvent / dispatchTouchEvent / OnCapturedPointerListener)
                     // instead of converting them into synthetic WindowEvent::Touch.
                     return InputStatus::Unhandled;
                 }

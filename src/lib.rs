@@ -1501,8 +1501,8 @@ pub fn run() -> eframe::Result<()> {
         let code = offscreen::run(
             wgpu_options,
             offscreen::Options { size: px, render: !no_render, paced: !bench_mode },
-            move |ctx, rs| app::Lloyd StudioApp::new_in(ctx, rs, None, open, harness, demo),
-            app::Lloyd StudioApp::frame,
+            move |ctx, rs| app::LloydApp::new_in(ctx, rs, None, open, harness, demo),
+            app::LloydApp::frame,
         );
         lloyd_core::telemetry::flush();
         std::process::exit(code.max(app::EXIT_CODE.load(std::sync::atomic::Ordering::Relaxed)));
@@ -1528,14 +1528,14 @@ pub fn run() -> eframe::Result<()> {
     // Files opened from Finder arrive as Apple Events, not argv.
     #[cfg(target_os = "macos")]
     macos::install_open_handler();
-    type Created = Result<Box<app::Lloyd StudioApp>, Box<dyn std::error::Error + Send + Sync>>;
+    type Created = Result<Box<app::LloydApp>, Box<dyn std::error::Error + Send + Sync>>;
     let create = move |cc: &eframe::CreationContext<'_>| -> Created {
         #[cfg(target_os = "macos")]
         {
             macos::install_menu();
             macos::set_wake(&cc.egui_ctx);
         }
-        Ok(Box::new(app::Lloyd StudioApp::new(cc, open, harness, demo)))
+        Ok(Box::new(app::LloydApp::new(cc, open, harness, demo)))
     };
     // The desktop's own winit loop keeps plugins ticking while the window
     // is hidden (src/native_loop.rs); the Android entry point runs eframe
