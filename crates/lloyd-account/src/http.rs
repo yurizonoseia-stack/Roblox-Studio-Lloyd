@@ -264,10 +264,20 @@ struct V4First(DefaultResolver);
 
 impl Resolver for V4First {
     fn resolve(&self, uri: &ureq::http::Uri, config: &Config, timeout: NextTimeout) -> Result<ResolvedSocketAddrs, ureq::Error> {
-        let mut addrs = self.0.resolve(uri, config, timeout)?;
-        // (stable: each family keeps the resolver's order)
-        addrs.sort_by_key(|a| a.is_ipv6());
-        Ok(addrs)
+        for attempt in 0..3 {
+            match self.0.resolve(uri, config, timeout) {
+                Ok(mut addrs) => {
+                    // (stable: each family keeps the resolver's order)
+                    addrs.sort_by_key(|a| a.is_ipv6());
+                    return Ok(addrs);
+                }
+                Err(err) if attempt < 2 && matches!(err, ureq::Error::Io(_)) => {
+                    std::thread::sleep(Duration::from_millis(350 * (attempt as u64 + 1)));
+                }
+                Err(err) => return Err(err),
+            }
+        }
+        unreachable!()
     }
 }
 
