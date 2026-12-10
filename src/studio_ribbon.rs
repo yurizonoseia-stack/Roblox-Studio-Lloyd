@@ -362,18 +362,47 @@ impl Editor {
                         self.cloud.live_collaborators_open = true;
                     }
                 }
-                let collab_btn = egui::Button::new(egui::RichText::new("Collaborate").size(12.5).color(pal.text))
-                    .fill(pal.pill_bg)
-                    .stroke(egui::Stroke::new(1.0, pal.border))
+                // ปุ่ม 3 ขีดข้างปุ่มแชร์
+                let mut more_state = ui.ctx().data_mut(|d| d.get_temp::<TopMoreState>(egui::Id::new("top_more_state")).unwrap_or_default());
+                let menu_resp = top_icon(ui, "menu-2", if more_state.open { pal.accent } else { pal.text }, true)
+                    .on_hover_text("เมนูเพิ่มเติม (File Sync, Fix, Collaborate, AI Chat)");
+                ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("top_more_menu_anchor"), menu_resp.rect));
+                if menu_resp.clicked() {
+                    more_state.open = !more_state.open;
+                }
+
+                // ช่องกรอก ID Model ข้างๆ ปุ่ม 3 ขีด + ปุ่มวางอัตโนมัติ
+                let go_btn = egui::Button::new(egui::RichText::new("วาง ID").size(11.5).color(pal.text))
+                    .fill(pal.accent)
                     .corner_radius(egui::CornerRadius::same(6))
-                    .min_size(Vec2::new(0.0, 24.0));
-                if ui.add(collab_btn).clicked() {self.cloud.live_collaborators_open=true;}
-                // (right to left: the MCP button sits left of Collaborate)
-                self.mcp_top_button(ui);
+                    .min_size(Vec2::new(46.0, 22.0));
+                let go_clicked = ui.add(go_btn).on_hover_text("วางโมเดลจาก Asset ID ลงแมพอัตโนมัติ").clicked();
+
+                let id_edit = egui::TextEdit::singleline(&mut more_state.model_id_input)
+                    .hint_text("ID Model...")
+                    .desired_width(92.0)
+                    .font(egui::FontId::proportional(11.5));
+                let id_resp = ui.add(id_edit);
+                let enter_pressed = id_resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+
+                if go_clicked || enter_pressed {
+                    let raw = more_state.model_id_input.trim().trim_start_matches("rbxassetid://").trim();
+                    if let Ok(id) = raw.parse::<u64>() {
+                        if !self.toolbox.inserts.iter().any(|j| j.id == id) {
+                            self.toolbox_insert(id, crate::toolbox::insert::Target::Click);
+                        }
+                        self.info(format!("กำลังวางโมเดล ID: {id}"));
+                        more_state.model_id_input.clear();
+                    } else if !raw.is_empty() {
+                        self.info("กรุณาใส่ Asset ID เป็นตัวเลขเท่านั้น");
+                    }
+                }
+                ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("top_more_state"), more_state));
                 // (and File Sync left of MCP)
                 self.file_sync_top_button(ui);
             });
         });
+        self.top_more_menu_ui(ui.ctx());
     }
 
     fn ribbon_tools(&mut self, ui: &mut egui::Ui, act: &mut Option<String>) {
@@ -1342,5 +1371,159 @@ fn apply_gui_visible_defaults(doc: &mut lloyd_core::doc::Document, r: rbx_dom_we
         if !inst.properties.contains_key(&ustr("BackgroundColor3")) {
             inst.properties.insert(ustr("BackgroundColor3"), Variant::Color3(Color3::new(1.0, 1.0, 1.0)));
         }
+    }
+}
+
+
+#[derive(Clone)]
+struct TopMoreState {
+    open: bool,
+    model_id_input: String,
+    ai_input: String,
+    ai_history: std::sync::Arc<std::sync::Mutex<Vec<(bool, String)>>>,
+    ai_loading: std::sync::Arc<std::sync::Mutex<bool>>,
+}
+
+impl Default for TopMoreState {
+    fn default() -> Self {
+        Self {
+            open: false,
+            model_id_input: String::new(),
+            ai_input: String::new(),
+            ai_history: std::sync::Arc::new(std::sync::Mutex::new(Vec::new())),
+            ai_loading: std::sync::Arc::new(std::sync::Mutex::new(false)),
+        }
+    }
+}
+
+impl Editor {
+    pub fn top_more_menu_ui(&mut self, ctx: &egui::Context) {
+        let mut st = ctx.data_mut(|d| d.get_temp::<TopMoreState>(egui::Id::new("top_more_state")).unwrap_or_default());
+        let anim = ctx.animate_bool_with_time(egui::Id::new("top_more_menu_anim"), st.open, 0.22);
+        if anim <= 0.01 {
+            return;
+        }
+        let pal = theme::current();
+        let anchor = ctx.data_mut(|d| d.get_temp::<egui::Rect>(egui::Id::new("top_more_menu_anchor")))
+            .unwrap_or_else(|| egui::Rect::from_min_size(egui::pos2(ctx.content_rect().right() - 160.0, 56.0), egui::vec2(28.0, 24.0)));
+        let panel_w = 320.0_f32.min(ctx.content_rect().width() - 16.0);
+        let x = (anchor.right() - panel_w).clamp(8.0, ctx.content_rect().right() - panel_w - 8.0);
+        let slide_y = (1.0 - anim) * -14.0;
+        let y = anchor.bottom() + 6.0 + slide_y;
+
+        egui::Area::new(egui::Id::new("top_more_menu_area"))
+            .order(egui::Order::Foreground)
+            .fixed_pos(egui::pos2(x, y))
+            .show(ctx, |ui| {
+                ui.set_opacity(anim);
+                egui::Frame::window(ui.style())
+                    .fill(pal.panel)
+                    .stroke(egui::Stroke::new(1.0, pal.border_strong))
+                    .corner_radius(egui::CornerRadius::same(10))
+                    .inner_margin(egui::Margin::same(10))
+                    .show(ui, |ui| {
+                        ui.set_width(panel_w - 20.0);
+                        ui.horizontal(|ui| {
+                            ui.label(egui::RichText::new("☰  เมนูเครื่องมือ & AI").strong().size(13.0).color(pal.text));
+                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                                if ui.small_button("✕").clicked() {
+                                    st.open = false;
+                                }
+                            });
+                        });
+                        ui.add_space(6.0);
+                        ui.horizontal_wrapped(|ui| {
+                            ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
+                            self.mcp_top_button(ui);
+                            let collab_btn = egui::Button::new(egui::RichText::new("Collaborate").size(12.5).color(pal.text))
+                                .fill(pal.pill_bg)
+                                .stroke(egui::Stroke::new(1.0, pal.border))
+                                .corner_radius(egui::CornerRadius::same(6))
+                                .min_size(Vec2::new(0.0, 24.0));
+                            if ui.add(collab_btn).clicked() {
+                                self.cloud.live_collaborators_open = true;
+                                st.open = false;
+                            }
+                        });
+                        ui.add_space(8.0);
+                        ui.separator();
+                        ui.add_space(6.0);
+                        ui.label(egui::RichText::new("💬 ถาม AI ผู้ช่วย").strong().size(12.5).color(pal.text));
+                        ui.add_space(4.0);
+
+                        egui::ScrollArea::vertical()
+                            .id_salt("top_more_ai_scroll")
+                            .max_height(180.0)
+                            .stick_to_bottom(true)
+                            .show(ui, |ui| {
+                                let hist = st.ai_history.lock().unwrap().clone();
+                                if hist.is_empty() {
+                                    ui.label(egui::RichText::new("พิมพ์คำถามเกี่ยวกับสคริปต์หรือการสร้างแมพได้เลย").size(11.5).color(pal.text_dim));
+                                } else {
+                                    for (is_user, msg) in hist {
+                                        let bg = if is_user { pal.select_bg } else { pal.panel_alt };
+                                        egui::Frame::new()
+                                            .fill(bg)
+                                            .corner_radius(egui::CornerRadius::same(6))
+                                            .inner_margin(egui::Margin::symmetric(8, 5))
+                                            .show(ui, |ui| {
+                                                ui.label(egui::RichText::new(msg).size(11.5).color(pal.text));
+                                            });
+                                        ui.add_space(3.0);
+                                    }
+                                }
+                            });
+
+                        let is_loading = *st.ai_loading.lock().unwrap();
+                        if is_loading {
+                            ui.label(egui::RichText::new("กำลังคิดคำตอบ...").size(11.0).color(pal.accent));
+                        }
+                        ui.add_space(4.0);
+                        ui.horizontal(|ui| {
+                            let inp = egui::TextEdit::singleline(&mut st.ai_input)
+                                .hint_text("พิมพ์ถาม AI...")
+                                .desired_width(panel_w - 84.0);
+                            let resp = ui.add(inp);
+                            let enter = resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                            let send = ui.add_enabled(!is_loading && !st.ai_input.trim().is_empty(), egui::Button::new("ส่ง")).clicked();
+                            if (send || enter) && !is_loading && !st.ai_input.trim().is_empty() {
+                                let q = st.ai_input.trim().to_string();
+                                st.ai_input.clear();
+                                st.ai_history.lock().unwrap().push((true, format!("คุณ: {q}")));
+                                *st.ai_loading.lock().unwrap() = true;
+                                let hist_ref = st.ai_history.clone();
+                                let load_ref = st.ai_loading.clone();
+                                let ctx_c = ctx.clone();
+                                std::thread::spawn(move || {
+                                    let body = serde_json::json!({
+                                        "prompt": q,
+                                        "message": q,
+                                        "messages": [{"role": "user", "content": q}]
+                                    });
+                                    let reply = match ureq::post("https://thought-search-image-forge.lovable.app/api/ai/lloyd/120b/Lloyd/ai").send_json(body) {
+                                        Ok(mut r) => match r.body_mut().read_to_string() {
+                                            Ok(txt) => {
+                                                if let Ok(v) = serde_json::from_str::<serde_json::Value>(&txt) {
+                                                    v.get("reply").or(v.get("response")).or(v.get("answer")).or(v.get("text"))
+                                                        .and_then(|x| x.as_str())
+                                                        .unwrap_or(&txt)
+                                                        .to_string()
+                                                } else {
+                                                    txt
+                                                }
+                                            }
+                                            Err(e) => format!("อ่านคำตอบไม่สำเร็จ: {e}"),
+                                        },
+                                        Err(e) => format!("เชื่อมต่อ AI ไม่สำเร็จ: {e}"),
+                                    };
+                                    hist_ref.lock().unwrap().push((false, format!("AI: {reply}")));
+                                    *load_ref.lock().unwrap() = false;
+                                    ctx_c.request_repaint();
+                                });
+                            }
+                        });
+                    });
+            });
+        ctx.data_mut(|d| d.insert_temp(egui::Id::new("top_more_state"), st));
     }
 }
