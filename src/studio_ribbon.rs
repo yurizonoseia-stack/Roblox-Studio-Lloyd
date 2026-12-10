@@ -399,7 +399,6 @@ impl Editor {
                 }
                 ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("top_more_state"), more_state));
                 // (and File Sync left of MCP)
-                self.file_sync_top_button(ui);
             });
         });
         self.top_more_menu_ui(ui.ctx());
@@ -1434,6 +1433,7 @@ impl Editor {
                         ui.add_space(6.0);
                         ui.horizontal_wrapped(|ui| {
                             ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
+                            self.file_sync_top_button(ui);
                             self.mcp_top_button(ui);
                             let collab_btn = egui::Button::new(egui::RichText::new("Collaborate").size(12.5).color(pal.text))
                                 .fill(pal.pill_bg)
@@ -1504,7 +1504,7 @@ impl Editor {
                                         Ok(mut r) => match r.body_mut().read_to_string() {
                                             Ok(txt) => {
                                                 if let Ok(v) = serde_json::from_str::<serde_json::Value>(&txt) {
-                                                    v.get("reply").or(v.get("response")).or(v.get("answer")).or(v.get("text"))
+                                                    v.pointer("/choices/0/message/content").or_else(|| v.pointer("/choices/0/text")).or(v.get("reply")).or(v.get("response")).or(v.get("answer")).or(v.get("text"))
                                                         .and_then(|x| x.as_str())
                                                         .unwrap_or(&txt)
                                                         .to_string()
