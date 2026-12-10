@@ -1461,7 +1461,7 @@ impl Editor {
                                     ui.label(egui::RichText::new("พิมพ์คำถามเกี่ยวกับสคริปต์หรือการสร้างแมพได้เลย").size(11.5).color(pal.text_dim));
                                 } else {
                                     for (is_user, msg) in hist {
-                                        let bg = if is_user { pal.select_bg } else { pal.panel_alt };
+                                        let bg = if is_user { pal.accent_soft } else { pal.panel_alt };
                                         egui::Frame::new()
                                             .fill(bg)
                                             .corner_radius(egui::CornerRadius::same(6))
