@@ -914,15 +914,15 @@ impl Editor {
                 actions.push(RowAction::Action("cut"));
                 ui.close();
             }
-            if item(ui, "Copy", true) {
+            if item(ui, "คัดลอก", true) {
                 actions.push(RowAction::Action("copy"));
                 ui.close();
             }
-            if can_paste && item(ui, "Paste Into", true) {
+            if can_paste && item(ui, "วางลงใน", true) {
                 actions.push(RowAction::Action("paste_into"));
                 ui.close();
             }
-            ui.menu_button("Copy As", |ui| {
+            ui.menu_button("คัดลอกเป็น", |ui| {
                 if item(ui, "Copy Name", true) {
                     ui.ctx().copy_text(name.clone());
                     actions.push(RowAction::Notify(format!("Copied Name: {name}")));
@@ -947,53 +947,53 @@ impl Editor {
                 }
             });
             ui.separator();
-            if item(ui, "Duplicate", true) {
+            if item(ui, "ทำซ้ำ", true) {
                 actions.push(RowAction::Action("duplicate"));
                 ui.close();
             }
-            if item(ui, "Delete", true) {
+            if item(ui, "ลบ", true) {
                 actions.push(RowAction::Action("delete"));
                 ui.close();
             }
-            if item(ui, "Rename", true) {
+            if item(ui, "เปลี่ยนชื่อ", true) {
                 actions.push(RowAction::StartRename(r));
                 ui.close();
             }
             ui.separator();
-            if item(ui, "Group as Model", true) {
+            if item(ui, "จัดกลุ่มเป็น Model", true) {
                 actions.push(RowAction::Action("group"));
                 ui.close();
             }
-            if item(ui, "Group as Folder", true) {
+            if item(ui, "จัดกลุ่มเป็น Folder", true) {
                 actions.push(RowAction::GroupFolder);
                 ui.close();
             }
-            if matches!(class.as_str(), "Model" | "Folder") && item(ui, "Ungroup", true) {
+            if matches!(class.as_str(), "Model" | "Folder") && item(ui, "แยกกลุ่ม", true) {
                 actions.push(RowAction::Action("ungroup"));
                 ui.close();
             }
             let can_union = self.can_csg_combine();
             let can_negate = self.can_csg_negate();
             let can_separate = self.can_csg_separate();
-            ui.menu_button("Solid Modeling", |ui| {
-                if item(ui, "Union", can_union) {
+            ui.menu_button("รวม/ตัดโมเดล (Solid)", |ui| {
+                if item(ui, "รวมชิ้นส่วน (Union)", can_union) {
                     actions.push(RowAction::CsgUnion);
                     ui.close();
                 }
-                if item(ui, "Intersect", can_union) {
+                if item(ui, "ตัดส่วนซ้อน (Intersect)", can_union) {
                     actions.push(RowAction::CsgIntersect);
                     ui.close();
                 }
-                if item(ui, "Negate", can_negate) {
+                if item(ui, "เจาะทะลุ (Negate)", can_negate) {
                     actions.push(RowAction::CsgNegate);
                     ui.close();
                 }
-                if item(ui, "Separate", can_separate) {
+                if item(ui, "แยกชิ้นส่วน (Separate)", can_separate) {
                     actions.push(RowAction::CsgSeparate);
                     ui.close();
                 }
             });
-            ui.menu_button("Insert", |ui| {
+            ui.menu_button("แทรก", |ui| {
                 if item(ui, "Insert Part", true) {
                     actions.push(RowAction::Insert("Part", r));
                     ui.close();
@@ -1011,7 +1011,7 @@ impl Editor {
                     ui.close();
                 }
             });
-            ui.menu_button("Hierarchy", |ui| {
+            ui.menu_button("ลำดับชั้น", |ui| {
                 if item(ui, "Select Children", true) {
                     actions.push(RowAction::SelectChildren(r));
                     ui.close();
@@ -1026,7 +1026,7 @@ impl Editor {
                 }
             });
             ui.separator();
-            if item(ui, "Zoom to", true) {
+            if item(ui, "ซูมไปที่วัตถุ", true) {
                 actions.push(RowAction::Action("focus"));
                 ui.close();
             }
@@ -1039,7 +1039,7 @@ impl Editor {
                 selected,
                 self.explorer.multi_select,
             );
-            ui.menu_button("Save / Export", |ui| {
+            ui.menu_button("บันทึก / ส่งออก", |ui| {
                 if item(ui, "Save to Roblox…", true) {
                     actions.push(RowAction::SaveSelectionToRoblox);
                     ui.close();
@@ -1066,7 +1066,7 @@ impl Editor {
                 }
             }
             ui.separator();
-            if item(ui, "Help", true) {
+            if item(ui, "ช่วยเหลือ", true) {
                 crate::browser::open_url(ui.ctx(), &format!("https://create.roblox.com/docs/reference/engine/classes/{class}"));
                 ui.close();
             }
