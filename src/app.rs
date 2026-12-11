@@ -375,9 +375,9 @@ pub struct Editor {
     pub plugin_mode_exit_pressed: bool,
     /// Screen rect of the floating "Exit Plugin Mode" pill bar (for touch blocking).
     pub plugin_mode_exit_rect: Option<egui::Rect>,
-    /// Optional per-session override for showing/hiding RuANIMATOR inside Fullscreen Plugin Mode.
+    /// Optional per-session override for showing/hiding Lloyd Animator inside Fullscreen Plugin Mode.
     pub plugin_mode_ruanim_open: Option<bool>,
-    /// Screen rect of the RuANIMATOR bottom panel while in Fullscreen Plugin Mode.
+    /// Screen rect of the Lloyd Animator bottom panel while in Fullscreen Plugin Mode.
     pub plugin_mode_ruanim_rect: Option<egui::Rect>,
     /// The open project folder (files are the truth; src/project_sync.rs).
     pub project: Option<crate::project_sync::ProjectState>,
@@ -6848,7 +6848,7 @@ impl LloydApp {
         ctx.data_mut(|d| d.insert_temp(egui::Id::new("lloyd_modal_open"), modal_open));
         lloyd_engine::touch_input::set_modal_open(modal_open);
 
-        // Detect whether RuANIMATOR is open (docked, popped out, or floating) or has an active rig.
+        // Detect whether Lloyd Animator is open (docked, popped out, or floating) or has an active rig.
         let anim_tab_open = self.dock.find_tab(&Tab::AnimEditor).is_some()
             || self.panels.popped.iter().any(|w| w.dock.find_tab(&Tab::AnimEditor).is_some())
             || self
@@ -6861,7 +6861,7 @@ impl LloydApp {
         let show_ruanim_toggle =
             anim_tab_open || anim_rig_active || self.ed.plugin_mode_ruanim_open.is_some();
 
-        // Render RuANIMATOR in a compact, resizable bottom panel inside Fullscreen Plugin Mode
+        // Render Lloyd Animator in a compact, resizable bottom panel inside Fullscreen Plugin Mode
         // BEFORE CentralPanel so the 3D viewport cleanly claims the remaining vertical height.
         let mut ruanim_rect: Option<egui::Rect> = None;
         if show_ruanim_panel {
@@ -6901,7 +6901,7 @@ impl LloydApp {
         self.ed.plugin_drag_tick(ctx);
         self.ed.plugin_widget_shots(ctx);
 
-        // Floating foreground Exit pill (+ optional 1-tap RuANIMATOR toggle when active).
+        // Floating foreground Exit pill (+ optional 1-tap Lloyd Animator toggle when active).
         let ruanim_pill_state = show_ruanim_toggle.then_some(show_ruanim_panel);
         let (exit_clicked, ruanim_toggled) = self.ed.plugin_mode_exit_pill(ctx, ruanim_pill_state);
         if ruanim_toggled {
@@ -6910,7 +6910,7 @@ impl LloydApp {
         }
 
         // Refresh mobile_window_rects and Android touch UI zones with this
-        // frame's RuANIMATOR panel, plugin dock widgets, and Exit pill so taps never leak to 3D.
+        // frame's Lloyd Animator panel, plugin dock widgets, and Exit pill so taps never leak to 3D.
         self.ed.mobile_window_rects.clear();
         if let Some(ru_r) = self.ed.plugin_mode_ruanim_rect {
             self.ed.mobile_window_rects.push(ru_r);
@@ -7234,9 +7234,9 @@ impl Editor {
                         let pill_size = Vec2::new((text_w + 34.0).max(106.0), 30.0);
                         let (r, resp) = ui.allocate_exact_size(pill_size, Sense::click());
                         let resp = resp.on_hover_text(if is_open {
-                            "Hide RuANIMATOR panel"
+                            "Hide Lloyd Animator panel"
                         } else {
-                            "Show RuANIMATOR panel"
+                            "Show Lloyd Animator panel"
                         });
                         let radius = pill_size.y * 0.5;
                         let bg = if is_open {
