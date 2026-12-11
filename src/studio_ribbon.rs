@@ -526,7 +526,7 @@ impl Editor {
                     let graph_on = self.action_state("graph_editor").1 == Some(true);
                     self.rb(ui, "chart-line", "Graph Editor", "graph_editor", graph_on, a);
                     let ruanim_on = self.action_state("ru_animator").1 == Some(true);
-                    self.rb(ui, "sparkles", "RuANIMATOR", "ru_animator", ruanim_on, a);
+                    self.rb(ui, "sparkles", "Lloyd Animator", "ru_animator", ruanim_on, a);
                 }
                 RibbonTab::Ui => {
                     let guis = ["ScreenGui", "BillboardGui", "SurfaceGui"];

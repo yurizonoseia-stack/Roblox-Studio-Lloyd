@@ -7201,7 +7201,7 @@ impl Editor {
     }
 
     /// Compact semi-transparent floating "Exit Plugin Mode" pill (plus an optional
-    /// 1-tap "RuANIMATOR" show/hide toggle pill when an animation rig/editor is active)
+    /// 1-tap "Lloyd Animator" show/hide toggle pill when an animation rig/editor is active)
     /// rendered on `egui::Order::Foreground` in the top-right corner, safely inset
     /// from Android display cutouts / notches so plugin widgets never bury it.
     pub fn plugin_mode_exit_pill(&mut self, ctx: &egui::Context, ruanim_open: Option<bool>) -> (bool, bool) {
@@ -7224,7 +7224,7 @@ impl Editor {
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 6.0;
                     if let Some(is_open) = ruanim_open {
-                        let ru_label = "RuANIMATOR";
+                        let ru_label = "Lloyd Animator";
                         let font = FontId::proportional(12.0);
                         let pal = theme::current();
                         let fg = if is_open { pal.text_on_accent } else { pal.text };

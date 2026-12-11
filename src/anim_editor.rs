@@ -4097,7 +4097,7 @@ impl Editor {
                             ui.set_min_height(btn_h);
 
                             // Crisp compact brand badge
-                            let brand = if is_mobile { "RuANIM" } else { "RuANIMATOR" };
+                            let brand = if is_mobile { "RuANIM" } else { "Lloyd Animator" };
                             egui::Frame::new()
                                 .fill(anim_pal().accent_soft)
                                 .stroke(Stroke::new(1.0, anim_pal().anim_accent))
