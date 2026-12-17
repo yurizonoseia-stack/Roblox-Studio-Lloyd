@@ -193,16 +193,16 @@ impl Editor {
             }
 
             // The tabs, centred like Studio's.
-            let tab_w = if full.width() < 1150.0 { 60.0 } else { 80.0 };
+            let tab_w = if full.width() < 1150.0 { 52.0 } else { 70.0 };
             let tabs_total = tab_w * 6.0 + 36.0;
             let max_right = full.max.x - 360.0;
             let ideal_x0 = full.center().x - tab_w * 7.0 / 2.0;
             let left_x = ui.cursor().min.x;
             let base_min_left = (full.min.x + 190.0).max(left_x + 4.0);
             let min_left = if cfg!(target_os = "android") {
-                // Make room for Android quick-action buttons when width permits,
+                // Make room for Android quick-action buttons (incl. Home) when width permits,
                 // without ever pushing the ribbon tabs into the right-side buttons.
-                let desired = left_x + 172.0;
+                let desired = left_x + 206.0;
                 desired.min((max_right - tabs_total).max(base_min_left)).max(base_min_left)
             } else {
                 base_min_left
@@ -224,6 +224,7 @@ impl Editor {
                     let mut do_dup = false;
                     let mut do_del = false;
                     let mut do_focus = false;
+                    let mut do_home = false;
 
                     ui.allocate_ui_with_layout(
                         Vec2::new(avail, 24.0),
@@ -277,6 +278,35 @@ impl Editor {
                                         {
                                             do_focus = true;
                                         }
+                                        {
+                                            let (hr, hresp) = ui.allocate_exact_size(Vec2::new(24.0, 24.0), Sense::click());
+                                            if hresp.hovered() {
+                                                ui.painter().rect_filled(hr, 5.0, pal.tab_hover);
+                                            }
+                                            let c = hr.center();
+                                            let col = if hresp.hovered() { pal.accent } else { pal.text };
+                                            let st = egui::Stroke::new(1.6, col);
+                                            // Roof triangle
+                                            ui.painter().line_segment([egui::pos2(c.x - 6.5, c.y - 0.2), egui::pos2(c.x, c.y - 6.2)], st);
+                                            ui.painter().line_segment([egui::pos2(c.x, c.y - 6.2), egui::pos2(c.x + 6.5, c.y - 0.2)], st);
+                                            // House body
+                                            ui.painter().rect_stroke(
+                                                egui::Rect::from_min_max(egui::pos2(c.x - 4.5, c.y - 0.8), egui::pos2(c.x + 4.5, c.y + 6.0)),
+                                                1.0,
+                                                st,
+                                                egui::StrokeKind::Middle,
+                                            );
+                                            // Door
+                                            ui.painter().rect_stroke(
+                                                egui::Rect::from_min_max(egui::pos2(c.x - 1.6, c.y + 1.8), egui::pos2(c.x + 1.6, c.y + 6.0)),
+                                                0.5,
+                                                egui::Stroke::new(1.2, col),
+                                                egui::StrokeKind::Middle,
+                                            );
+                                            if hresp.on_hover_text("Home: กลับไปหน้าแมพ").clicked() {
+                                                do_home = true;
+                                            }
+                                        }
                                     });
                                 });
                         },
@@ -296,6 +326,10 @@ impl Editor {
                     }
                     if do_focus {
                         self.focus_selection();
+                    }
+                    if do_home {
+                        self.frame_all();
+                        self.info("กลับไปหน้าแมพแล้ว");
                     }
                 }
             }
