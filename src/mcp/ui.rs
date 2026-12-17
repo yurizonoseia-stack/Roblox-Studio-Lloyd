@@ -687,11 +687,20 @@ fn cloud_mcp_save_disk(mcp_key: &str, mcp_url: &str, place_id: &str, universe_id
 impl Editor {
     fn cloud_mcp_section(&mut self, ui: &mut egui::Ui) {
         let auto_uid = self.game.account.user_id().map(|id| id.to_string()).unwrap_or_default();
+        let (auto_pid, auto_unid) = self.game.doc.cloud.as_ref()
+            .map(|c| (c.place_id.to_string(), c.universe_id.to_string()))
+            .unwrap_or_default();
         let (mut user_id, mut place_id, mut universe_id, mut token_len, mut show_key, mcp_key, mcp_url, busy, status) = {
             let mut st = cloud_mcp_state().lock().unwrap();
             cloud_mcp_load_disk(&mut st);
             if st.user_id.is_empty() && !auto_uid.is_empty() {
                 st.user_id = auto_uid.clone();
+            }
+            if !auto_pid.is_empty() {
+                st.place_id = auto_pid.clone();
+            }
+            if !auto_unid.is_empty() {
+                st.universe_id = auto_unid.clone();
             }
             (
                 st.user_id.clone(),
