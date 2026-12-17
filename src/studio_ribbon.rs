@@ -365,7 +365,7 @@ impl Editor {
                 // ปุ่ม 3 ขีดข้างปุ่มแชร์
                 let mut more_state = ui.ctx().data_mut(|d| d.get_temp::<TopMoreState>(egui::Id::new("top_more_state")).unwrap_or_default());
                 let menu_resp = top_icon(ui, "menu-2", if more_state.open { pal.accent } else { pal.text }, true)
-                    .on_hover_text("เมนูเพิ่มเติม (File Sync, Fix, Collaborate, AI Chat)");
+                    .on_hover_text("เมนูเพิ่มเติม (File Sync, MCP, Collaborate, AI Chat)");
                 ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("top_more_menu_anchor"), menu_resp.rect));
                 if menu_resp.clicked() {
                     more_state.open = !more_state.open;

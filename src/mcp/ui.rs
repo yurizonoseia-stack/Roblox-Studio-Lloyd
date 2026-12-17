@@ -90,7 +90,7 @@ impl Editor {
         } else {
             Color32::from_rgb(56, 189, 248)
         };
-        let label = if scanning { "Fixing..." } else { "Fix" };
+        let label = if scanning { "MCP..." } else { "MCP" };
         let font = egui::FontId::proportional(13.0);
         let galley = ui.painter().layout_no_wrap(label.into(), font, crate::studio_ui::theme::current().text);
         let size = Vec2::new(galley.size().x + 26.0, 24.0);
@@ -108,7 +108,7 @@ impl Editor {
         ui.painter().circle_filled(dot, 4.0, dot_col);
         ui.painter().galley(egui::pos2(r.min.x + 18.0, r.center().y - galley.size().y / 2.0), galley, crate::studio_ui::theme::current().text);
         self.ui_rects.insert("mcp.button", r);
-        if resp.on_hover_text("AI Fix: ตรวจสอบและลบสคริปต์ไวรัสอัตโนมัติ").clicked() {
+        if resp.on_hover_text("Lloyd MCP Key & AI Fix (Cloudflare Worker)").clicked() {
             self.mcp.panel_open = !self.mcp.panel_open;
         }
     }
@@ -124,7 +124,7 @@ impl Editor {
         let at = egui::pos2(at.x.min(ctx.content_rect().right() - 8.0), at.y);
         let max_w = (ctx.content_rect().width() - 16.0).clamp(280.0, 480.0);
         let max_h = (ctx.content_rect().height() - 68.0).clamp(220.0, 520.0);
-        egui::Window::new("AI Fix — ตรวจสอบและลบไวรัส")
+        egui::Window::new("Lloyd MCP & AI Fix")
             .id(egui::Id::new("mcp_panel"))
             .order(egui::Order::Foreground)
             .open(&mut open)
@@ -157,6 +157,8 @@ impl Editor {
             let st = fix_state().lock().unwrap();
             (st.scanning, st.status.clone(), st.log.clone())
         };
+        self.cloud_mcp_section(ui);
+        ui.separator();
         ui.label(RichText::new("โมเดล AI: hoshino-story").size(12.0).color(crate::studio_ui::theme::current().text_dim));
         ui.add_space(4.0);
         if ui.add_enabled(!scanning, egui::Button::new(if scanning { "กำลังให้ AI ตรวจสอบ..." } else { "สแกนและแก้ไขอัตโนมัติ (AI Fix)" })).clicked() {
