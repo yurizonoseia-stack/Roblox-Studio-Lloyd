@@ -603,3 +603,269 @@ fn fix_state() -> &'static std::sync::Mutex<FixState> {
     });
     &STATE
 }
+
+
+const LLOYD_MCP_WORKER_URL: &str = "https://polished-shadow-7c27.lloyd-studio-support.workers.dev";
+
+struct CloudMcpState {
+    loaded: bool,
+    busy: bool,
+    show_key: bool,
+    user_id: String,
+    place_id: String,
+    universe_id: String,
+    token_len: u32,
+    mcp_key: String,
+    mcp_url: String,
+    status: String,
+}
+
+impl Default for CloudMcpState {
+    fn default() -> Self {
+        Self {
+            loaded: false,
+            busy: false,
+            show_key: false,
+            user_id: String::new(),
+            place_id: String::new(),
+            universe_id: String::new(),
+            token_len: 40,
+            mcp_key: String::new(),
+            mcp_url: format!("{LLOYD_MCP_WORKER_URL}/mcp"),
+            status: String::new(),
+        }
+    }
+}
+
+fn cloud_mcp_state() -> &'static std::sync::Mutex<CloudMcpState> {
+    static ST: std::sync::OnceLock<std::sync::Mutex<CloudMcpState>> = std::sync::OnceLock::new();
+    ST.get_or_init(|| std::sync::Mutex::new(CloudMcpState::default()))
+}
+
+fn cloud_mcp_store_path() -> std::path::PathBuf {
+    if let Some(p) = std::env::var_os("XDG_CONFIG_HOME") {
+        return std::path::PathBuf::from(p).join("lloyd_mcp_cloud.json");
+    }
+    if let Some(h) = std::env::var_os("HOME") {
+        return std::path::PathBuf::from(h).join(".lloyd_mcp_cloud.json");
+    }
+    std::path::PathBuf::from("/data/user/0/com.lloyd.robloxstudio/files/lloyd_mcp_cloud.json")
+}
+
+fn cloud_mcp_load_disk(st: &mut CloudMcpState) {
+    if st.loaded {
+        return;
+    }
+    st.loaded = true;
+    let p = cloud_mcp_store_path();
+    if let Ok(raw) = std::fs::read_to_string(p) {
+        if let Ok(v) = serde_json::from_str::<serde_json::Value>(&raw) {
+            if let Some(s) = v.get("mcp_key").and_then(|x| x.as_str()) { st.mcp_key = s.to_string(); }
+            if let Some(s) = v.get("mcp_url").and_then(|x| x.as_str()) { st.mcp_url = s.to_string(); }
+            if let Some(s) = v.get("place_id").and_then(|x| x.as_str()) { st.place_id = s.to_string(); }
+            if let Some(s) = v.get("universe_id").and_then(|x| x.as_str()) { st.universe_id = s.to_string(); }
+            if let Some(n) = v.get("token_len").and_then(|x| x.as_u64()) { st.token_len = n as u32; }
+        }
+    }
+}
+
+fn cloud_mcp_save_disk(mcp_key: &str, mcp_url: &str, place_id: &str, universe_id: &str, token_len: u32) {
+    let p = cloud_mcp_store_path();
+    if let Some(parent) = p.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    let body = serde_json::json!({
+        "mcp_key": mcp_key,
+        "mcp_url": mcp_url,
+        "place_id": place_id,
+        "universe_id": universe_id,
+        "token_len": token_len,
+    });
+    let _ = std::fs::write(p, body.to_string());
+}
+
+impl Editor {
+    fn cloud_mcp_section(&mut self, ui: &mut egui::Ui) {
+        let auto_uid = self.game.account.user_id().map(|id| id.to_string()).unwrap_or_default();
+        let (mut user_id, mut place_id, mut universe_id, mut token_len, mut show_key, mcp_key, mcp_url, busy, status) = {
+            let mut st = cloud_mcp_state().lock().unwrap();
+            cloud_mcp_load_disk(&mut st);
+            if st.user_id.is_empty() && !auto_uid.is_empty() {
+                st.user_id = auto_uid.clone();
+            }
+            (
+                st.user_id.clone(),
+                st.place_id.clone(),
+                st.universe_id.clone(),
+                st.token_len,
+                st.show_key,
+                st.mcp_key.clone(),
+                st.mcp_url.clone(),
+                st.busy,
+                st.status.clone(),
+            )
+        };
+
+        ui.label(RichText::new("Lloyd MCP Key (ถาวร ไม่ลบอัตโนมัติ)").strong());
+        ui.label(RichText::new(LLOYD_MCP_WORKER_URL).size(11.0).color(crate::studio_ui::theme::current().text_dim));
+        ui.add_space(4.0);
+
+        ui.horizontal(|ui| {
+            let mut display_key = mcp_key.clone();
+            ui.add(
+                egui::TextEdit::singleline(&mut display_key)
+                    .password(!show_key)
+                    .hint_text("ยังไม่มีคีย์ กดสร้างด้านล่าง")
+                    .desired_width(180.0),
+            );
+            if ui.small_button(if show_key { "ซ่อน" } else { "แสดง" }).clicked() {
+                show_key = !show_key;
+            }
+            if ui.small_button("คัดลอกคีย์").clicked() && !mcp_key.is_empty() {
+                ui.ctx().copy_text(mcp_key.clone());
+                cloud_mcp_state().lock().unwrap().status = "คัดลอก MCP Key แล้ว".into();
+            }
+            if ui.small_button("คัดลอก URL").clicked() {
+                ui.ctx().copy_text(mcp_url.clone());
+                cloud_mcp_state().lock().unwrap().status = "คัดลอก MCP URL แล้ว".into();
+            }
+        });
+
+        ui.add_space(4.0);
+        egui::Grid::new("cloud_mcp_grid").num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
+            ui.label("User ID:");
+            ui.add(egui::TextEdit::singleline(&mut user_id).desired_width(160.0));
+            ui.end_row();
+            ui.label("Place ID:");
+            ui.add(egui::TextEdit::singleline(&mut place_id).hint_text("ID แมพ").desired_width(160.0));
+            ui.end_row();
+            ui.label("Universe ID:");
+            ui.add(egui::TextEdit::singleline(&mut universe_id).hint_text("Universe ID").desired_width(160.0));
+            ui.end_row();
+            ui.label("Token:");
+            ui.horizontal(|ui| {
+                ui.selectable_value(&mut token_len, 20, "20");
+                ui.selectable_value(&mut token_len, 30, "30");
+                ui.selectable_value(&mut token_len, 40, "40");
+            });
+            ui.end_row();
+        });
+
+        {
+            let mut st = cloud_mcp_state().lock().unwrap();
+            st.user_id = user_id.clone();
+            st.place_id = place_id.clone();
+            st.universe_id = universe_id.clone();
+            st.token_len = token_len;
+            st.show_key = show_key;
+        }
+
+        ui.horizontal(|ui| {
+            if ui.add_enabled(!busy, egui::Button::new("สร้าง / ดึงคีย์ MCP")).clicked() {
+                let ctx = ui.ctx().clone();
+                let (uid, pid, unid, tlen) = (user_id.clone(), place_id.clone(), universe_id.clone(), token_len);
+                cloud_mcp_state().lock().unwrap().busy = true;
+                cloud_mcp_state().lock().unwrap().status = "กำลังเชื่อมต่อ Worker...".into();
+                std::thread::spawn(move || {
+                    let agent = lloyd_account::http::agent(
+                        ureq::Agent::config_builder()
+                            .http_status_as_error(false)
+                            .timeout_connect(Some(std::time::Duration::from_secs(15)))
+                            .timeout_recv_response(Some(std::time::Duration::from_secs(30)))
+                            .build(),
+                    );
+                    let body = serde_json::json!({
+                        "userId": uid,
+                        "placeId": pid,
+                        "universeId": unid,
+                        "tokenLength": tlen,
+                        "forceNew": false,
+                    }).to_string();
+                    let create_url = format!("{LLOYD_MCP_WORKER_URL}/mcp/create-key");
+                    match agent.post(&create_url)
+                        .header("Content-Type", "application/json")
+                        .send(body.as_bytes())
+                    {
+                        Ok(mut resp) => {
+                            let raw = resp.body_mut().read_to_string().unwrap_or_default();
+                            let mut st = cloud_mcp_state().lock().unwrap();
+                            st.busy = false;
+                            if let Ok(v) = serde_json::from_str::<serde_json::Value>(&raw) {
+                                if let Some(k) = v.get("mcpKey").and_then(|x| x.as_str()) {
+                                    let u = v.get("mcpUrl").and_then(|x| x.as_str())
+                                        .map(str::to_string)
+                                        .unwrap_or_else(|| format!("{LLOYD_MCP_WORKER_URL}/mcp"));
+                                    st.mcp_key = k.to_string();
+                                    st.mcp_url = u.clone();
+                                    st.status = "บันทึกและแปะคีย์ถาวรในแอปแล้ว".into();
+                                    cloud_mcp_save_disk(k, &u, &pid, &unid, tlen);
+                                } else {
+                                    st.status = format!("ผิดพลาด: {}", v.get("error").and_then(|x| x.as_str()).unwrap_or(&raw));
+                                }
+                            } else {
+                                st.status = format!("ตอบกลับผิดรูปแบบ: {raw}");
+                            }
+                        }
+                        Err(e) => {
+                            let mut st = cloud_mcp_state().lock().unwrap();
+                            st.busy = false;
+                            st.status = format!("เชื่อมต่อไม่สำเร็จ: {e}");
+                        }
+                    }
+                    ctx.request_repaint();
+                });
+            }
+            if ui.add_enabled(!busy && !user_id.is_empty(), egui::Button::new("โหลดคีย์เดิม")).clicked() {
+                let ctx = ui.ctx().clone();
+                let uid = user_id.clone();
+                cloud_mcp_state().lock().unwrap().busy = true;
+                cloud_mcp_state().lock().unwrap().status = "กำลังโหลดคีย์เดิม...".into();
+                std::thread::spawn(move || {
+                    let agent = lloyd_account::http::agent(
+                        ureq::Agent::config_builder()
+                            .http_status_as_error(false)
+                            .timeout_connect(Some(std::time::Duration::from_secs(15)))
+                            .timeout_recv_response(Some(std::time::Duration::from_secs(30)))
+                            .build(),
+                    );
+                    let get_url = format!("{LLOYD_MCP_WORKER_URL}/mcp/my-key?userId={uid}");
+                    match agent.get(&get_url).call() {
+                        Ok(mut resp) => {
+                            let raw = resp.body_mut().read_to_string().unwrap_or_default();
+                            let mut st = cloud_mcp_state().lock().unwrap();
+                            st.busy = false;
+                            if let Ok(v) = serde_json::from_str::<serde_json::Value>(&raw) {
+                                if let Some(k) = v.get("mcpKey").and_then(|x| x.as_str()) {
+                                    let u = v.get("mcpUrl").and_then(|x| x.as_str())
+                                        .map(str::to_string)
+                                        .unwrap_or_else(|| format!("{LLOYD_MCP_WORKER_URL}/mcp"));
+                                    st.mcp_key = k.to_string();
+                                    st.mcp_url = u.clone();
+                                    st.status = "โหลดคีย์เดิมมาแปะแล้ว".into();
+                                    let pid = st.place_id.clone();
+                                    let unid = st.universe_id.clone();
+                                    let tlen = st.token_len;
+                                    cloud_mcp_save_disk(k, &u, &pid, &unid, tlen);
+                                } else {
+                                    st.status = "ยังไม่พบคีย์ของ User ID นี้".into();
+                                }
+                            } else {
+                                st.status = format!("ตอบกลับผิดรูปแบบ: {raw}");
+                            }
+                        }
+                        Err(e) => {
+                            let mut st = cloud_mcp_state().lock().unwrap();
+                            st.busy = false;
+                            st.status = format!("โหลดไม่สำเร็จ: {e}");
+                        }
+                    }
+                    ctx.request_repaint();
+                });
+            }
+        });
+
+        if !status.is_empty() {
+            ui.label(RichText::new(status).size(11.5).color(GREEN));
+        }
+    }
+}
