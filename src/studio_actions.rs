@@ -1418,6 +1418,29 @@ impl Editor {
                 });
                 self.ui_rects.insert(menu_rect_key(title), r.response.rect);
             }
+            // 3-line Repair menu (☰)
+            let repair_id = egui::Id::new("lloyd_repair_status");
+            ui.menu_button("☰", |ui| {
+                ui.set_min_width(240.0);
+                ui.label(RichText::new("ซ่อมแซมบล็อก (Lloyd Studio)").strong());
+                ui.separator();
+                if ui.button("ซ่อมแซมขนาดชน + ปิดชนบล็อกล่องหน").clicked() {
+                    let (fid_n, inv_n) = self.repair_blocks(false);
+                    let msg = format!("ซ่อมแล้ว: ขนาดชน {fid_n} ชิ้น, บล็อกล่องหน {inv_n} ชิ้น");
+                    ctx.data_mut(|d| d.insert_temp(repair_id, msg));
+                    ui.close();
+                }
+                if ui.button("บังคับแสดงบล็อกล่องหน (Transparency = 0)").clicked() {
+                    let (fid_n, inv_n) = self.repair_blocks(true);
+                    let msg = format!("แสดงบล็อกแล้ว: ขนาดชน {fid_n} ชิ้น, เปิดแสดง {inv_n} ชิ้น");
+                    ctx.data_mut(|d| d.insert_temp(repair_id, msg));
+                    ui.close();
+                }
+                if let Some(msg) = ctx.data(|d| d.get_temp::<String>(repair_id)) {
+                    ui.separator();
+                    ui.label(RichText::new(msg).small());
+                }
+            });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let dirty = if self.game.doc.dirty() { " •" } else { "" };
                 // A place from Roblox: its experience and creator, and
@@ -1441,6 +1464,81 @@ impl Editor {
         if let Some(a) = chosen {
             self.ui_action(&ctx, &a);
         }
+    }
+
+    fn repair_blocks(&mut self, reveal_hidden: bool) -> (usize, usize) {
+        use rbx_dom_weak::types::{Enum, Variant};
+        use rbx_dom_weak::ustr;
+
+        let mut stack = vec![self.game.doc.dom.root_ref()];
+        let mut fid_targets = Vec::new();
+        let mut invis_targets = Vec::new();
+
+        while let Some(r) = stack.pop() {
+            let Some(inst) = self.game.doc.dom.get_by_ref(r) else { continue };
+            for &ch in inst.children() {
+                stack.push(ch);
+            }
+            let cls = inst.class.as_str();
+            let name = inst.name.as_str();
+            if matches!(cls, "Terrain" | "SpawnLocation" | "Seat" | "VehicleSeat")
+                || name == "HumanoidRootPart"
+            {
+                continue;
+            }
+
+            let is_mesh_or_union = matches!(
+                cls,
+                "MeshPart" | "UnionOperation" | "IntersectOperation" | "NegateOperation" | "PartOperation"
+            );
+            let is_part = is_mesh_or_union
+                || matches!(cls, "Part" | "WedgePart" | "CornerWedgePart" | "TrussPart");
+
+            if is_mesh_or_union {
+                let cur_fid = match inst.properties.get(&ustr("CollisionFidelity")) {
+                    Some(Variant::Enum(e)) => e.to_u32(),
+                    _ => 0,
+                };
+                if cur_fid != 3 {
+                    fid_targets.push(r);
+                }
+            }
+
+            if is_part {
+                let transparency = match inst.properties.get(&ustr("Transparency")) {
+                    Some(Variant::Float32(v)) => *v,
+                    Some(Variant::Float64(v)) => *v as f32,
+                    _ => 0.0,
+                };
+                let can_collide = match inst.properties.get(&ustr("CanCollide")) {
+                    Some(Variant::Bool(b)) => *b,
+                    _ => true,
+                };
+                if transparency >= 0.95 && (reveal_hidden || can_collide) {
+                    invis_targets.push(r);
+                }
+            }
+        }
+
+        let fid_n = fid_targets.len();
+        for r in fid_targets {
+            self.game.doc.set_prop_live(
+                r,
+                ustr("CollisionFidelity"),
+                Variant::Enum(Enum::from_u32(3)), // PreciseConvexDecomposition
+            );
+        }
+
+        let inv_n = invis_targets.len();
+        for r in invis_targets {
+            if reveal_hidden {
+                self.game.doc.set_prop_live(r, ustr("Transparency"), Variant::Float32(0.0));
+            } else {
+                self.game.doc.set_prop_live(r, ustr("CanCollide"), Variant::Bool(false));
+            }
+        }
+
+        (fid_n, inv_n)
     }
 
     fn menu_items(&mut self, ui: &mut egui::Ui, items: &'static [M], chosen: &mut Option<String>) {
