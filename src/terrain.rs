@@ -1095,7 +1095,7 @@ impl Grid {
                 fp = [0.5; 3];
             } else if shape.quantize > 0.0 {
                 fp = fp.map(|f| ((f - 0.5) / shape.quantize).round() * shape.quantize + 0.5);
-            } else if shape.shift > 0.0 {
+            } else if false && shape.shift > 0.0 { // keep painted rock blocks flush (no shift/fold)
                 let h = studio_cell_hash(gc);
                 for (k, f) in fp.iter_mut().enumerate() {
                     let b = ((h >> (8 * k)) & 0xff) as f32;

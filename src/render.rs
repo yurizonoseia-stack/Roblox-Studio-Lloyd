@@ -1965,7 +1965,7 @@ impl PipeFactory {
                 label: Some("terrain"),
                 layout: Some(&self.terrain_layout),
                 vertex: wgpu::VertexState { module: shader, entry_point: Some("vs_terrain"), compilation_options: Default::default(), buffers: &[Some(terrain_vertex_layout.clone())] },
-                primitive: wgpu::PrimitiveState { topology: T::TriangleList, cull_mode: Some(wgpu::Face::Back), ..Default::default() },
+                primitive: wgpu::PrimitiveState { topology: T::TriangleList, cull_mode: None, ..Default::default() },
                 depth_stencil: depth(true, C::Greater),
                 multisample: ms,
                 fragment: Some(wgpu::FragmentState {
