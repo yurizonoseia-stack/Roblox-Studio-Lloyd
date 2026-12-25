@@ -395,6 +395,7 @@ impl crate::app::Editor {
             self.mcp.doc_rev = (rev.0, rev.1, Instant::now());
         }
         self.mcp_publish_session();
+        self.cloud_mcp_tick(ctx);
         if self.mcp.server.is_none() {
             return;
         }

@@ -143,7 +143,7 @@ pub struct McpSettings {
 impl Default for McpSettings {
     fn default() -> Self {
         McpSettings {
-            enabled: false,
+            enabled: true,
             port: DEFAULT_PORT,
             require_token: true,
             token: String::new(),
@@ -223,7 +223,7 @@ mod tests {
     #[test]
     fn defaults_keep_live_writes_off_and_make_a_token() {
         let s = McpSettings::load(None);
-        assert!(!s.enabled);
+        assert!(s.enabled);
         assert!(s.groups.read && s.groups.edit && !s.groups.live);
         assert_eq!(s.confirm, Confirm::Live);
         assert_eq!(s.token.len(), 32);

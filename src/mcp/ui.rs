@@ -606,11 +606,22 @@ fn fix_state() -> &'static std::sync::Mutex<FixState> {
 
 
 const LLOYD_MCP_WORKER_URL: &str = "https://polished-shadow-7c27.lloyd-studio-support.workers.dev";
+const LLOYD_LUAU_ARG_KEY: &str = "code";
+
+#[derive(Clone, Debug)]
+struct CloudCommand {
+    id: String,
+    ops: Vec<serde_json::Value>,
+}
 
 struct CloudMcpState {
     loaded: bool,
     busy: bool,
     show_key: bool,
+    auto_connect: bool,
+    poller_started: bool,
+    connected: bool,
+    executed_count: u64,
     user_id: String,
     place_id: String,
     universe_id: String,
@@ -618,6 +629,11 @@ struct CloudMcpState {
     mcp_key: String,
     mcp_url: String,
     status: String,
+    last_error: String,
+    seen_ids: std::collections::HashSet<String>,
+    pending_cmds: std::collections::VecDeque<CloudCommand>,
+    ack_queue: std::collections::VecDeque<serde_json::Value>,
+    in_flight: Vec<(String, std::sync::mpsc::Receiver<super::server::ToolResult>)>,
 }
 
 impl Default for CloudMcpState {
@@ -626,6 +642,10 @@ impl Default for CloudMcpState {
             loaded: false,
             busy: false,
             show_key: false,
+            auto_connect: true,
+            poller_started: false,
+            connected: false,
+            executed_count: 0,
             user_id: String::new(),
             place_id: String::new(),
             universe_id: String::new(),
@@ -633,6 +653,11 @@ impl Default for CloudMcpState {
             mcp_key: String::new(),
             mcp_url: format!("{LLOYD_MCP_WORKER_URL}/mcp"),
             status: String::new(),
+            last_error: String::new(),
+            seen_ids: std::collections::HashSet::new(),
+            pending_cmds: std::collections::VecDeque::new(),
+            ack_queue: std::collections::VecDeque::new(),
+            in_flight: Vec::new(),
         }
     }
 }
@@ -665,11 +690,12 @@ fn cloud_mcp_load_disk(st: &mut CloudMcpState) {
             if let Some(s) = v.get("place_id").and_then(|x| x.as_str()) { st.place_id = s.to_string(); }
             if let Some(s) = v.get("universe_id").and_then(|x| x.as_str()) { st.universe_id = s.to_string(); }
             if let Some(n) = v.get("token_len").and_then(|x| x.as_u64()) { st.token_len = n as u32; }
+            if let Some(b) = v.get("auto_connect").and_then(|x| x.as_bool()) { st.auto_connect = b; }
         }
     }
 }
 
-fn cloud_mcp_save_disk(mcp_key: &str, mcp_url: &str, place_id: &str, universe_id: &str, token_len: u32) {
+fn cloud_mcp_save_disk(mcp_key: &str, mcp_url: &str, place_id: &str, universe_id: &str, token_len: u32, auto_connect: bool) {
     let p = cloud_mcp_store_path();
     if let Some(parent) = p.parent() {
         let _ = std::fs::create_dir_all(parent);
@@ -680,17 +706,460 @@ fn cloud_mcp_save_disk(mcp_key: &str, mcp_url: &str, place_id: &str, universe_id
         "place_id": place_id,
         "universe_id": universe_id,
         "token_len": token_len,
+        "auto_connect": auto_connect,
     });
     let _ = std::fs::write(p, body.to_string());
 }
 
+fn luau_str(s: &str) -> String {
+    serde_json::to_string(s).unwrap_or_else(|_| "\"\"".into())
+}
+
+fn prop_to_luau(prop_name: &str, val: &serde_json::Value) -> String {
+    match val {
+        serde_json::Value::Bool(b) => if *b { "true".into() } else { "false".into() },
+        serde_json::Value::Number(n) => n.to_string(),
+        serde_json::Value::String(s) => {
+            if prop_name == "Material" {
+                let clean = s.strip_prefix("Enum.Material.").unwrap_or(s);
+                format!("Enum.Material[{}]", luau_str(clean))
+            } else if prop_name == "Shape" {
+                let clean = s.strip_prefix("Enum.PartType.").unwrap_or(s);
+                format!("Enum.PartType[{}]", luau_str(clean))
+            } else if prop_name == "BrickColor" {
+                format!("BrickColor.new({})", luau_str(s))
+            } else if prop_name == "Color" || prop_name == "Color3" {
+                if let Some(hex) = s.strip_prefix('#') {
+                    if hex.len() == 6 {
+                        if let (Ok(r), Ok(g), Ok(b)) = (
+                            u8::from_str_radix(&hex[0..2], 16),
+                            u8::from_str_radix(&hex[2..4], 16),
+                            u8::from_str_radix(&hex[4..6], 16),
+                        ) {
+                            return format!("Color3.fromRGB({r}, {g}, {b})");
+                        }
+                    }
+                }
+                luau_str(s)
+            } else {
+                luau_str(s)
+            }
+        }
+        serde_json::Value::Array(arr) => {
+            let nums: Vec<f64> = arr.iter().filter_map(|x| x.as_f64()).collect();
+            if nums.len() == 3 {
+                if prop_name == "Color" || prop_name == "Color3" {
+                    if nums.iter().any(|&v| v > 1.0) {
+                        format!("Color3.fromRGB({}, {}, {})", nums[0], nums[1], nums[2])
+                    } else {
+                        format!("Color3.new({}, {}, {})", nums[0], nums[1], nums[2])
+                    }
+                } else {
+                    format!("Vector3.new({}, {}, {})", nums[0], nums[1], nums[2])
+                }
+            } else if nums.len() == 12 {
+                let joined = nums.iter().map(|v| v.to_string()).collect::<Vec<_>>().join(", ");
+                format!("CFrame.new({joined})")
+            } else {
+                "nil".into()
+            }
+        }
+        serde_json::Value::Object(obj) => {
+            if let Some(v) = obj.get("Vector3").and_then(|x| x.as_array()) {
+                let nums: Vec<f64> = v.iter().filter_map(|x| x.as_f64()).collect();
+                if nums.len() == 3 {
+                    return format!("Vector3.new({}, {}, {})", nums[0], nums[1], nums[2]);
+                }
+            }
+            if let Some(v) = obj.get("Color3").and_then(|x| x.as_array()) {
+                let nums: Vec<f64> = v.iter().filter_map(|x| x.as_f64()).collect();
+                if nums.len() == 3 {
+                    if nums.iter().any(|&c| c > 1.0) {
+                        return format!("Color3.fromRGB({}, {}, {})", nums[0], nums[1], nums[2]);
+                    }
+                    return format!("Color3.new({}, {}, {})", nums[0], nums[1], nums[2]);
+                }
+            }
+            if let (Some(x), Some(y), Some(z)) = (
+                obj.get("x").or_else(|| obj.get("X")).and_then(|v| v.as_f64()),
+                obj.get("y").or_else(|| obj.get("Y")).and_then(|v| v.as_f64()),
+                obj.get("z").or_else(|| obj.get("Z")).and_then(|v| v.as_f64()),
+            ) {
+                return format!("Vector3.new({x}, {y}, {z})");
+            }
+            if let (Some(r), Some(g), Some(b)) = (
+                obj.get("r").or_else(|| obj.get("R")).and_then(|v| v.as_f64()),
+                obj.get("g").or_else(|| obj.get("G")).and_then(|v| v.as_f64()),
+                obj.get("b").or_else(|| obj.get("B")).and_then(|v| v.as_f64()),
+            ) {
+                if r > 1.0 || g > 1.0 || b > 1.0 {
+                    return format!("Color3.fromRGB({r}, {g}, {b})");
+                }
+                return format!("Color3.new({r}, {g}, {b})");
+            }
+            "nil".into()
+        }
+        serde_json::Value::Null => "nil".into(),
+    }
+}
+
+fn cloud_mcp_ops_to_luau(ops: &[serde_json::Value]) -> String {
+    let mut out = String::new();
+    out.push_str(r#"
+local function __lloyd_resolve(scope, create_missing)
+  if not scope or scope == "" then
+    return workspace
+  end
+  local cur = game
+  local first = true
+  for seg in string.gmatch(scope, "[^/]+") do
+    if first then
+      first = false
+      if seg == "Workspace" or seg == "workspace" then
+        cur = workspace
+      else
+        local ok, svc = pcall(function() return game:GetService(seg) end)
+        if ok and svc then
+          cur = svc
+        else
+          cur = workspace:FindFirstChild(seg)
+          if not cur and create_missing then
+            local f = Instance.new("Folder")
+            f.Name = seg
+            f.Parent = workspace
+            cur = f
+          end
+        end
+      end
+    else
+      if not cur then return nil end
+      local nxt = cur:FindFirstChild(seg)
+      if not nxt and create_missing then
+        local f = Instance.new("Folder")
+        f.Name = seg
+        f.Parent = cur
+        nxt = f
+      end
+      cur = nxt
+    end
+  end
+  return cur
+end
+local __ok_count = 0
+local __errs = {}
+"#);
+    for (idx, op) in ops.iter().enumerate() {
+        let typ = op.get("type").and_then(|x| x.as_str()).unwrap_or("");
+        let scope = op.get("scope").and_then(|x| x.as_str()).unwrap_or("Workspace");
+        match typ {
+            "create" => {
+                let class_name = op.get("className").and_then(|x| x.as_str()).unwrap_or("Part");
+                let name = op.get("name").and_then(|x| x.as_str()).unwrap_or(class_name);
+                out.push_str(&format!(
+                    "do local _ok, _err = pcall(function()\n  local _p = __lloyd_resolve({}, true)\n  local _inst = Instance.new({})\n  _inst.Name = {}\n",
+                    luau_str(scope),
+                    luau_str(class_name),
+                    luau_str(name),
+                ));
+                if let Some(props) = op.get("properties").and_then(|x| x.as_object()) {
+                    for (k, v) in props {
+                        if k == "Parent" || k == "Name" {
+                            continue;
+                        }
+                        let expr = prop_to_luau(k, v);
+                        if expr != "nil" {
+                            out.push_str(&format!("  pcall(function() _inst[{}] = {} end)\n", luau_str(k), expr));
+                        }
+                    }
+                }
+                out.push_str(&format!(
+                    "  _inst.Parent = _p or workspace\nend)\nif _ok then __ok_count = __ok_count + 1 else table.insert(__errs, \"op{idx}:\" .. tostring(_err)) end end\n"
+                ));
+            }
+            "set" => {
+                out.push_str(&format!(
+                    "do local _ok, _err = pcall(function()\n  local _inst = __lloyd_resolve({}, false)\n  if not _inst then error(\"not found: \" .. {}) end\n",
+                    luau_str(scope),
+                    luau_str(scope),
+                ));
+                if let Some(props) = op.get("properties").and_then(|x| x.as_object()) {
+                    for (k, v) in props {
+                        let expr = prop_to_luau(k, v);
+                        if expr != "nil" {
+                            out.push_str(&format!("  pcall(function() _inst[{}] = {} end)\n", luau_str(k), expr));
+                        }
+                    }
+                }
+                out.push_str(&format!(
+                    "end)\nif _ok then __ok_count = __ok_count + 1 else table.insert(__errs, \"op{idx}:\" .. tostring(_err)) end end\n"
+                ));
+            }
+            "destroy" => {
+                out.push_str(&format!(
+                    "do local _ok, _err = pcall(function()\n  local _inst = __lloyd_resolve({}, false)\n  if _inst then _inst:Destroy() end\nend)\nif _ok then __ok_count = __ok_count + 1 else table.insert(__errs, \"op{idx}:\" .. tostring(_err)) end end\n",
+                    luau_str(scope),
+                ));
+            }
+            other => {
+                out.push_str(&format!(
+                    "table.insert(__errs, \"op{idx}:unknown type \" .. {})\n",
+                    luau_str(other),
+                ));
+            }
+        }
+    }
+    out.push_str(r#"
+if #__errs > 0 then
+  error("ok=" .. tostring(__ok_count) .. " errs=" .. table.concat(__errs, "; "))
+end
+return "applied " .. tostring(__ok_count) .. " op(s)"
+"#);
+    out
+}
+
+fn ensure_cloud_mcp_poller(ctx: egui::Context) {
+    {
+        let mut st = cloud_mcp_state().lock().unwrap();
+        if st.poller_started {
+            return;
+        }
+        st.poller_started = true;
+    }
+    std::thread::Builder::new()
+        .name("lloyd-cloud-mcp-poll".into())
+        .spawn(move || {
+            let agent = lloyd_account::http::agent(
+                ureq::Agent::config_builder()
+                    .http_status_as_error(false)
+                    .timeout_connect(Some(std::time::Duration::from_secs(10)))
+                    .timeout_recv_response(Some(std::time::Duration::from_secs(20)))
+                    .build(),
+            );
+            let mut game_token = String::new();
+            let mut token_for_key = String::new();
+            loop {
+                let (auto_connect, mcp_key, acks) = {
+                    let mut st = cloud_mcp_state().lock().unwrap();
+                    let acks: Vec<serde_json::Value> = st.ack_queue.drain(..).collect();
+                    (st.auto_connect, st.mcp_key.clone(), acks)
+                };
+
+                if !auto_connect || mcp_key.is_empty() {
+                    let mut st = cloud_mcp_state().lock().unwrap();
+                    st.connected = false;
+                    drop(st);
+                    std::thread::sleep(std::time::Duration::from_secs(3));
+                    continue;
+                }
+
+                if game_token.is_empty() || token_for_key != mcp_key {
+                    let url = format!("{LLOYD_MCP_WORKER_URL}/mcp");
+                    let body = r#"{"action":"map_game_token"}"#;
+                    match agent
+                        .post(&url)
+                        .header("Authorization", &format!("Bearer {mcp_key}"))
+                        .header("Content-Type", "application/json")
+                        .send(body.as_bytes())
+                    {
+                        Ok(mut resp) => {
+                            let status = resp.status().as_u16();
+                            let raw = resp.body_mut().read_to_string().unwrap_or_default();
+                            if let Ok(v) = serde_json::from_str::<serde_json::Value>(&raw) {
+                                if let Some(gt) = v.get("gameToken").and_then(|x| x.as_str()) {
+                                    game_token = gt.to_string();
+                                    token_for_key = mcp_key.clone();
+                                    let mut st = cloud_mcp_state().lock().unwrap();
+                                    st.connected = true;
+                                    st.last_error.clear();
+                                } else {
+                                    let mut st = cloud_mcp_state().lock().unwrap();
+                                    st.connected = false;
+                                    st.last_error = format!("HTTP {status}: {}", v.get("error").and_then(|x| x.as_str()).unwrap_or(&raw));
+                                }
+                            } else {
+                                let mut st = cloud_mcp_state().lock().unwrap();
+                                st.connected = false;
+                                st.last_error = format!("token HTTP {status}");
+                            }
+                        }
+                        Err(e) => {
+                            let mut st = cloud_mcp_state().lock().unwrap();
+                            st.connected = false;
+                            st.last_error = format!("token err: {e}");
+                        }
+                    }
+                    ctx.request_repaint();
+                    if game_token.is_empty() {
+                        std::thread::sleep(std::time::Duration::from_secs(3));
+                        continue;
+                    }
+                }
+
+                if !acks.is_empty() {
+                    let ack_url = format!("{LLOYD_MCP_WORKER_URL}/game/ack");
+                    let payload = serde_json::json!({ "results": acks }).to_string();
+                    let _ = agent
+                        .post(&ack_url)
+                        .header("Authorization", &format!("Bearer {game_token}"))
+                        .header("Content-Type", "application/json")
+                        .send(payload.as_bytes());
+                }
+
+                let queue_url = format!("{LLOYD_MCP_WORKER_URL}/game/queue");
+                match agent
+                    .get(&queue_url)
+                    .header("Authorization", &format!("Bearer {game_token}"))
+                    .call()
+                {
+                    Ok(mut resp) => {
+                        let status = resp.status().as_u16();
+                        if status == 401 || status == 403 {
+                            game_token.clear();
+                            let mut st = cloud_mcp_state().lock().unwrap();
+                            st.connected = false;
+                            st.last_error = format!("gameToken expired ({status}), renewing...");
+                        } else {
+                            let raw = resp.body_mut().read_to_string().unwrap_or_default();
+                            if let Ok(v) = serde_json::from_str::<serde_json::Value>(&raw) {
+                                let mut new_any = false;
+                                let mut st = cloud_mcp_state().lock().unwrap();
+                                st.connected = true;
+                                st.last_error.clear();
+                                if let Some(cmds) = v.get("commands").and_then(|x| x.as_array()) {
+                                    for c in cmds {
+                                        let id = c.get("id").and_then(|x| x.as_str()).unwrap_or("").to_string();
+                                        if id.is_empty() {
+                                            continue;
+                                        }
+                                        if st.seen_ids.contains(&id) {
+                                            st.ack_queue.push_back(serde_json::json!({
+                                                "id": id,
+                                                "ok": true,
+                                                "message": "already executed"
+                                            }));
+                                            continue;
+                                        }
+                                        let ops = c.get("ops").and_then(|x| x.as_array()).cloned().unwrap_or_default();
+                                        st.seen_ids.insert(id.clone());
+                                        st.pending_cmds.push_back(CloudCommand { id, ops });
+                                        new_any = true;
+                                    }
+                                }
+                                if new_any {
+                                    ctx.request_repaint();
+                                }
+                            }
+                        }
+                    }
+                    Err(e) => {
+                        let mut st = cloud_mcp_state().lock().unwrap();
+                        st.connected = false;
+                        st.last_error = format!("queue err: {e}");
+                    }
+                }
+
+                std::thread::sleep(std::time::Duration::from_secs(3));
+            }
+        })
+        .ok();
+}
+
 impl Editor {
+    pub(crate) fn cloud_mcp_tick(&mut self, ctx: &egui::Context) {
+        let should_poll = {
+            let mut st = cloud_mcp_state().lock().unwrap();
+            cloud_mcp_load_disk(&mut st);
+            st.auto_connect && !st.mcp_key.is_empty()
+        };
+        if should_poll {
+            ensure_cloud_mcp_poller(ctx.clone());
+        }
+
+        let mut finished = Vec::new();
+        {
+            let mut st = cloud_mcp_state().lock().unwrap();
+            let mut keep = Vec::new();
+            for (id, rx) in st.in_flight.drain(..) {
+                match rx.try_recv() {
+                    Ok(res) => {
+                        let msg = res.content.iter()
+                            .filter_map(|c| c.get("text").and_then(|t| t.as_str()))
+                            .collect::<Vec<_>>()
+                            .join("\n");
+                        finished.push((id, !res.is_error, msg));
+                    }
+                    Err(std::sync::mpsc::TryRecvError::Empty) => keep.push((id, rx)),
+                    Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                        finished.push((id, false, "command channel disconnected".into()));
+                    }
+                }
+            }
+            st.in_flight = keep;
+            for (id, ok, message) in finished {
+                if ok {
+                    st.executed_count += 1;
+                }
+                st.ack_queue.push_back(serde_json::json!({
+                    "id": id,
+                    "ok": ok,
+                    "message": message,
+                }));
+            }
+        }
+
+        let cmds: Vec<CloudCommand> = {
+            let mut st = cloud_mcp_state().lock().unwrap();
+            st.pending_cmds.drain(..).collect()
+        };
+        for cmd in cmds {
+            if cmd.ops.is_empty() {
+                let mut st = cloud_mcp_state().lock().unwrap();
+                st.ack_queue.push_back(serde_json::json!({
+                    "id": cmd.id,
+                    "ok": true,
+                    "message": "no ops"
+                }));
+                continue;
+            }
+            let code = cloud_mcp_ops_to_luau(&cmd.ops);
+            let args = serde_json::json!({ LLOYD_LUAU_ARG_KEY: code });
+            match self.mcp_call("run_luau", &args) {
+                super::Step::Done(res) => {
+                    let msg = res.content.iter()
+                        .filter_map(|c| c.get("text").and_then(|t| t.as_str()))
+                        .collect::<Vec<_>>()
+                        .join("\n");
+                    let mut st = cloud_mcp_state().lock().unwrap();
+                    if !res.is_error {
+                        st.executed_count += 1;
+                    }
+                    st.ack_queue.push_back(serde_json::json!({
+                        "id": cmd.id,
+                        "ok": !res.is_error,
+                        "message": msg,
+                    }));
+                }
+                super::Step::Wait(op, limit) => {
+                    let (tx, rx) = std::sync::mpsc::channel();
+                    self.mcp.pending.push(super::Pending {
+                        reply: tx,
+                        act: 0,
+                        op,
+                        deadline: std::time::Instant::now() + limit,
+                    });
+                    cloud_mcp_state().lock().unwrap().in_flight.push((cmd.id, rx));
+                    ctx.request_repaint_after(std::time::Duration::from_millis(16));
+                }
+            }
+        }
+    }
+
     fn cloud_mcp_section(&mut self, ui: &mut egui::Ui) {
         let auto_uid = self.game.account.user_id().map(|id| id.to_string()).unwrap_or_default();
         let (auto_pid, auto_unid) = self.game.doc.cloud.as_ref()
             .map(|c| (c.place_id.to_string(), c.universe_id.to_string()))
             .unwrap_or_default();
-        let (mut user_id, mut place_id, mut universe_id, mut token_len, mut show_key, mcp_key, mcp_url, busy, status) = {
+        let (mut user_id, mut place_id, mut universe_id, mut token_len, mut show_key, mut auto_connect, mcp_key, mcp_url, busy, connected, executed_count, status, last_error) = {
             let mut st = cloud_mcp_state().lock().unwrap();
             cloud_mcp_load_disk(&mut st);
             if st.user_id.is_empty() && !auto_uid.is_empty() {
@@ -708,15 +1177,27 @@ impl Editor {
                 st.universe_id.clone(),
                 st.token_len,
                 st.show_key,
+                st.auto_connect,
                 st.mcp_key.clone(),
                 st.mcp_url.clone(),
                 st.busy,
+                st.connected,
+                st.executed_count,
                 st.status.clone(),
+                st.last_error.clone(),
             )
         };
 
         ui.label(RichText::new("Lloyd MCP Key (ถาวร ไม่ลบอัตโนมัติ)").strong());
         ui.label(RichText::new(LLOYD_MCP_WORKER_URL).size(11.0).color(crate::studio_ui::theme::current().text_dim));
+
+        let auto_changed = ui.checkbox(&mut auto_connect, RichText::new("เชื่อมต่อและรับคำสั่งอัตโนมัติ (Auto-connect)").strong()).changed();
+        if connected {
+            ui.label(RichText::new(format!("● เชื่อมต่อ Worker แล้ว (ดึงคิวทุก 3 วิ · รันแล้ว {executed_count} คำสั่ง)")).size(11.5).color(GREEN));
+        } else if auto_connect && !mcp_key.is_empty() {
+            let msg = if last_error.is_empty() { "○ กำลังเชื่อมต่อ Worker...".to_string() } else { format!("○ {last_error}") };
+            ui.label(RichText::new(msg).size(11.0).color(crate::studio_ui::theme::current().text_dim));
+        }
         ui.add_space(4.0);
 
         ui.horizontal(|ui| {
@@ -767,12 +1248,19 @@ impl Editor {
             st.universe_id = universe_id.clone();
             st.token_len = token_len;
             st.show_key = show_key;
+            st.auto_connect = auto_connect;
+        }
+        if auto_changed {
+            cloud_mcp_save_disk(&mcp_key, &mcp_url, &place_id, &universe_id, token_len, auto_connect);
+            if auto_connect && !mcp_key.is_empty() {
+                ensure_cloud_mcp_poller(ui.ctx().clone());
+            }
         }
 
         ui.horizontal(|ui| {
             if ui.add_enabled(!busy, egui::Button::new("สร้าง / ดึงคีย์ MCP")).clicked() {
                 let ctx = ui.ctx().clone();
-                let (uid, pid, unid, tlen) = (user_id.clone(), place_id.clone(), universe_id.clone(), token_len);
+                let (uid, pid, unid, tlen, ac) = (user_id.clone(), place_id.clone(), universe_id.clone(), token_len, auto_connect);
                 cloud_mcp_state().lock().unwrap().busy = true;
                 cloud_mcp_state().lock().unwrap().status = "กำลังเชื่อมต่อ Worker...".into();
                 std::thread::spawn(move || {
@@ -806,8 +1294,8 @@ impl Editor {
                                         .unwrap_or_else(|| format!("{LLOYD_MCP_WORKER_URL}/mcp"));
                                     st.mcp_key = k.to_string();
                                     st.mcp_url = u.clone();
-                                    st.status = "บันทึกและแปะคีย์ถาวรในแอปแล้ว".into();
-                                    cloud_mcp_save_disk(k, &u, &pid, &unid, tlen);
+                                    st.status = "บันทึกและเริ่มรับคำสั่งอัตโนมัติแล้ว".into();
+                                    cloud_mcp_save_disk(k, &u, &pid, &unid, tlen, ac);
                                 } else {
                                     st.status = format!("ผิดพลาด: {}", v.get("error").and_then(|x| x.as_str()).unwrap_or(&raw));
                                 }
@@ -850,11 +1338,12 @@ impl Editor {
                                         .unwrap_or_else(|| format!("{LLOYD_MCP_WORKER_URL}/mcp"));
                                     st.mcp_key = k.to_string();
                                     st.mcp_url = u.clone();
-                                    st.status = "โหลดคีย์เดิมมาแปะแล้ว".into();
+                                    st.status = "โหลดคีย์เดิมและเริ่มรับคำสั่งอัตโนมัติแล้ว".into();
                                     let pid = st.place_id.clone();
                                     let unid = st.universe_id.clone();
                                     let tlen = st.token_len;
-                                    cloud_mcp_save_disk(k, &u, &pid, &unid, tlen);
+                                    let ac = st.auto_connect;
+                                    cloud_mcp_save_disk(k, &u, &pid, &unid, tlen, ac);
                                 } else {
                                     st.status = "ยังไม่พบคีย์ของ User ID นี้".into();
                                 }
